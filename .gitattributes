@@ -1,0 +1,2 @@
+# keep every byte: the builds depend on the exact line endings
+* -text whitespace=cr-at-eol

@@ -1,0 +1,29 @@
+// BEGIN_INTERNALS
+// END_INTERNALS
+// BEGIN_FILE_DIR
+#define FILE_DIR .
+#define FILE_DIR "code"
+#define FILE_DIR "rsc"
+// END_FILE_DIR
+// BEGIN_PREFERENCES
+#define DEBUG
+// END_PREFERENCES
+// BEGIN_INCLUDE
+#include "cellautomata.dmp"
+#include "code\aaaDefines.dm"
+#include "code\airtunnel.dm"
+#include "code\atmo_control.dm"
+#include "code\cell_process.dm"
+#include "code\cellautomata.dm"
+#include "code\chemical.dm"
+#include "code\computer.dm"
+#include "code\cryo.dm"
+#include "code\demo.dm"
+#include "code\demo2.dm"
+#include "code\engine.dm"
+#include "code\instructions.dm"
+#include "code\items.dm"
+#include "code\mob.dm"
+#include "code\shuttle.dm"
+#include "code\weap_sat.dm"
+// END_INCLUDE
