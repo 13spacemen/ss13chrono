@@ -1,19 +1,18 @@
 
 
-
 /obj/machinery/atmoalter/heater
-	var/maximum = 100000
+	var/maximum = 130000000.0
 	var/t_status = 3
 	icon_state = "heater1"
 	var/h_status = 0
 	var/t_per = 50
-	var/h_tar = 10
+	var/h_tar = 20
 	var/c_per = 50
 	var/c_status = 0
 	var/holding
 	icon = 'stationobjs.dmi'
 	density = 1
-	weight = 50
+
 	anchored = 1
 /obj/machinery/atmoalter/heater/proc/setstate()
 	if(src.holding)
@@ -28,7 +27,7 @@
 	if(h_status)
 		var/t1 = gas:tot_gas()
 		if(t1 > 0 && gas:temperature < h_tar)
-			var/increase = 10000 / t1
+			var/increase = 1000000 / t1
 			var/n_temp = gas:temperature + increase
 			gas:temperature = min(n_temp, h_tar)
 	switch(t_status)
@@ -66,6 +65,8 @@
 	..()
 	gas = new /obj/substance/gas(src)
 	gas:maximum = maximum
+/obj/machinery/atmoalter/heater/attack_paw(mob/user)
+	return attack_hand(user)
 /obj/machinery/atmoalter/heater/attack_hand(mob/user)
 	user:machine = src
 	var/tt
@@ -94,7 +95,7 @@
 <FONT color = 'blue'><B>Contains/Capacity</B> [gas:tot_gas()] / [maximum]</FONT><BR>
 Upper Valve Status: [tt][holding ? "<BR><A href='?src=\ref[src];tank=1'>Tank ([holding:gas:tot_gas()]</A>)" : null]<BR>
 \t<A href='?src=\ref[src];tp=-50'>-</A> <A href='?src=\ref[src];tp=-5'>-</A> <A href='?src=\ref[src];tp=-1'>-</A> [t_per] <A href='?src=\ref[src];tp=1'>+</A> <A href='?src=\ref[src];tp=5'>+</A> <A href='?src=\ref[src];tp=50'>+</A><BR>
-Heater Status: [ht] - [gas:tot_gas() ? gas:temperature : 10]<BR>
+Heater Status: [ht] - [gas:tot_gas() ? gas:temperature : 20]<BR>
 \tTrg Tmp: <A href='?src=\ref[src];ht=-50'>-</A> <A href='?src=\ref[src];ht=-5'>-</A> <A href='?src=\ref[src];ht=-1'>-</A> [h_tar] <A href='?src=\ref[src];ht=1'>+</A> <A href='?src=\ref[src];ht=5'>+</A> <A href='?src=\ref[src];ht=50'>+</A><BR>
 Pipe Valve Status: [ct]<BR>
 \t<A href='?src=\ref[src];cp=-50'>-</A> <A href='?src=\ref[src];cp=-5'>-</A> <A href='?src=\ref[src];cp=-1'>-</A> [c_per] <A href='?src=\ref[src];cp=1'>+</A> <A href='?src=\ref[src];cp=5'>+</A> <A href='?src=\ref[src];cp=50'>+</A><BR>
@@ -152,6 +153,7 @@ Pipe Valve Status: [ct]<BR>
 				if(t_status == 2) t_status = 3
 		for(var/mob/M in view(1, src))
 			if(M:client && M:machine == src) attack_hand(M)
+		add_fingerprint(usr)
 	else
 		usr << browse(null, "window=canister")
 		return
@@ -177,7 +179,7 @@ Pipe Valve Status: [ct]<BR>
 
 
 /obj/machinery/atmoalter/canister
-	var/maximum = 100000
+	var/maximum = 130000000.0
 	var/t_status = 3
 	var/t_per = 50
 	var/c_per = 50
@@ -185,8 +187,8 @@ Pipe Valve Status: [ct]<BR>
 	var/obj/item/weapon/tank/holding
 	icon = 'turfs2.dmi'
 	density = 1
-	flags = 64
-	weight = 50
+	flags = 320
+	weight = 1e+07
 /obj/machinery/atmoalter/canister/proc/setstate()
 /obj/machinery/atmoalter/canister/process()
 	if(destroyed) return
@@ -239,11 +241,13 @@ Pipe Valve Status: [ct]<BR>
 	var/destroyed
 /obj/machinery/atmoalter/canister/proc/setdestroystate()
 /obj/machinery/atmoalter/canister/burn(fi_amount)
-	health -= 5
+	health -= 1
 	healthcheck()
 /obj/machinery/atmoalter/canister/meteorhit(obj/O)
 	health = 0
 	healthcheck()
+/obj/machinery/atmoalter/canister/attack_paw(mob/user)
+	return attack_hand(user)
 /obj/machinery/atmoalter/canister/attack_hand(mob/user)
 	if(destroyed) return
 	user:machine = src
@@ -265,12 +269,12 @@ Pipe Valve Status: [ct]<BR>
 			ct = "<A href='?src=\ref[src];c=1'>Release</A> <A href='?src=\ref[src];c=2'>Accept</A> Stopped"
 		else ct = "Disconnected"
 	var/dat = {"<TT><B>Canister Valves</B><BR>
-<FONT color = 'blue'><B>Contains/Capacity</B> [gas:tot_gas()] / [maximum]</FONT><BR>
+<FONT color = 'blue'><B>Contains/Capacity</B> [num2text(gas:tot_gas(), 20)] / [num2text(maximum, 20)]</FONT><BR>
 Upper Valve Status: [tt]<BR>
 \t[holding ? "<A href='?src=\ref[src];tank=1'>Tank ([holding:gas:tot_gas()]</A>)" : null]<BR>
-\t<A href='?src=\ref[src];tp=-50'>-</A> <A href='?src=\ref[src];tp=-5'>-</A> <A href='?src=\ref[src];tp=-1'>-</A> [t_per] <A href='?src=\ref[src];tp=1'>+</A> <A href='?src=\ref[src];tp=5'>+</A> <A href='?src=\ref[src];tp=50'>+</A><BR>
+\t<A href='?src=\ref[src];tp=-10000'>-</A> <A href='?src=\ref[src];tp=-1000'>-</A> <A href='?src=\ref[src];tp=-100'>-</A> <A href='?src=\ref[src];tp=-1'>-</A> [t_per] <A href='?src=\ref[src];tp=1'>+</A> <A href='?src=\ref[src];tp=100'>+</A> <A href='?src=\ref[src];tp=1000'>+</A> <A href='?src=\ref[src];tp=10000'>+</A><BR>
 Pipe Valve Status: [ct]<BR>
-\t<A href='?src=\ref[src];cp=-50'>-</A> <A href='?src=\ref[src];cp=-5'>-</A> <A href='?src=\ref[src];cp=-1'>-</A> [c_per] <A href='?src=\ref[src];cp=1'>+</A> <A href='?src=\ref[src];cp=5'>+</A> <A href='?src=\ref[src];cp=50'>+</A><BR>
+\t<A href='?src=\ref[src];cp=-10000'>-</A> <A href='?src=\ref[src];cp=-1000'>-</A> <A href='?src=\ref[src];cp=-100'>-</A> <A href='?src=\ref[src];cp=-1'>-</A> [c_per] <A href='?src=\ref[src];cp=1'>+</A> <A href='?src=\ref[src];cp=100'>+</A> <A href='?src=\ref[src];cp=1000'>+</A> <A href='?src=\ref[src];cp=10000'>+</A><BR>
 <BR>
 <A href='?src=\ref[user];mach_close=canister'>Close</A><BR>
 </TT>"}
@@ -305,11 +309,11 @@ Pipe Valve Status: [ct]<BR>
 		else if(href_list["tp"])
 			var/tp = text2num(href_list["tp"])
 			t_per += tp
-			t_per = min(max(round(t_per), 0), 1000)
+			t_per = min(max(round(t_per), 0), 1000000)
 		else if(href_list["cp"])
 			var/cp = text2num(href_list["cp"])
 			c_per += cp
-			c_per = min(max(round(c_per), 0), 1000)
+			c_per = min(max(round(c_per), 0), 1000000)
 		else if(href_list["tank"])
 			var/cp = text2num(href_list["tank"])
 			if(cp == 1 && holding)
@@ -318,6 +322,7 @@ Pipe Valve Status: [ct]<BR>
 				if(t_status == 2) t_status = 3
 		for(var/mob/M in view(1, src))
 			if(M:client && M:machine == src) attack_hand(M)
+		add_fingerprint(usr)
 	else
 		usr << browse(null, "window=canister")
 		return
@@ -389,7 +394,7 @@ Pipe Valve Status: [ct]<BR>
 	icon_state = "poisoncanister"
 /obj/machinery/atmoalter/canister/poisoncanister/New()
 	..()
-	gas:plasma = 70000
+	gas:plasma = 9e7
 /obj/machinery/atmoalter/canister/poisoncanister/setdestroystate()
 	icon_state = "poisoncanister-1"
 /obj/machinery/atmoalter/canister/poisoncanister/setstate()
@@ -402,7 +407,7 @@ Pipe Valve Status: [ct]<BR>
 	icon_state = "oxygencanister"
 /obj/machinery/atmoalter/canister/oxygencanister/New()
 	..()
-	gas:oxygen = 90000
+	gas:oxygen = 1e8
 /obj/machinery/atmoalter/canister/oxygencanister/setdestroystate()
 	icon_state = "oxygencanister-1"
 /obj/machinery/atmoalter/canister/oxygencanister/setstate()
@@ -413,12 +418,23 @@ Pipe Valve Status: [ct]<BR>
 	icon_state = "anesthcanister"
 /obj/machinery/atmoalter/canister/anesthcanister/New()
 	..()
-	gas:sl_gas = 90000
+	gas:sl_gas = 1e8
 /obj/machinery/atmoalter/canister/anesthcanister/setdestroystate()
 	icon_state = "anesthcanister-1"
 /obj/machinery/atmoalter/canister/anesthcanister/setstate()
 	if(src.holding) src.icon_state = "anesthcanister-T"
 	else src.icon_state = "anesthcanister"
+/obj/machinery/atmoalter/canister/n2canister
+	name = "Canister: \[N2\]"
+	icon_state = "anesthcanister"
+/obj/machinery/atmoalter/canister/n2canister/New()
+	..()
+	src.gas:n2 = 1e8
+/obj/machinery/atmoalter/canister/n2canister/setdestroystate()
+	icon_state = "anesthcanister-1"
+/obj/machinery/atmoalter/canister/n2canister/setstate()
+	if(holding) icon_state = "anesthcanister-T"
+	else icon_state = "anesthcanister"
 /obj/machinery/computer/atmosphere
 	icon = 'turfs.dmi'
 	anchored = 1
@@ -491,29 +507,34 @@ Pipe Valve Status: [ct]<BR>
 	usr << "Starting siphon systems."
 	for(var/obj/machinery/atmoalter/siphs/S in returnarea())
 		S:reset(1, 0)
+	add_fingerprint(usr)
 /obj/machinery/computer/atmosphere/siphonswitch/verb/stop_all()
 	set src in oview(1)
 	if(usr.stat) return
 	usr << "Starting siphon systems."
 	for(var/obj/machinery/atmoalter/siphs/S in returnarea())
 		S:reset(0, 0)
+	add_fingerprint(usr)
 /obj/machinery/computer/atmosphere/siphonswitch/verb/auto_on()
 	set src in oview(1)
 	if(usr.stat) return
 	usr << "Starting siphon systems."
 	for(var/obj/machinery/atmoalter/siphs/S in returnarea())
 		S:reset(0, 1)
+	add_fingerprint(usr)
 /obj/machinery/computer/atmosphere/siphonswitch/verb/release_scrubbers()
 	set src in oview(1)
 	if(usr.stat) return
 	usr << "Starting siphon systems."
 	for(var/obj/machinery/atmoalter/siphs/scrubbers/S in returnarea())
 		S:reset(-1, 0)
+	add_fingerprint(usr)
 /obj/machinery/computer/atmosphere/siphonswitch/verb/release_all()
 	if(usr.stat) return
 	usr << "Starting siphon systems."
 	for(var/obj/machinery/atmoalter/siphs/S in returnarea())
 		S:reset(-1, 0)
+	add_fingerprint(usr)
 
 /obj/machinery/computer/atmosphere/siphonswitch/mastersiphonswitch
 	name = "Master Air Control"

@@ -36,7 +36,8 @@
 
 
 
-var/occupations = list("Engineer", "Engineer", "Security Officer", "Security Officer", "Medical Researcher", "Research Technician", "Toxin Researcher", "Atmospheric Technician", "Medical Doctor", "Station Technician", "Head of Personnel", "Head of Research", "Prison Security", "Prison Security", "Prison Doctor", "Prison Warden")
+var/occupations = list("Engineer", "Engineer", "Security Officer", "Security Officer", "Forensic Technician", "Medical Researcher", "Research Technician", "Toxin Researcher", "Atmospheric Technician", "Medical Doctor", "Station Technician", "Head of Personnel", "Head of Research", "Prison Security", "Prison Security", "Prison Doctor", "Prison Warden")
+
 
 
 
@@ -190,8 +191,8 @@ var/assistant_occupations = list("Technical Assistant", "Medical Assistant", "Re
 	HTML += "<a href=\"byond://?src=\ref[src];occ=[occ];cancel\">\[Cancel\]</a>"
 	HTML += "</center></tt>"
 	usr << browse(HTML, "window=mob_occupation;size=300x500")
-/mob
-	var/machine
+
+
 /mob/human/proc/SetJob(occ = 1, job = "Captain")
 
 
@@ -606,6 +607,11 @@ var/assistant_occupations = list("Technical Assistant", "Medical Assistant", "Re
 				C:lab_access = 3
 				C:engine_access = 0
 				C:air_access = 0
+			if("Forensic Technician")
+				C:access_level = 3
+				C:lab_access = 2
+				C:engine_access = 0
+				C:air_access = 0
 			if("Medical Doctor")
 				if(!l_hand)
 					var/W = new /obj/item/weapon/storage/firstaid/regular(src)
@@ -694,6 +700,6 @@ var/assistant_occupations = list("Technical Assistant", "Medical Assistant", "Re
 		C:name = "[C:registered]'s ID Card ([C:access_level]>[C:lab_access]-[C:engine_access]-[C:air_access])"
 		src << "<B>You are the [C:assignment].</B>"
 		var/S = locate("start*[C:assignment]")
-		if(istype(S, /obj/start) && istype(S:loc, /turf))
+		if(istype(S, /obj/start) && (istype(S:loc, /turf) && !ctf))
 			src << "\blue<B>You have been teleported to your new starting location!</B>"
 			loc = S:loc

@@ -1,5 +1,5 @@
 
-/datum/chemical/pathogen/proc/process(source)
+/datum/chemical/pathogen/proc/process(obj/source)
 /datum/chemical/pathogen
 	var/amount = 0
 	var/structure_id
@@ -70,12 +70,11 @@
 			spawn(6)
 				if(M:health >= 0)
 					if(t_a * 4 >= M:toxloss)
-						M:health += M:toxloss
 						M:toxloss = 0
 					else
 						M:health += t_a * 4
-						M:toxloss -= t_a * 4
 				M:antitoxs += t_a * 180
+				M:health = 100 - M:oxyloss - M:toxloss - M:fireloss - M:bruteloss
 		if(t_s)
 			M:paralysis += t_s * 12
 			M:stat = 1
@@ -192,7 +191,7 @@
 	turf_add(T, co2 + oxygen + plasma)
 
 /obj/substance/gas
-	var/temperature = 10
+	var/temperature = 20
 	var/co2 = 0
 	var/n2 = 0
 	var/oxygen = 0
@@ -317,8 +316,8 @@
 
 
 	var/turf_total = target:poison + target:oxygen + target:co2 + target:sl_gas + target:n2
-	var/heat_gain = turf_total ? amount / turf_total * target:heat : null
-	var/temp_gain = target:heat / turf_total + -254.7
+	var/heat_gain = turf_total ? amount / turf_total * target:heat : 0
+	var/temp_gain = turf_total ? target:heat / turf_total + -254.7 : 0
 
 	var/t_oxy = amount * target:oxygen / t1
 	var/t_pla = amount * target:poison / t1
@@ -350,19 +349,34 @@
 	if(!istype(target, /turf) && !istype(target, /obj/move)) return
 	if(locate(/obj/move) in target)
 		target = locate(/obj/move) in target
+	var/co2_diff = target:co2 - 0
+	var/oxy_diff = target:oxygen - 756000
+	var/no2_diff = target:sl_gas - 0
+	var/n2_diff = target:n2 - 2844000
+	var/plas_diff = target:poison - 0
+
+	if(co2_diff < 0) co2_diff = 0
+	if(oxy_diff < 0) oxy_diff = 0
+	if(no2_diff < 0) no2_diff = 0
+	if(n2_diff < 0) n2_diff = 0
+	if(plas_diff < 0) plas_diff = 0
 
 	var/turf_total = target:poison + target:oxygen + target:co2 + target:sl_gas + target:n2
-	var/air_total = target:poison + target:co2 + target:sl_gas
+	var/air_total = co2_diff + oxy_diff + no2_diff + n2_diff + plas_diff
 	var/heat_gain = turf_total ? air_total / turf_total * target:heat : null
-	var/temp_gain = target:heat / turf_total + -254.7
+	var/temp_gain = turf_total ? target:heat / turf_total + -254.7 : 0
 
-	co2 += target:co2
-	plasma += target:poison
-	sl_gas += target:sl_gas
+	co2 += co2_diff
+	oxygen += oxy_diff
+	sl_gas += no2_diff
+	n2 += n2_diff
+	plasma += plas_diff
 
-	target:co2 = 0
-	target:poison = 0
-	target:sl_gas = 0
+	target:co2 -= co2_diff
+	target:oxygen -= oxy_diff
+	target:sl_gas -= no2_diff
+	target:n2 -= n2_diff
+	target:poison -= plas_diff
 
 	var/t3 = turf_total + air_total
 	var/t4 = turf_total * temperature
@@ -372,6 +386,31 @@
 
 	target:heat -= heat_gain
 	target:res_vars()
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 /obj/substance/gas/proc/merge_into(obj/target)
 	if(!istype(target, /obj/substance/gas)) return
 

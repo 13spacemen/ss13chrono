@@ -58,7 +58,7 @@
 	regular
 		desc = "A stretch of pipe... How exciting."
 		name = "Normal pipe"
-	var/capacity = 30000
+	var/capacity = 6000000
 
 /obj/machinery/pipes/orient_pipe(obj/P)
 	if(!node1) node1 = P
@@ -170,7 +170,7 @@
 	desc = "O look this one is bigger than the others. Let's cheer... yaaaaaaaa."
 	icon = 'hi_pipe.dmi'
 	density = 1
-	capacity = 90000
+	capacity = 18000000.0
 /obj/machinery/pipes/proc/explode()
 	gas:turf_add(loc, -1)
 
@@ -210,11 +210,11 @@
 
 /obj/machinery/atmoalter/siphs
 	var/location
-	var/maximum = 100000
+	var/maximum = 130000000.0
 /obj/machinery/pipes/flexipipe/p_dir = 12
 /obj/machinery/atmoalter/siphs/proc/releaseall()
 	t_status = 1
-	t_per = 10000
+	t_per = 1000000
 
 /obj/machinery/atmoalter/siphs/proc/reset(valve, auto)
 	if(valve < 0)
@@ -234,7 +234,7 @@
 	if(locate(/obj/move) in T)
 		T = locate(/obj/move) in T
 	if(!amount) return
-	if(!flag) amount = min(amount, 10000)
+	if(!flag) amount = min(amount, 1000000)
 	gas:turf_add(T, amount)
 
 /obj/machinery/atmoalter/siphs/proc/siphon(amount, flag)
@@ -243,7 +243,7 @@
 	if(locate(/obj/move) in T)
 		T = locate(/obj/move) in T
 	if(!amount) return
-	if(!flag) amount = min(amount, 9000)
+	if(!flag) amount = min(amount, 900000)
 	gas:turf_take(T, amount)
 
 /obj/machinery/atmoalter/siphs/fullairsiphon
@@ -252,7 +252,8 @@
 	icon = 'turfs.dmi'
 /obj/machinery/atmoalter/siphs/fullairsiphon/New()
 	..()
-	gas:oxygen = 50000
+	gas:oxygen = 2.73e7
+	gas:n2 = 1.027e8
 
 
 
@@ -266,7 +267,7 @@
 /obj/machinery/atmoalter/siphs/fullairsiphon/port
 	name = "Portable Siphon"
 	icon = 'stationobjs.dmi'
-	flags = 64
+	flags = 320
 	anchored = 0
 /obj/machinery/atmoalter/siphs/fullairsiphon/air_vent
 	name = "Air regulator"
@@ -313,7 +314,7 @@
 		var/T = loc
 		if(istype(T, /turf))
 			if(locate(/obj/move) in T) T = locate(/obj/move) in T
-			if(T:firelevel < 100)
+			if(T:firelevel < 2000000)
 				T:oxygen += gas:oxygen
 				gas:oxygen = 0
 		else T = null
@@ -350,15 +351,15 @@
 					gas:turf_take(T, t)
 			if(4)
 				if(T)
-					if(T:firelevel > 100)
+					if(T:firelevel > 2000000)
 						f_time = world.time + 400
 					else if(world.time > f_time)
 
 
 						gas:extract_toxs(T)
 						var/contain = gas:tot_gas()
-						if(contain > 100000)
-							gas:turf_add(T, 100000 - contain)
+						if(contain > 1.3e8)
+							gas:turf_add(T, 1.3e8 - contain)
 	if(c_status == 1)
 		var/C = locate(/obj/machinery/connector) in loc
 		if(C)
@@ -393,7 +394,7 @@
 /obj/machinery/atmoalter/siphs/scrubbers/port
 	name = "Portable Siphon"
 	icon_state = "scrubber:0"
-	flags = 64
+	flags = 320
 /obj/machinery/atmoalter/siphs/scrubbers/port/setstate()
 	if(holding) icon_state = "scrubber:T"
 	else if(t_status != 3) icon_state = "scrubber:1"
@@ -432,7 +433,7 @@
 	var/c_per = 50
 	var/c_status = 0
 	density = 1
-	weight = 1000
+	weight = 1e+07
 	anchored = 1
 /obj/machinery/atmoalter/siphs/scrubbers/air_filter
 	icon_state = "vent"
@@ -484,21 +485,15 @@
 					gas:turf_take(T, t)
 			if(4)
 				if(T)
-					if(T:firelevel > 100)
+					if(T:firelevel > 2000000)
 						f_time = world.time + 300
 					else if(world.time > f_time)
-						var/difference = 1000 - T:oxygen
+						var/difference = 3600000 - (T:oxygen + T:n2)
 						if(difference > 0)
 							var/t1 = gas:tot_gas()
 							if(difference > t1)
 								difference = t1
 							gas:turf_add(T, difference)
-						else
-							var/t1 = gas:tot_gas()
-							var/t2 = gas:maximum - t1
-							if(-difference > t2)
-								difference = -t2
-							gas:turf_take(T, -difference)
 	if(c_status == 1)
 		var/C = locate(/obj/machinery/connector) in loc
 		if(C)
@@ -509,6 +504,8 @@
 	for(var/mob/M in view(1, src))
 		if(M:client && M:machine == src) attack_hand(M)
 	setstate()
+/obj/machinery/atmoalter/siphs/attack_paw(mob/user)
+	return attack_hand(user)
 
 /obj/machinery/atmoalter/siphs/attack_hand(mob/user)
 	user:machine = src
@@ -534,11 +531,11 @@
 	if(t_status == 4)
 		at = "Automatic On <A href='?src=\ref[src];t=3'>Stop</A>"
 	var/dat = {"<TT><B>Canister Valves</B> [!alterable ? "<B>Valves are locked. Unlock with wrench!</B>" : "You can lock this interface with a wrench."]<BR>
-\t<FONT color = 'blue'><B>Contains/Capacity</B> [gas:tot_gas()] / [maximum]</FONT><BR>
+\t<FONT color = 'blue'><B>Contains/Capacity</B> [num2text(gas:tot_gas(), 10)] / [num2text(maximum, 10)]</FONT><BR>
 \tUpper Valve Status: [t_status == 4 ? "[at]" : "[tt]"] [holding ? "<BR>(<A href='?src=\ref[src];tank=1'>Tank ([holding:gas:tot_gas()]</A>)" : null]<BR>
-\t\t<A href='?src=\ref[src];tp=-50'>-</A> <A href='?src=\ref[src];tp=-5'>-</A> <A href='?src=\ref[src];tp=-1'>-</A> [t_per] <A href='?src=\ref[src];tp=1'>+</A> <A href='?src=\ref[src];tp=5'>+</A> <A href='?src=\ref[src];tp=50'>+</A><BR>
+\t\t<A href='?src=\ref[src];tp=-10000'>-</A> <A href='?src=\ref[src];tp=-1000'>-</A> <A href='?src=\ref[src];tp=-100'>-</A> <A href='?src=\ref[src];tp=-1'>-</A> [t_per] <A href='?src=\ref[src];tp=1'>+</A> <A href='?src=\ref[src];tp=100'>+</A> <A href='?src=\ref[src];tp=1000'>+</A> <A href='?src=\ref[src];tp=10000'>+</A><BR>
 \tPipe Valve Status: [ct]<BR>
-\t\t<A href='?src=\ref[src];cp=-50'>-</A> <A href='?src=\ref[src];cp=-5'>-</A> <A href='?src=\ref[src];cp=-1'>-</A> [c_per] <A href='?src=\ref[src];cp=1'>+</A> <A href='?src=\ref[src];cp=5'>+</A> <A href='?src=\ref[src];cp=50'>+</A><BR>
+\t\t<A href='?src=\ref[src];cp=-10000'>-</A> <A href='?src=\ref[src];cp=-1000'>-</A> <A href='?src=\ref[src];cp=-100'>-</A> <A href='?src=\ref[src];cp=-1'>-</A> [c_per] <A href='?src=\ref[src];cp=1'>+</A> <A href='?src=\ref[src];cp=100'>+</A> <A href='?src=\ref[src];cp=1000'>+</A> <A href='?src=\ref[src];cp=10000'>+</A><BR>
 <BR>
 
 <A href='?src=\ref[user];mach_close=siphon'>Close</A><BR>
@@ -577,11 +574,11 @@
 		else if(href_list["tp"])
 			var/tp = text2num(href_list["tp"])
 			t_per += tp
-			t_per = min(max(round(t_per), 0), 1000)
+			t_per = min(max(round(t_per), 0), 1000000)
 		else if(href_list["cp"])
 			var/cp = text2num(href_list["cp"])
 			c_per += cp
-			c_per = min(max(round(c_per), 0), 1000)
+			c_per = min(max(round(c_per), 0), 1000000)
 		else if(href_list["tank"])
 			var/cp = text2num(href_list["tank"])
 			if(cp == 1)
@@ -590,6 +587,7 @@
 				if(t_status == 2) t_status = 3
 		for(var/mob/M in view(1, src))
 			if(M:client && M:machine == src) attack_hand(M)
+		add_fingerprint(usr)
 	else
 		usr << browse(null, "window=canister")
 		return

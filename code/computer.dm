@@ -1,37 +1,52 @@
 /obj/datacore
-	var/manifest = list()
 	var/datum/data/record/medical = list()
-/obj/datacore/New()
-	manifest = list()
-	..()
+	var/datum/data/record/general = list()
+	var/datum/data/record/security = list()
 /obj/datacore/proc/manifest()
-	for(var/mob/human/M in world)
-		if(M:start)
-			var/C = M:wear_id
-			if(C) manifest["[M:name]"] = "[C:assignment]"
-			else manifest["[M:name]"] = "Unassigned"
-			var/R = new /datum/data/record()
-			R:fields["name"] = M:rname
-			R:fields["id"] = "[add_zero(num2hex(rand(1, 16777215)), 6)]"
-			if(M:gender == "female")
-				R:fields["sex"] = "Female"
-			else R:fields["sex"] = "Male"
-			R:fields["age"] = "[M:age]"
-			R:fields["p_stat"] = "Active"
-			R:fields["m_stat"] = "Stable"
-			R:fields["b_type"] = "[M:b_type]"
-			R:fields["mi_dis"] = "None"
-			R:fields["mi_dis_d"] = "No minor disabilities have been declared."
-			R:fields["ma_dis"] = "None"
-			R:fields["ma_dis_d"] = "No major disabilities have been diagnosed."
-			R:fields["alg"] = "None"
-			R:fields["alg_d"] = "No allergies have been detected in this patient."
-			R:fields["cdi"] = "None"
-			R:fields["cdi_d"] = "No diseases have been diagnosed at the moment."
-			R:fields["notes"] = "No notes."
-			medical += R
+	for(var/mob/human/H in world)
+		if(H:start)
+			var/G = new /datum/data/record()
+			var/M = new /datum/data/record()
+			var/S = new /datum/data/record()
+			var/C = H:wear_id
+			if(C) G:fields["rank"] = C:assignment
+			else G:fields["rank"] = "Unassigned"
+			G:fields["name"] = H:rname
+			G:fields["id"] = "[add_zero(num2hex(rand(1, 16777215)), 6)]"
+			M:fields["name"] = G:fields["name"]
+			M:fields["id"] = G:fields["id"]
+			S:fields["name"] = G:fields["name"]
+			S:fields["id"] = G:fields["id"]
+			if(H:gender == "female")
+				G:fields["sex"] = "Female"
+			else G:fields["sex"] = "Male"
+			G:fields["age"] = "[H:age]"
+			G:fields["fingerprint"] = "[H:primary:uni_identity]"
+			G:fields["p_stat"] = "Active"
+			G:fields["m_stat"] = "Stable"
+			M:fields["b_type"] = "[H:b_type]"
+			M:fields["mi_dis"] = "None"
+			M:fields["mi_dis_d"] = "No minor disabilities have been declared."
+			M:fields["ma_dis"] = "None"
+			M:fields["ma_dis_d"] = "No major disabilities have been diagnosed."
+			M:fields["alg"] = "None"
+			M:fields["alg_d"] = "No allergies have been detected in this patient."
+			M:fields["cdi"] = "None"
+			M:fields["cdi_d"] = "No diseases have been diagnosed at the moment."
+			M:fields["notes"] = "No notes."
+			S:fields["criminal"] = "None"
+			S:fields["mi_crim"] = "None"
+			S:fields["mi_crim_d"] = "No minor crime convictions."
+			S:fields["ma_crim"] = "None"
+			S:fields["ma_crim_d"] = "No minor crime convictions."
+			S:fields["notes"] = "No notes."
+			general += G
+			medical += M
+			security += S
 /turf{var/updatecell}
 
+/turf/space/attack_paw(mob/user)
+	return attack_hand(user)
 /turf/space/attack_hand(mob/user)
 	if(user:restrained() || !user:pulling) return
 	if(user:pulling:anchored) return
@@ -178,9 +193,8 @@
 	var/current
 	icon = 'stationobjs.dmi'
 	density = 1
-/obj/machinery/computer/security/verb/watch()
-	set src in oview(1)
-	usr.machine = src
+/obj/machinery/computer/security/attack_paw(mob/user)
+	return attack_hand(user)
 /obj/machinery/computer/security/attack_hand(mob/user)
 	var/L = list()
 	user:machine = src
@@ -232,12 +246,14 @@
 	if(!ticker:timeleft)
 		ticker:timeleft = 6000
 	ticker:timing = 1
+	add_fingerprint(usr)
 /obj/machinery/computer/communications/verb/cancel_call()
 	set src in oview(1)
 	if(!ticker || (ticker:shuttle_entered || (ticker:timing == 0 || ticker:timeleft < 300)))
 		return
 	world << "\blue<B>Alert: The shuttle is going back!</B>"
 	ticker:timing = -1
+	add_fingerprint(usr)
 /obj/machinery/computer/card/var/obj/item/weapon/card/id/scan
 /obj/machinery/computer/card/ex_act(severity)
 	switch(severity)
@@ -269,35 +285,19 @@
 	if(!ticker) return
 	var/dat
 	if(mode)
-		if(istype(user, /mob/human))
-			var/d2 = {"Confirm Identity: <A href='?src=\ref[src];scan=1'>[scan ? "[scan:name]" : "----------"]</A>
+		var/d2 = {"Confirm Identity: <A href='?src=\ref[src];scan=1'>[scan ? "[scan:name]" : "----------"]</A>
 [authenticated ? "You are logged in!" : "<A href='?src=\ref[src];auth=1'>{Log in}</A>"]"}
-			var/d1 = "[authenticated ? "Click to modify" : "Please log in to modify records."]<BR>"
-			for(var/t in data_core:manifest)
-				d1 += "[t] - <A href='?src=\ref[src];job=[t]'>[data_core:manifest["[t]"]]</A><BR>"
-			dat = {"<HTML><HEAD></HEAD><BODY><TT>[d2]<BR>
+		var/d1 = "[authenticated ? "Click to modify" : "Please log in to modify records."]<BR>"
+		for(var/datum/data/record/t in data_core:general)
+			d1 += "[t:fields["name"]] - [t:fields["rank"]]<BR>"
+		dat = {"<HTML><HEAD></HEAD><BODY><TT>[d2]<BR>
 <BR>
 <B>Crew Manifest:</B><BR>
-[d1]<A href='?src=\ref[src];add=1'>\[Add Entry\]</A><BR>
+[d1]
 <BR>
 <A href='?src=\ref[src];print=1'>Print</A><BR>
 <BR>
 <A href='?src=\ref[src];mode=0'>Access ID modification console.</A><BR>
-</TT></BODY></HTML>"}
-		else
-			var/d2 = {"[stars("Confirm Identity:")] <A href='?src=\ref[src];scan=1'>[scan ? "[scan:name]" : "----------"]</A>
-[authenticated ? "You are logged in!" : "<A href='?src=\ref[src];auth=1'>{Log in}</A>"]"}
-			var/d1 = "[authenticated ? "[stars("Click to modify")]" : "[stars("Please log in to modify records.")]"]<BR>"
-			for(var/t in data_core:manifest)
-				d1 += "[stars("[t]")] - <A href='?src=\ref[src];job=[t]'>[stars("[data_core:manifest["[t]"]]")]</A><BR>"
-			dat = {"<HTML><HEAD></HEAD><BODY><TT>[d2]<BR>
-<BR>
-<B>[stars("Crew Manifest:")]</B><BR>
-[d1]<A href='?src=\ref[src];add=1'>\[[stars("Add Entry")]\]</A><BR>
-<BR>
-<A href='?src=\ref[src];print=1'>[stars("Print")]</A><BR>
-<BR>
-<A href='?src=\ref[src];mode=0'>[stars("Access ID modification console.")]</A><BR>
 </TT></BODY></HTML>"}
 	else
 		var/d1 = "<A href='?src=\ref[src];auth=1'>{Log in}</A>"
@@ -356,7 +356,7 @@
 					va = "<A href='?src=\ref[src];va=-1'>0</A> <A href='?src=\ref[src];va=1'>1</A> <A href='?src=\ref[src];va=2'>2</A> <A href='?src=\ref[src];va=3'>3</A> <A href='?src=\ref[src];va=4'>4</A> 5"
 				else
 					va = "0 <A href='?src=\ref[src];va=1'>1</A> <A href='?src=\ref[src];va=2'>2</A> <A href='?src=\ref[src];va=3'>3</A> <A href='?src=\ref[src];va=4'>4</A> <A href='?src=\ref[src];va=5'>5</A>"
-			var/L = list("Research Assistant", "Staff Assistant", "Medical Assistant", "Technical Assistant", "Engineer", "Research Technician", "Medical Doctor", "Captain", "Security Officer", "Medical Researcher", "Toxin Researcher", "Head of Research", "Head of Personnel", "Station Technician", "Atmospheric Technician", "Unassigned", "Systems")
+			var/L = list("Research Assistant", "Staff Assistant", "Medical Assistant", "Technical Assistant", "Engineer", "Forensic Technician", "Research Technician", "Medical Doctor", "Captain", "Security Officer", "Medical Researcher", "Toxin Researcher", "Head of Research", "Head of Personnel", "Station Technician", "Atmospheric Technician", "Unassigned", "Systems")
 			var/assign = ""
 			if(istype(user, /mob/human))
 				var/counter = 1
@@ -414,7 +414,7 @@ Confirm Identity: <A href='?src=\ref[src];scan=1'>[scan ? "[scan:name]" : "-----
 </TT>"}
 	user << browse(dat, "window=id_com;size=400x500")
 /obj/machinery/computer/card/Topic(href, href_list)
-	if(!istype(usr, /mob/human))
+	if(!istype(usr, /mob/human) && (!ticker || ticker && ticker:mode != "monkey"))
 		usr << "\red You don't have the dexterity to do this!"
 		return
 	if(usr.stat || usr.restrained()) return
@@ -477,12 +477,6 @@ Confirm Identity: <A href='?src=\ref[src];scan=1'>[scan ? "[scan:name]" : "-----
 				var/t1 = input(usr, "What name?", "ID computer") as text
 				if(authenticated && (modify == t2 && (get_dist(src, usr) <= 1 && istype(src.loc, /turf))))
 					modify:registered = t1
-		if(href_list["add"])
-			if(authenticated)
-				var/t1 = input(usr, "What name?", "Manifest computer") as text
-				if(authenticated && (get_dist(src, usr) <= 1 && istype(src.loc, /turf)))
-					if(!data_core:manifest["[t1]"])
-						data_core:manifest["[t1]"] = "Unassigned"
 		if(href_list["mode"])
 			mode = text2num(href_list["mode"])
 		if(href_list["print"])
@@ -491,22 +485,11 @@ Confirm Identity: <A href='?src=\ref[src];scan=1'>[scan ? "[scan:name]" : "-----
 				sleep(50)
 				var/P = new /obj/item/weapon/paper(loc)
 				var/t1 = "<B>Crew Manifest:</B><BR>"
-				for(var/t in data_core:manifest)
-					t1 += "<B>\t[t]</B> - [data_core:manifest["[t]"]]<BR>"
+				for(var/datum/data/record/t in data_core:general)
+					t1 += "<B>[t:fields["name"]]</B> - [t:fields["rank"]]<BR>"
 				P:info = "[t1]"
 				P:name = "paper- 'Crew Manifest'"
 				printing = null
-		if(href_list["job"])
-			var/t1 = href_list["job"]
-			if(data_core:manifest:Find(t1) && authenticated)
-				change_m_job(usr, t1)
-		if(href_list["occ"])
-			var/target = href_list["trg"]
-			if(data_core:manifest:Find(target) && authenticated)
-				if(href_list["job"])
-					data_core:manifest["[target]"] = href_list["job"]
-				else data_core:manifest -= "[target]"
-				usr << browse(null, "window=\ref[src]id_occ")
 		if(href_list["mode"])
 			authenticated = 0
 			mode = text2num(href_list["mode"])
@@ -515,23 +498,13 @@ Confirm Identity: <A href='?src=\ref[src];scan=1'>[scan ? "[scan:name]" : "-----
 
 		for(var/mob/M in view(1, src))
 			if(M:client && M:machine == src) attack_hand(M)
+		add_fingerprint(usr)
 	else
 		usr << browse(null, "window=id_com")
 		return
 /obj/machinery/computer/card/attackby(obj/I, mob/user)
 	attack_hand(user)
 
-/obj/machinery/computer/card/proc/change_m_job(mob/user, t)
-	var/HTML = "<body>"
-	HTML += "<tt><center>"
-	HTML += "<b>Please select an occupation:</b><br><br>"
-	for(var/job in list("Research Assistant", "Staff Assistant", "Medical Assistant", "Technical Assistant", "Engineer", "Research Technician", "Medical Doctor", "Captain", "Security Officer", "Medical Researcher", "Toxin Researcher", "Head of Research", "Head of Personnel", "Station Technician", "Atmospheric Technician"))
-		HTML += "<a href=\"byond://?src=\ref[src];occ=1;trg=[t];job=[job]\">[job]</a><br>"
-	HTML += "<a href=\"byond://?src=\ref[src];occ=1;trg=[t];job=Unassigned\">Unassigned</a><br>"
-	HTML += "<br>"
-	HTML += "<a href=\"byond://?src=\ref[src];occ=1;trg=[t];delete=1\">\[Delete\]</a>"
-	HTML += "</center></tt>"
-	usr << browse(HTML, "window=\ref[src]id_occ;size=300x500")
 
 
 
@@ -558,7 +531,6 @@ Confirm Identity: <A href='?src=\ref[src];scan=1'>[scan ? "[scan:name]" : "-----
 	name = "Pod Launch Control"
 	var/id = 1
 	var/connected
-
 	var/timing = 0
 	icon = 'escapepod.dmi'
 	density = 1
@@ -606,9 +578,9 @@ Confirm Identity: <A href='?src=\ref[src];scan=1'>[scan ? "[scan:name]" : "-----
 			if(M:id == id)
 				connected = M
 				break
+/obj/machinery/computer/pod/attack_paw(mob/user)
+	return attack_hand(user)
 /obj/machinery/computer/pod/attack_hand(mob/user)
-	if(!istype(user, /mob/human))
-		return
 	var/dat = "<HTML><BODY><TT><B>Mass Driver Controls</B>"
 	user:machine = src
 	var/d2
@@ -645,7 +617,7 @@ Power Level: [temp]<BR>
 		for(var/mob/M in view(1, src))
 			if(M:client && M:machine == src) attack_hand(M)
 /obj/machinery/computer/pod/Topic(href, href_list)
-	if(!istype(usr, /mob/human))
+	if(!istype(usr, /mob/human) && (!ticker || ticker && ticker:mode != "monkey"))
 		usr << "\red You don't have the dexterity to do this!"
 		return
 	if(usr.stat || usr.restrained()) return
@@ -670,6 +642,7 @@ Power Level: [temp]<BR>
 					if(M:density)
 						spawn(0) M:openpod()
 					else spawn(0) M:closepod()
+		add_fingerprint(usr)
 		for(var/mob/M in view(1, src))
 			if(M:client && M:machine == src) attack_hand(M)
 /obj/machinery/pod
@@ -758,7 +731,7 @@ Power Level: [temp]<BR>
 	icon_state = "pod"
 
 	density = 1
-	flags = 64
+	flags = 320
 
 	var/capacity
 /obj/machinery/pod/verb/eject()
@@ -782,7 +755,7 @@ Power Level: [temp]<BR>
 	M:loc = src
 /obj/machinery/pod/verb/load()
 	set src in oview(1)
-	if(istype(usr, /mob/human))
+	if(istype(usr, /mob/human) && (!ticker || ticker && ticker:mode != "monkey"))
 		var/H = usr
 		if(H:pulling && !H:pulling:anchored)
 			H:pulling:loc = src
@@ -866,7 +839,7 @@ Power Level: [temp]<BR>
 	M:loc = src
 /obj/machinery/recon/verb/load()
 	set src in oview(1)
-	if(istype(usr, /mob/human))
+	if(istype(usr, /mob/human) && (!ticker || ticker && ticker:mode != "monkey"))
 		var/H = usr
 		if(H:pulling && !H:pulling:anchored)
 			if(!istype(H:pulling, /obj/item/weapon))
@@ -917,5 +890,5 @@ Power Level: [temp]<BR>
 /obj/machinery/recon
 	icon = 'escapepod.dmi'
 	density = 1
-	flags = 64
+	flags = 320
 	anchored = 1

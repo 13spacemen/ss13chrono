@@ -1,7 +1,9 @@
-
-
 /turf/station
 	intact = 1
+/turf/station/airtunnel
+	var/activated = 1
+/turf/station/airtunnel/attack_paw(mob/user)
+	return attack_hand(user)
 /turf/station/airtunnel/attack_hand(mob/user)
 	if(!user:canmove || (user:restrained() || !user:pulling)) return
 	if(user:pulling:anchored) return
@@ -25,12 +27,12 @@
 			if(prob(50))
 				del(src)
 /turf/station/airtunnel
-	var/activated = 1
 	icon = 'airtunnel.dmi'
+
 /turf/station/airtunnel/floor/activate()
 	icon_state = "floor"
 	name = "floor"
-	oxygen = 1000
+	oxygen = 756000
 	activated = 1
 	if(istype(S, /obj/machinery/atmoalter/siphs))
 		S:loc = src
@@ -106,6 +108,8 @@
 	var/a_type = 0
 	icon = 'stationobjs.dmi'
 	anchored = 1
+/obj/machinery/sec_lock/attack_paw(mob/user)
+	return attack_hand(user)
 /obj/machinery/sec_lock/attack_hand(mob/user)
 	if(loc == user:loc)
 		var/dat = {"<B>Security Pad:</B><BR>
@@ -133,7 +137,7 @@ Keycard: [scan ? "<A href='?src=\ref[src];card=1'>[scan:name]</A>" : "<A href='?
 			d1 = locate(/obj/machinery/door) in get_step(src, SOUTH)
 			d2 = locate(/obj/machinery/door) in get_step(src, SOUTHEAST)
 /obj/machinery/sec_lock/Topic(href, href_list)
-	if(!istype(usr, /mob/human))
+	if(!istype(usr, /mob/human) && (!ticker || ticker && ticker:mode != "monkey"))
 		usr << "\red You don't have the dexterity to do this!"
 		return
 	if(usr.stat || usr.restrained()) return
@@ -182,9 +186,74 @@ Keycard: [scan ? "<A href='?src=\ref[src];card=1'>[scan:name]</A>" : "<A href='?
 					sleep(1)
 					spawn(0)
 						if(d2:density) d2:open()
+		add_fingerprint(usr)
 		for(var/mob/M in src.loc)
 			if(M:client && M:machine == src)
 				spawn(0) attack_hand(M)
+/obj/machinery/autolathe
+	name = "Autolathe"
+	icon_state = "autolathe"
+	var/m_amount = 0
+	var/g_amount = 0
+	var/operating = 0
+	var/opened = 0
+	var/temp
+	icon = 'stationobjs.dmi'
+/obj/machinery/autolathe/attackby(obj/O, mob/user)
+	if(istype(O, /obj/item/weapon/sheet/metal))
+		if(m_amount < 150000)
+			m_amount += O:height * O:width * O:length * 1000000
+			O:amount--
+			if(O:amount < 1) del(O)
+	else if(istype(O, /obj/item/weapon/sheet/glass))
+		if(g_amount < 75000)
+			g_amount += O:height * O:width * O:length * 1000000
+			O:amount--
+			if(O:amount < 1) del(O)
+	else if(istype(O, /obj/item/weapon/screwdriver))
+		if(!operating)
+			opened = !opened
+			icon_state = "autolathe[opened ? "f" : null]"
+		else
+			user << "\red The machine is in use. You can not maintain it now."
+	else
+		spawn(0) attack_hand(user)
+/obj/machinery/autolathe/attack_paw(mob/user)
+	return attack_hand(user)
+/obj/machinery/autolathe/attack_hand(mob/user)
+	var/dat
+	if(temp)
+		dat = "<TT>[temp]</TT><BR><BR><A href='?src=\ref[src];temp=1'>Clear Screen</A>"
+	else
+		dat = {"<B>Metal Amount:</B> [m_amount] cubic centimeters (MAX: 150,000)<BR>
+<FONT color = blue><B>Glass Amount:</B></FONT> [g_amount] cubic centimeters (MAX: 75,000)<HR>"}
+		var/L = list()
+		L["screwdriver"] = "Make Screwdriver {40 cc}"
+		L["wirecutters"] = "Make Wirecutters {80 cc}"
+		L["wrench"] = "Make Wrench {150 cc}"
+		L["crowbar"] = "Make Crowbar {150 cc}"
+		L["screw"] = "Make Screw (1) {3 cc}"
+		L["5screws"] = "Make Screws (5) {14 cc}"
+		L["rod_t"] = "Make Rod (1x20) {20 cc}"
+		L["rod_l"] = "Make Rod (5x250) {1250 cc}"
+		L["grille_1"] = "Make Grille (250x250x1) {27345 cc}"
+		L["sheet_1"] = "Make Sheet (20x10x.01) {2 cc}"
+		L["sheet_2"] = "Make Sheet (30x10x.01) {3 cc}"
+		L["sheet_3"] = "Make Sheet (30x20x.01) {6 cc}"
+		L["sheet_4"] = "Make Sheet (30x30x.01) {9 cc}"
+		L["sheet_5"] = "Make Sheet (62.5x62.5x4) {15625 cc}"
+		for(var/t in L)
+			dat += "<A href='?src=\ref[src];make=[t]'>[L["[t]"]]<BR>"
+	user << browse("<HEAD><TITLE>Autolathe Control Panel</TITLE></HEAD><TT>[dat]</TT>", "window=autolathe")
+/obj/machinery/autolathe/Topic(href, href_list)
+	if(usr.stat || usr.restrained()) return
+	if(usr.contents:Find(src) || get_dist(src, usr) <= 1 && istype(loc, /turf))
+		usr.machine = src
+		if(href_list["temp"])
+			temp = null
+		add_fingerprint(usr)
+	for(var/mob/M in view(1, src))
+		if(M:client && M:machine == src) attack_hand(M)
 
 /obj/machinery/ex_act(severity)
 	switch(severity)
@@ -204,6 +273,7 @@ Keycard: [scan ? "<A href='?src=\ref[src];card=1'>[scan:name]</A>" : "<A href='?
 	if(!istype(ptank, /obj/item/weapon/tank)) return
 	var/T = get_step(loc, get_dir(user, src))
 	ptank:gas:turf_add(T, -1)
+	add_fingerprint(user)
 /obj/machinery/injector
 	icon_state = "injector"; icon = 'stationobjs.dmi'
 	density = 1; anchored = 1
@@ -212,11 +282,11 @@ Keycard: [scan ? "<A href='?src=\ref[src];card=1'>[scan:name]</A>" : "<A href='?
 	..()
 	var/T = loc
 	if(locate(/obj/move) in T) T = locate(/obj/move) in T
-	icon_state = "alarm:[T:oxygen < 900 || T:co2 > 200 ? "1" : "0"]"
 /obj/machinery/alarm
 	icon_state = "alarm:0"
 	icon = 'stationobjs.dmi'
 	anchored = 1
+
 
 /obj/machinery/computer/airtunnel/ex_act(severity)
 	switch(severity)
@@ -263,6 +333,7 @@ Keycard: [scan ? "<A href='?src=\ref[src];card=1'>[scan:name]</A>" : "<A href='?
 	for(var/obj/machinery/computer/airtunnel/atc in world)
 		atc:icon_state = "console[status]"
 		atc:status = status
+	add_fingerprint(usr)
 
 
 

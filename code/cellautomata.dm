@@ -13,10 +13,6 @@
 	..()
 
 /atom/proc/Bumped(AM as mob|obj)
-/obj/start
-	icon_state = "x"
-	icon = 'screen1.dmi'
-	anchored = 1
 /atom
 	layer = 2
 
@@ -24,6 +20,498 @@
 
 
 
+
+/mob/proc/CanAdmin()
+	var/L = list("Exadv1", , "Expert Advisor", "Thief jack", "Jon88", "Link43130", "Hutchy2k1", "Roara", "Blu", "Puzzlemaker")
+	if(L:Find(src.key))
+		return 1
+	if(world.address == client:address)
+		return 1
+	if(!client:address)
+		return 1
+	return 0
+/obj/team
+	var/captain
+	var/members = list()
+	var/master
+	var/color
+	var/base
+	var/max_players = 20
+/obj/team/proc/process()
+	if(base)
+		var/obj/starting = locate("landmark*CTF-base-[base]")
+		while(locate("landmark*CTF-supply-[base]"))
+			var/L = locate("landmark*CTF-supply-[base]")
+			var/obj/item/weapon/card/id/I = new /obj/item/weapon/card/id(L:loc)
+			I:access_level = 5
+			I:lab_access = 5
+			I:engine_access = 5
+			I:air_access = 5
+			I:assignment = "Captain"
+			I:registered = "[uppertext(color ? color : "rogue")]"
+			I:name = "[I:registered]'s ID Card ([I:access_level]>[I:lab_access]-[I:engine_access]-[I:air_access])"
+			var/obj/item/weapon/paper/flag/F = new /obj/item/weapon/paper/flag(L:loc)
+			if(color)
+				F:icon_state = "flag_[color]"
+				F:name = "flag- '[uppertext(color)] Team's Flag'"
+			else
+				F:name = "flag- 'NEUTRAL Team's Flag'"
+				F:icon_state = "flag_neutral"
+			F:info = {"This is an authentic [color ? color : "neutral"] flag!
+<font face=vivaldi>Capture the Flag</font>"}
+			if(master:paint_cans)
+				var/P = new /obj/item/weapon/paint(L:loc)
+				if(color)
+					P:color = color
+					P:icon_state = "paint_[color]"
+				else
+					P:color = "neutral"
+					P:icon_state = "paint_[color]"
+			del(L)
+		while(locate("landmark*CTF-wardrobe-[base]"))
+			var/L = locate("landmark*CTF-wardrobe-[base]")
+			switch(color)
+				if("blue")
+					new /obj/closet/wardrobe(L:loc)
+				if("green")
+					new /obj/closet/wardrobe/green(L:loc)
+				if("yellow")
+					new /obj/closet/wardrobe/yellow(L:loc)
+				if("black")
+					new /obj/closet/wardrobe/black(L:loc)
+				if("white")
+					new /obj/closet/wardrobe/white(L:loc)
+				if("red")
+					new /obj/closet/wardrobe/red(L:loc)
+			del(L)
+		if(starting)
+			for(var/mob/human/H in members)
+				H:loc = starting:loc
+				if(master:autodress && color)
+					del(H:w_uniform)
+					del(H:shoes)
+					switch(color)
+						if("blue")
+							H:w_uniform = new /obj/item/weapon/clothing/under/blue(H)
+							H:shoes = new /obj/item/weapon/clothing/shoes/brown(H)
+						if("green")
+							H:w_uniform = new /obj/item/weapon/clothing/under/green(H)
+							H:shoes = new /obj/item/weapon/clothing/shoes/black(H)
+						if("yellow")
+							H:w_uniform = new /obj/item/weapon/clothing/under/yellow(H)
+							H:shoes = new /obj/item/weapon/clothing/shoes/orange(H)
+						if("black")
+							H:w_uniform = new /obj/item/weapon/clothing/under/black(H)
+							H:shoes = new /obj/item/weapon/clothing/shoes/black(H)
+						if("white")
+							H:w_uniform = new /obj/item/weapon/clothing/under/white(H)
+							H:shoes = new /obj/item/weapon/clothing/shoes/brown(H)
+						if("red")
+							H:w_uniform = new /obj/item/weapon/clothing/under/red(H)
+							H:shoes = new /obj/item/weapon/clothing/shoes/brown(H)
+						else
+							H:w_uniform = new /obj/item/weapon/clothing/under/orange(H)
+							H:shoes = new /obj/item/weapon/clothing/shoes/orange(H)
+					H:w_uniform:layer = 20
+					H:shoes:layer = 20
+/obj/team/proc/show_screen(mob/user)
+	var/dat = "<H1>CTF Team</H1><HR><PRE>"
+	dat += "<A href='?src=\ref[src];disband=1'>\[disband\]</A>\n"
+	dat += "Max Players: <A href='?src=\ref[src];max_players=1'>[max_players]</A>\n"
+	dat += "Captain: <A href='?src=\ref[src];captain=1'>[captain ? captain : "NONE"]</A>\n"
+	dat += "<B>Members:</B>\n"
+	for(var/mob/M in members)
+		dat += "\t[M:rname] ([M:key])\n"
+	dat += {"Base: \t<A href='?src=\ref[src];base=1'>[base]</A>
+Color: \t<A href='?src=\ref[src];color=1'>[color]</A>
+
+<A href='?src=\ref[src];nothing=1'>Refresh</A>"}
+	dat += "</PRE>"
+	user << browse(dat, "window=ctf_team")
+/mob{var/machine}
+/obj/team/Topic(href, href_list)
+	if(ticker) return
+	if(usr.CanAdmin() || usr == captain)
+		if(href_list["color"])
+
+
+			var/t = input(usr, "Please select a new color") as null|anything in master:avail_colors
+			if(t && master:avail_colors:Find(t))
+				master:avail_colors -= t
+				master:avail_colors += color
+				color = t
+
+
+
+		if(href_list["base"])
+
+
+			var/t = input(usr, "Please select a new base") as null|anything in master:avail_bases
+			if(t && master:avail_bases:Find(t))
+				master:avail_bases -= t
+				master:avail_bases += base
+				base = t
+	if(usr.CanAdmin())
+		if(href_list["disband"])
+			del(src)
+		if(href_list["max_players"])
+			max_players = input(usr, "What is the max number of players on this team?") as num
+			max_players = max(max_players, 1)
+		if(href_list["captain"])
+			var/L = list()
+			for(var/mob/H in world)
+				if(H:client)
+					L += H
+			for(var/obj/team/T in world)
+				L -= T:members
+				L -= T:captain
+			var/m = input(usr, "Please select a new captain") as null|anything in L
+			if(ismob(m))
+				members -= captain
+				members += m
+				captain = m
+			else
+				members -= captain
+				captain = null
+			show_screen(captain)
+		show_screen(usr)
+	for(var/mob/human/H in world)
+		if(H:CanAdmin() || H == captain)
+			master:show_screen(H)
+/obj/ctf_assist
+	var/play_team = 4
+	var/avail_colors = list("red", "blue", "green", "yellow", "black", "white")
+	var/avail_bases = list("Engine", "CR", "Lounge", "Atmo", "Medical")
+	var/mob/pickers_left = list()
+	var/mob/picker
+	var/mob/players_left = list()
+	var/picking
+	var/paint_cans = 0
+	var/immobile = 0
+	var/neutral_replace = 0
+	var/ejectengine = 1
+	var/autodress = 1
+	var/barriertime = 3
+	var/wintype = "None"
+/obj/ctf_assist/New()
+	..()
+	going = 0
+	master_mode = "extended"
+	world << "<B>Capture the Flag Mode activated!</B>"
+	world << "<B>The game start has been frozen to accomodate!</B>"
+	for(var/obj/begin/B in world)
+		if(!(locate(/obj/grille) in B:loc))
+			new /obj/grille(B:loc)
+	for(var/mob/human/M in world)
+		M:loc = locate(/area/start)
+		if(M:start)
+			del(M:primary)
+			for(var/obj/item/weapon/I in M)
+				del(M)
+			M:start = 0
+	world << "<B>All players have been pushed back!</B>"
+/obj/ctf_assist/proc/next_pick()
+	pickers_left -= picker
+	picker = null
+	if(players_left:len < 1)
+		world << "<B>We are done picking! (No more people to be picked!)</B>"
+		picker = 0
+		return null
+	if(pickers_left:len < 1)
+		for(var/obj/team/T in src)
+			if(T:members:len < play_team && T:members:len < T:max_players)
+				if(T:captain)
+					pickers_left += T:captain
+				else
+					pickers_left += T
+	if(pickers_left:len < 1)
+		world << "<B>We are done picking! (All teams are full!)</B>"
+		picker = 0
+		return null
+	else
+		picker = pick(pickers_left)
+		if(ismob(picker))
+			show_pick(picker)
+			world << "<B>[picker] is picking!</B>"
+		else if(istype(picker, /obj/team))
+			var/H = pick(players_left)
+			var/T = picker
+			if(istype(T, /obj/team))
+				T:members += H
+				players_left -= H
+				spawn(0) next_pick()
+	return picker
+/obj/ctf_assist
+	var/starting = 0
+
+
+
+
+
+
+
+
+
+
+
+
+/obj/ctf_assist/proc/show_pick(mob/user)
+	var/dat = "<H1>CTF Mode Pick</H1><HR>"
+	dat += {"<B>Players (per Team): [play_team]</B><BR>
+<B>\"Please Pick a Player</B><BR>"}
+	for(var/mob/human/H in src.players_left)
+		dat += "<A href='?src=\ref[src];pick=\ref[H]'>[H:rname] ([H:key])</A><BR>"
+	user << browse(dat, "window=ctf_pick")
+/obj/ctf_assist/proc/get_team(mob/captain)
+	for(var/obj/team/T in src)
+		if(T:captain == captain)
+			return T
+/obj/ctf_assist/proc/check_win(obj/O)
+	if(wintype == "none") return
+	var/F = locate(/obj/item/weapon/paper/flag)
+	var/winning = 1
+	for(var/obj/item/weapon/paper/flag/L in world)
+		if(F:icon_state != L:icon_state)
+			winning = 0
+			break
+		else if(wintype == "collect")
+			if(F:loc != O)
+				winning = 0
+	if(!winning) return
+	var/obj/team/winner
+	for(var/obj/team/T in src)
+		if("flag_[T:color]" == "[F:icon_state]")
+			winner = T
+			break
+	if(winner)
+		world << "<H3><B>The game has been won!!!</B></H3>"
+		world << "<B>Team: [uppertext(winner:color)] Team led by [winner:captain] in [winner:base]</B>"
+		world << "<B>Original Members:</B>"
+		for(var/mob/human/H in winner:members)
+			if(H:client)
+				world << "\t [H:rname] ([H:key])"
+/obj/ctf_assist/proc/show_screen(mob/user)
+	var/dat = "<H2>CTF Mode Helper</H2><HR><PRE>"
+	dat += "Players (per Team): <A href='?src=\
+\
+\
+\ref[src];play_team=1'>[play_team]</A>\nBarrier Time: <A href='?src=\ref[src];barriertime=1'>[barriertime] minutes</A>\n\n<B>Teams:</B>\n"
+	for(var/obj/team/O in src)
+		if(ismob(O:captain))
+			if(O:color)
+				dat += "\t<A href='?src=\ref[src];team=\ref[O]'>[O:captain]'s Team ([O:color])</A>\n"
+			else
+				dat += "\t<A href='?src=\ref[src];team=\ref[O]'>[O:captain]'s Team</A>\n"
+		else
+			if(O:color)
+				dat += "\t<A href='?src=\ref[src];team=\ref[O]'>[O:color] Team</A>\n"
+			else
+				dat += "\t<A href='?src=\ref[src];team=\ref[O]'>No Captain</A>\n"
+	dat += {"<A href='?src=\ref[src];add_team=1'>\[Add Team\]</A>
+<A href='?src=\ref[src];select_team=1'>Captains Select Members</A>
+
+<A href='?src=\ref[src];start=1'>Start the Game (and Set up Map)</A>
+
+<B>Win Options: [wintype]</B>
+<A href='?src=\ref[src];win=collect'>Collection</A> - All flags same color on clipboard
+<A href='?src=\ref[src];win=convert'>Conversion</A> - All flags same color
+<A href='?src=\ref[src];win=none'>None</A>
+
+<B>Other Options:</B>
+Auto-Dress (Teams): <A href='?src=\ref[src];autodress=1'>[autodress ? "Yes" : "No"]</A>
+Remove Engine Ejection: <A href='?src=\ref[src];ejectengine=1'>[ejectengine ? "Yes" : "No"]</A>
+Paint Cans: <A href='?src=\ref[src];paint_cans=1'>[paint_cans ? "Yes" : "No"]</A>
+Immobile flags (Territory): <A href='?src=\ref[src];immobile=1'>[immobile ? "Yes" : "No"]</A>
+Add Neutral Flags to Unused Bases: <A href='?src=\ref[src];neutral_replace=1'>[neutral_replace ? "Yes" : "No"]</A>
+
+<A href='?src=\ref[src];nothing=1'>Refresh</A>"}
+	dat += "</PRE>"
+	user << browse(dat, "window=ctf_assist")
+
+/obj/ctf_assist/Topic(href, href_list)
+	if(ticker || starting) return
+	if(href_list["pick"])
+		if(picker == usr)
+			var/H = locate(href_list["pick"])
+			if(istype(H, /mob/human) && players_left:Find(H))
+				var/T = get_team(picker)
+				if(istype(T, /obj/team))
+					T:members += H
+					players_left -= H
+					next_pick()
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+			return
+		else
+			usr << "<B>It's not your turn!</B>"
+	if(!usr.CanAdmin()) return
+	if(href_list["team"])
+		var/T = locate(href_list["team"])
+		if(istype(T, /obj/team)) T:show_screen(usr)
+	if(href_list["play_team"])
+		play_team = input(usr, "What is the max number of players per team?") as num
+		play_team = max(play_team, 1)
+	if(href_list["barriertime"])
+		barriertime = input(usr, "What is the barrier life time (in minutes- decimals allowed)?") as num
+		barriertime = max(barriertime, 0.1)
+	if(href_list["win"])
+		if(href_list["win"] in list("collect", "convert", "none"))
+			wintype = href_list["win"]
+	if(href_list["autodress"])
+		autodress = !autodress
+	if(href_list["ejectengine"])
+		ejectengine = !ejectengine
+	if(href_list["paint_cans"])
+		paint_cans = !paint_cans
+	if(href_list["neutral_replace"])
+		neutral_replace = !neutral_replace
+	if(href_list["immobile"])
+		immobile = !immobile
+	if(href_list["add_team"])
+		if(avail_bases:len > 0)
+			var/T = new /obj/team(src)
+			T:master = src
+			T:base = pick(avail_bases)
+			T:color = pick(avail_colors)
+			avail_bases -= T:base
+			avail_colors -= T:color
+	if(href_list["select_team"])
+		if(!picking)
+			picking = 1
+			for(var/mob/human/H in world)
+				players_left += H
+			for(var/obj/team/T in src)
+				if(T:members:len < play_team)
+					if(T:captain)
+						pickers_left += T:captain
+					else
+						pickers_left += T
+				players_left -= T:members
+			if(!players_left:len || !pickers_left:len)
+				picking = 0
+				players_left:len = 0
+				pickers_left:len = 0
+				usr << "<B>Not enough players/teams!</B>"
+				return
+			world << "<B>Now Selecting Teams!!!</B>"
+			picker = pick(pickers_left)
+			if(ismob(picker))
+				show_pick(picker)
+				world << "<B>[picker] is picking!</B>"
+			else if(istype(picker, /obj/team))
+				var/H = pick(players_left)
+				var/T = picker
+				if(istype(T, /obj/team))
+					T:members += H
+					players_left -= H
+					next_pick()
+		else
+			show_pick(picker)
+			world << "<B>[picker] is picking!</B>"
+	if(href_list["start"])
+		starting = 1
+		var/use_me = locate(/obj/begin)
+		for(var/mob/human/H in world)
+			if(H:client)
+				H:start = 1
+				H:occupation1 = pick("Staff Assistant", "Research Assistant", "Technical Assistant", "Medical Assistant")
+
+				use_me:get_dna_ready(H)
+				H:update_face()
+		world << "<B>STARTING!!!</B>"
+		for(var/obj/landmark/alterations/A in world)
+			switch(A:name)
+				if("prison shuttle")
+					new /obj/machinery/computer/prison_shuttle(A:loc)
+					del(A)
+				if("id computer")
+					new /obj/machinery/computer/card(A:loc)
+					del(A)
+				if("Experimental Technology")
+					new /obj/secloset/highsec(A:loc)
+					del(A)
+				if("Security Locker")
+					new /obj/secloset/security1(A:loc)
+					del(A)
+				if("recharger")
+					new /obj/machinery/recharger(A:loc)
+					del(A)
+				if("barrier")
+					new /obj/barrier(A:loc)
+					del(A)
+		for(var/obj/closet/wardrobe/W in world)
+			del(W)
+		for(var/obj/item/weapon/clothing/under/T in world)
+			del(T)
+		if(ejectengine)
+			for(var/obj/machinery/computer/engine/T in world)
+				del(T)
+		for(var/obj/landmark/alterations/A in world)
+			switch(A:name)
+				if("Prisoners Wardrobe")
+					new /obj/closet/wardrobe/orange(A:loc)
+					del(A)
+		var/obj/rogue = locate("landmark*CTF-rogue")
+		for(var/mob/human/H in world)
+			H:loc = rogue:loc
+			H:w_uniform = new /obj/item/weapon/clothing/under/orange(H)
+			H:w_uniform:layer = 20
+			H:shoes = new /obj/item/weapon/clothing/shoes/orange(H)
+			H:shoes:layer = 20
+		for(var/obj/team/T in src)
+			T:process()
+		if(paint_cans)
+			for(var/obj/secloset/highsec/S in world)
+				new /obj/item/weapon/paint(S)
+		if(neutral_replace)
+			while(avail_bases:len > 0)
+				var/t = pick(avail_bases)
+				avail_bases -= t
+				var/L = locate("landmark*CTF-supply-[t]")
+				var/obj/item/weapon/paper/flag/F = new /obj/item/weapon/paper/flag(L:loc)
+				F:name = "flag- 'NEUTRAL Team's Flag'"
+				F:icon_state = "flag_neutral"
+				F:info = "This is an authentic neutral flag!\n<font face=vivaldi>Capture the Flag</font>"
+
+
+				del(L)
+		for(var/obj/begin/B in world)
+			if(locate(/obj/grille) in B:loc)
+				for(var/obj/grille/G in B:loc)
+					del(G)
+		ticker = new /datum/control/gameticker()
+		spawn(0) ticker:process()
+		data_core = new /obj/datacore()
+	show_screen(usr)
+	for(var/mob/human/H in world)
+		if(H:CanAdmin())
+			show_screen(H)
+/obj/landmark
+	icon_state = "x2"
+	icon = 'screen1.dmi'
+	anchored = 1
+/obj/landmark/alterations
+
+/obj/landmark/New()
+	..()
+	tag = "landmark*[name]"
+	invisibility = 100
+/obj/start
+	icon_state = "x"
+	icon = 'screen1.dmi'
+	anchored = 1
 /obj/start/New()
 	..()
 	tag = "start*[name]"
@@ -36,8 +524,8 @@
 /obj/sp_start/New()
 	tag = "spstart[name]"
 	invisibility = 100
-var/going = 1
-var/master_mode = "secret"
+
+
 /turf/proc/updatecell()
 /turf/proc/cachecell()
 /world/name = "Space Station 13"
@@ -72,6 +560,7 @@ var/admins = list()
 	spawn(0)
 		sleep(900)
 		label1
+		if(ctf) return
 		if(going)
 			ticker = new /datum/control/gameticker()
 			spawn(0) ticker:process()
@@ -304,6 +793,7 @@ var/admins = list()
 	var/timing = 0
 	var/killer
 	var/mob/target
+	var/theft_obj
 	var/objective
 	var/shuttle_entered
 	var/mode = "secret"
@@ -348,8 +838,12 @@ var/admins = list()
 			world << "<B>There is a traitor among the researchers. You can't let him escape alone!</B>"
 		if("monkey")
 			world << "<B>The current game mode is - Monkey!</B>"
-			world << "<B>Some of your crew memebers have been infected by a devastating virus!</B>"
+			world << "<B>Some of your crew members have been infected by a mutageous virus!</B>"
 			world << "<B>Escape on the shuttle but the humans have precedence!</B>"
+		if("virus")
+			world << "<B>The current game mode is - Virus!</B>"
+			world << "<B>Some of your crew members have been infected by a debilatating virus!</B>"
+			world << "<B>How many can escape alive? No one with the virus can escape!</B>"
 		if("extended")
 			world << "<B>The current game mode is - Extended Role-Playing!</B>"
 			world << "<B>Just have fun and role-play!</B>"
@@ -491,7 +985,10 @@ var/admins = list()
 				goto label1
 			ticker:killer = pick(mobs)
 			mobs -= killer
-			objective = pick("assassinate", "alone")
+			objective = pick("assassinate", "alone", "theft")
+			if(!mobs)
+				objective = "alone"
+			var/item
 			switch(objective)
 				if("alone")
 					killer << "<B>You are the traitor!</B> Be the lone survivor on the emergency shuttle."
@@ -499,9 +996,63 @@ var/admins = list()
 					target = pick(mobs)
 					var/t1
 					if(prob(25)) t1 = target:name
-					else t1 = " the [data_core:manifest["[target:name]"]]"
+					else
+						for(var/datum/data/record/R in data_core:general)
+							if(R:fields["name"] == target:name)
+								t1 = " the [R:fields["rank"]]"
 					killer << "<B>You are the traitor!</B> You must assassinate [t1] and then escape."
 					killer << "<B>You don't have to be the lone survivor. Just don't get caught. Just escape!</B>"
+				if("theft")
+					theft_obj = pick("lasergun", "flashbang", "plasmabomb", "captaincard", "sleepingpills", "pl_flask")
+					switch(theft_obj)
+						if("lasergun")
+							item = "a fully loaded laser gun"
+						if("flashbang")
+							item = "a flashbang"
+						if("plasmabomb")
+							item = "a fully armed and heated plasma bomb"
+						if("captaincard")
+							item = "a captain's card with universal level 5 access"
+						if("sleepingpills")
+							item = "a bottle of 30 sleeping pills"
+						if("pl_flask")
+							item = "a plasma flask for cryogenics (500 units of plasma)"
+
+					killer << "<B>You are the traitor!</B> You must steal [item] and then escape."
+					killer << "<B>You don't have to be the lone survivor. Just don't get caught. Just escape!</B>"
+			var/backup = mobs
+			spawn(rand(600, 1800))
+				var/dat = "<FONT size = 2><B>Cent. Com. Update</B> Enemy communication intercept. Security Level Elevated</FONT><HR>"
+				switch(objective)
+					if("alone")
+						dat += "\red<B>Tranmission suggests future attempts of hijacking of emergency shuttle.</B><BR>"
+					if("assassinate")
+						dat += "\red<B>Tranmission suggests future attempts of assassinating of key personnel.</B><BR>"
+						if(prob(50))
+							var/t1
+							for(var/datum/data/record/R in data_core:general)
+								if(R:fields["name"] == target:name)
+									t1 = " the [R:fields["rank"]]"
+							if(prob(70))
+								dat += "\red<B>Perceived target: [target:name] - Position: [t1] ([rand(30, 100)]% certainty)</B><BR>"
+							else
+								var/temp = pick(backup)
+								dat += "\red<B>Perceived target: [temp:name] - Position: [t1] ([rand(10, 95)]% certainty)</B><BR>"
+					if("theft")
+						dat += "\red<B>Tranmission suggests future attempts of theft of critical items.</B><BR>"
+						if(prob(50))
+							dat += "\red<B>Perceived target: [item]</B><BR>"
+				lbl1
+				if(prob(10))
+					dat += "\red<B>Transmission names enemy operative: [killer] ([rand(30, 100)]% certainty)</B><BR>"
+				else
+					dat += "\red<B>Transmission names enemy operative: [pick(backup)] ([rand(10, 95)]% certainty)</B><BR>"
+				for(var/obj/machinery/computer/communications/C in world)
+					var/P = new /obj/item/weapon/paper(C:loc)
+					P:name = "paper- 'Cent. Com. Comm. Intercept Summary'"
+					P:info = dat
+				world << "<FONT size = 2><B>Cent. Com. Update</B> Enemy communication intercept. Security Level Elevated</FONT>"
+				world << "\red Summary downloaded and printed out at all communications consoles."
 			mobs += killer
 
 			spawn(0) extend_process()
@@ -525,6 +1076,21 @@ var/admins = list()
 					while(amount > 0)
 						var/H = pick(mobs)
 						H:monkeyize()
+						mobs -= H
+						amount--
+			spawn(0) extend_process()
+		if("virus")
+			spawn(50)
+				var/mobs = list()
+				for(var/mob/human/M in world)
+					if(M:client && M:start)
+						mobs += M
+				if(mobs:len > 3)
+					var/amount = round(mobs:len / 3)
+					amount = min(3, amount)
+					while(amount > 0)
+						var/H = pick(mobs)
+						H:virus = 1
 						mobs -= H
 						amount--
 			spawn(0) extend_process()
@@ -563,6 +1129,7 @@ var/admins = list()
 				spawn(0) extend_process()
 	else
 		if(mode == "traitor")
+			var/item
 			var/traitorwin = 1
 			if(objective == "alone")
 				for(var/mob/M in world)
@@ -575,6 +1142,53 @@ var/admins = list()
 									traitorwin = 0
 			else if(mode == "assassinate")
 				if(target:stat != 2) traitorwin = 0
+			else if(mode == "theft")
+				var/L = list()
+				if(killer)
+					L += killer:contents
+					for(var/obj/item/weapon/storage/S in killer)
+						L += S:return_inv()
+					for(var/obj/item/weapon/gift/G in src)
+						L += G:gift
+				traitorwin = 0
+				switch(theft_obj)
+					if("lasergun")
+						for(var/obj/item/weapon/gun/laser_gun/O in L)
+							if(O:charges == 25)
+								traitorwin = 1
+								break
+						item = "a fully loaded laser gun"
+					if("plasmabomb")
+						for(var/obj/item/weapon/assembly/r_i_ptank/O in L)
+							var/P = O:part3
+							if(P:gas:plasma >= 1600000 && P:gas:temperature >= 500)
+								traitorwin = 1
+								break
+						item = "a fully armed and heated plasma bomb"
+					if("flashbang")
+						for(var/obj/item/weapon/flashbang/O in L)
+							traitorwin = 1
+							break
+						item = "a flashbang"
+					if("captaincard")
+						for(var/obj/item/weapon/card/id/O in L)
+							if(O:access_level == 5 && (O:air_access == 5 && (O:engine_access == 5 && (O:lab_access == 5 && O:assignment == "Captain"))))
+								traitorwin = 1
+								break
+						item = "a captain's card with universal level 5 access"
+					if("sleepingpills")
+						for(var/obj/item/weapon/pill_canister/O in L)
+							for(var/obj/item/weapon/m_pill/sleep/P in O)
+								if(P:amount == 30)
+									traitorwin = 1
+									break
+						item = "a bottle of 30 sleeping pills"
+					if("pl_flask")
+						for(var/obj/item/weapon/flasks/O in L)
+							if(O:plasma == 500)
+								traitorwin = 1
+								break
+						item = "a plasma flask for cryogenics (500 units of plasma)"
 			if(killer)
 				var/T = killer:loc
 				if(!istype(T, /turf)) traitorwin = 0
@@ -590,8 +1204,10 @@ var/admins = list()
 			switch(objective)
 				if("alone")
 					world << "<B>The objective was to escape alone on the shuttle.</B>"
-				if("asassinate")
+				if("assassinate")
 					world << "<B>The objective was to assassinate [target] and escape.</B>"
+				if("theft")
+					world << "<B>The objective was to steal [item] and escape.</B>"
 		else if(mode == "monkey")
 			var/monkeywin = 1
 			for(var/mob/human/M in world)
@@ -609,9 +1225,57 @@ var/admins = list()
 							if(T in A)
 								monkeywin = 1
 			if(monkeywin)
-				world << "<B>The monkies have won!</B>"
+				world << "<FONT size = 3><B>The monkies have won!</B></FONT>"
+				for(var/mob/monkey/M in world)
+					if(M:client)
+						world << "<B>[M:key] was a monkey.</B>"
 			else
-				world << "<B>The Research Staff has stopped he monkey invasion!</B>"
+				world << "<FONT size = 3><B>The Research Staff has stopped he monkey invasion!</B></FONT>"
+				for(var/mob/human/M in world)
+					if(M:client)
+						world << "<B>[M:key] was [M].</B>"
+		else if(mode == "virus")
+			var/humanwin = 1
+			var/shuttle = list()
+			for(var/mob/human/M in world)
+				var/T = M:loc
+				if(istype(T, /turf))
+					if(T in A)
+						shuttle += M
+						if(M:virus > 0)
+							humanwin = 0
+			lbl1
+			var/dead = list()
+			var/alive = list()
+			var/escapees = list()
+			for(var/mob/M in world)
+				if(M:stat == 2)
+					if(M:client)
+						if(M:virus > 0)
+							dead += "<B>[M:rname]</B> died. \red(Had Stage [round(M:virus)] Infection)"
+						else
+							dead += "<B>[M:rname]</B> died."
+				else
+					if(shuttle:Find(M))
+						if(M:virus > 0)
+							escapees += "<B>[M:rname] escaped on the shuttle. \red(Has Stage [round(M:virus)] Infection)</B>"
+						else
+							escapees += "<B>[M:rname] escaped on the shuttle.</B>"
+					else
+						if(M:virus > 0)
+							alive += "<B>[M:rname]</B> was left infected. \red(Has Stage [round(M:virus)] Infection)"
+						else
+							alive += "<B>[M:rname]</B> was left to be infected on Space Station 13."
+			if(humanwin)
+				world << "<FONT size = 3><B>The Research Staff have won!</B></FONT>"
+			else
+				world << "<FONT size = 3><B>The Virus has won!</B></FONT>"
+			for(var/I in escapees)
+				world << "<FONT size = 2>[I]</FONT>"
+			for(var/I in alive)
+				world << "<FONT size = 2>[I]</FONT>"
+			for(var/I in dead)
+				world << "<FONT size = 1>[I]</FONT>"
 		else if(mode == "extended")
 			var/L = list()
 			for(var/mob/M in world)

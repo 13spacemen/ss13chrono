@@ -1,9 +1,37 @@
 /atom/proc/laserhit(obj/L)
 	return 1
+/obj/effects/smoke
+	icon_state = "smoke"
+	icon = 'water.dmi'
+	opacity = 1
+	anchored = 0
+	var/amount = 6
 
 
 
 
+
+
+
+/obj/effects/smoke/proc/Life()
+	if(amount > 1)
+		var/obj/effects/smoke/W = new type(loc)
+		W:amount = amount - 1
+		W:dir = dir
+		spawn(0) W:Life()
+	amount--
+	if(amount <= 0)
+		sleep(50)
+		del(src)
+	var/T = get_step(src, turn(dir, pick(90, 0, 0, -90)))
+	if(T && T:density)
+		dir = turn(dir, pick(-90, 90))
+	else
+		step_to(src, T)
+		T = loc
+		if(istype(T, /turf))
+			T:firelevel = T:poison
+	spawn(3) Life()
 
 
 /obj/effects/sparks
@@ -88,6 +116,7 @@
 		com:icon_state = "tele1"
 		for(var/mob/O in oview(src))
 			O:show_message("\blue Teleporter engaged!", 2)
+	add_fingerprint(usr)
 /obj/machinery/teleport/station/verb/disengage()
 	set src in oview(1)
 	var/turf/l = loc
@@ -96,6 +125,7 @@
 		com:icon_state = "tele0"
 		for(var/mob/O in oview(src))
 			O:show_message("\blue Teleporter disengaged!", 2)
+	add_fingerprint(usr)
 /obj/machinery/teleport/station/verb/testfire()
 	set src in oview(1)
 	var/turf/l = loc
@@ -104,13 +134,18 @@
 		for(var/mob/O in oview(src))
 			O:show_message("\blue Test firing!", 2)
 		com:teleport()
+	add_fingerprint(usr)
 
 
 /obj/machinery/computer/teleporter
 	icon_state = "tele_computer"
 	var/locked
 	icon = 'stationobjs.dmi'
+	var/id
 	density = 1
+/obj/machinery/computer/teleporter/New()
+	id = "[rand(1000, 9999)]"
+	..()
 /obj/machinery/computer/teleporter/ex_act(severity)
 	switch(severity)
 		if(1)
@@ -147,6 +182,12 @@
 		else locked = null
 	for(var/mob/O in oview(src))
 		O:show_message("\blue Locked In", 2)
+	add_fingerprint(usr)
+/obj/machinery/computer/teleporter/verb/set_id(t as text)
+	set desc = "ID Tag:"
+	set src in oview(1)
+	if(t)
+		id = t
 /obj/machinery/computer/teleporter/proc/find_loc(obj/R)
 	if(!R) return null
 	var/T = R:loc
@@ -223,12 +264,14 @@
 	for(var/x in topics)
 		usr << "[x], \..."
 	usr << ""
+	add_fingerprint(usr)
 /obj/machinery/computer/data/verb/read(topic as text)
 	set src in oview(1)
 	if(topics["[topic]"])
 		usr << "<B>[topic]</B>\n\t [topics["[topic]"]]"
 	else
 		usr << "Unable to find- [topic]"
+	add_fingerprint(usr)
 /obj/laser
 	var/damage = 0
 	var/range = 10

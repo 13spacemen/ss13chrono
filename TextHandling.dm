@@ -126,7 +126,6 @@
 
 
 
-
 /proc/dd_file2list(file_path, separator = "\n")
 	var/file
 	if(isfile(file_path))
@@ -224,11 +223,11 @@
 	if(total == 0)
 		return
 
-	var/newText = "[the_list[1]]"
+	var/newText = the_list[1]
 	var/count
 	for(count = 2, count <= total, count++)
-		if(separator) newText += separator
-		newText += "[the_list[count]]"
+		newText += separator
+		newText += the_list[count]
 	return newText
 
 /proc/dd_centertext(message, length)
@@ -264,36 +263,3 @@
 		return message
 	else
 		return copytext(message, 1, length + 1)
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-/obj/test/texthandling/verb/dd_list2text_test()
-	var/list/mylist = new()
-	mylist += "one"
-
-	var/basic = new /obj()
-	basic:name = "two"
-	mylist += basic
-
-	var/text = dd_list2text(mylist, ",")
-	if(text != "one,The two")
-		die("dd_list2text() returned incorrect text: [text]")
-
-	mylist -= basic
-	del(basic)
-	del(mylist)

@@ -3,6 +3,12 @@
 
 
 
+/obj/move/CheckPass(O as mob|obj)
+	if(istype(O, /obj/machinery/pod))
+		return 0
+	return ..()
+/obj/move/attack_paw(mob/user)
+	return attack_hand(user)
 /obj/move/attack_hand(mob/user)
 	if(!user:canmove || (user:restrained() || !user:pulling)) return
 	if(user:pulling:anchored) return
@@ -60,7 +66,7 @@
 
 
 /obj/move
-	var/oxygen = 1000
+	var/oxygen = 756000
 	var/oldoxy
 	var/tmpoxy
 	var/oldpoison
@@ -72,12 +78,12 @@
 	var/sl_gas = 0
 	var/osl_gas
 	var/tsl_gas
-	var/n2 = 0
+	var/n2 = 2844000
 	var/on2
 	var/tn2
-	var/heat = 264700
-	var/oheat = 264700
-	var/theat = 264700
+	var/heat = 988920064.0
+	var/oheat = 988920064.0
+	var/theat = 988920064.0
 	var/firelevel = 0
 	var/airdir
 	var/airforce
@@ -94,8 +100,8 @@
 	oldpoison = poison
 	tmpco2 = co2
 	oldco2 = co2
-	oheat = 264700
-	theat = 264700
+	oheat = 9.8892006e8
+	theat = 9.8892006e8
 	..()
 /obj/move/proc/unburn() icon_state = initial(icon_state)
 /obj/move/proc/Neighbors()
@@ -181,7 +187,7 @@
 				tosl_gas += T:osl_gas
 				ton2 += T:on2
 				toheat += T:oheat
-				if(T:firelevel >= 100) burn = 1
+				if(T:firelevel >= 2000000) burn = 1
 			if(space)
 				oxygen = 0
 				poison = 0
@@ -197,21 +203,21 @@
 				n2 = ton2 / divideby
 				heat = toheat / divideby
 			if(sl_gas > 0) sl_gas--
-			if(poison > 200)
+			if(poison > 100000)
 				overlays = list(plmaster)
-			else if(sl_gas > 5)
+			else if(sl_gas > 500)
 				overlays = list(slmaster)
 			else
 				overlays = null
 			if(burn) firelevel = oxygen + poison
-			if(firelevel >= 100)
+			if(firelevel >= 2000000)
 				icon_state = "burning"
-				if(oxygen > 50)
-					co2 += 25
-					oxygen -= 50
+				if(oxygen > 5000)
+					co2 += 2500
+					oxygen -= 5000
 				else
 					oxygen = 0
-				poison = max(0, poison - 10)
+				poison = max(0, poison - 1000)
 				if(locate(/obj/machinery/atmoalter/canister) in loc)
 					for(var/obj/machinery/atmoalter/canister/C in src.loc)
 						C:health = max(C:health - firelevel, 0)
@@ -257,7 +263,7 @@
 				tosl_gas += T:tsl_gas
 				ton2 += T:tn2
 				toheat += T:theat
-				if(T:firelevel >= 100) burn = 1
+				if(T:firelevel >= 2000000) burn = 1
 			if(space)
 				oxygen = 0
 				poison = 0
@@ -273,22 +279,22 @@
 				n2 = ton2 / divideby
 				heat = toheat / divideby
 			if(sl_gas > 0) sl_gas--
-			if(poison > 200)
+			if(poison > 100000)
 				overlays = list(plmaster)
-			else if(sl_gas > 5)
+			else if(sl_gas > 500)
 				overlays = list(slmaster)
 			else
 				overlays = null
 			if(burn) firelevel = oxygen + poison
-			if(firelevel >= 100)
+			if(firelevel >= 2000000)
 				icon_state = "burning"
-				if(oxygen > 50)
-					co2 += 25
-					oxygen -= 50
+				if(oxygen > 5000)
+					co2 += 2500
+					oxygen -= 5000
 				else
 					oxygen = 0
-				poison = max(0, poison - 10)
-				co2 += 25
+				poison = max(0, poison - 1000)
+				co2 += 2500
 				if(locate(/obj/machinery/atmoalter/canister) in loc)
 					for(var/obj/machinery/atmoalter/canister/C in src.loc)
 						C:health = max(C:health - firelevel, 0)
@@ -328,7 +334,7 @@
 				var/T = S
 				if(istype(T, /turf/space))
 					space = 1
-					airforce = oxygen + poison + co2 + 50
+					airforce = oxygen + n2 + poison + co2 + 25000
 					airdir = get_dir(src, T)
 					break
 				divideby++
@@ -338,11 +344,11 @@
 				tosl_gas += T:osl_gas
 				ton2 += T:on2
 				toheat += T:oheat
-				adiff = oldoxy + oldco2 - (T:oldoxy + T:oldco2)
+				adiff = oldoxy + oldco2 + on2 - (T:oldoxy + T:oldco2 + T:on2)
 				if(adiff > airforce)
 					airforce = adiff
 					airdir = get_dir(src, T)
-			if(airforce > 50)
+			if(airforce > 25000)
 				for(var/atom/movable/AM in src.loc)
 					if(!AM:anchored && AM:weight <= airforce)
 						spawn(0) step(AM, airdir)
@@ -392,7 +398,7 @@
 				var/T = S
 				if(istype(T, /turf/space))
 					space = 1
-					airforce = oxygen + poison + co2 + 50
+					airforce = oxygen + poison + n2 + co2 + 25000
 					airdir = get_dir(src, T)
 					break
 				divideby++
@@ -402,11 +408,11 @@
 				tosl_gas += T:tsl_gas
 				ton2 += T:tn2
 				toheat += T:theat
-				adiff = tmpoxy + tmpco2 - (T:tmpoxy + T:tmpco2)
+				adiff = tmpoxy + tmpco2 + tn2 - (T:tmpoxy + T:tmpco2 + T:tn2)
 				if(adiff > airforce)
 					airforce = adiff
 					airdir = get_dir(src, T)
-			if(airforce > 50)
+			if(airforce > 25000)
 				for(var/atom/movable/AM in src.loc)
 					if(!AM:anchored && AM:weight <= airforce)
 						spawn(0) step(AM, airdir)
@@ -440,18 +446,18 @@
 			osl_gas = sl_gas
 			on2 = n2
 			oheat = heat
-	if((locate(/obj/effects/water) in loc) || firelevel < 100)
+	if((locate(/obj/effects/water) in loc) || firelevel < 2000000)
 		firelevel = 0
 var/datum/control/cellular/cellcontrol
 var/datum/control/gameticker/ticker
 var/data_core
 var/plmaster
 var/slmaster
+var/going = 1
+var/master_mode = "secret"
+var/ctf
 /obj/move
 	var/updatecell = 1
-
-
-
 
 /turf/proc/res_vars()
 	oldoxy = oxygen
@@ -474,7 +480,7 @@ var/slmaster
 
 /turf
 	var/firelevel
-	var/oxygen = 1000
+	var/oxygen = 756000
 	var/oldoxy
 	var/tmpoxy
 	var/oldpoison
@@ -486,12 +492,12 @@ var/slmaster
 	var/sl_gas = 0
 	var/osl_gas
 	var/tsl_gas
-	var/n2 = 0
+	var/n2 = 2844000
 	var/on2
 	var/tn2
-	var/heat = 264700
-	var/oheat = 264700
-	var/theat = 264700
+	var/heat = 988920064.0
+	var/oheat = 988920064.0
+	var/theat = 988920064.0
 	var/airdir
 	var/airforce
 	var/checkfire = 1
@@ -630,7 +636,7 @@ var/slmaster
 				tosl_gas += T:osl_gas
 				ton2 += T:on2
 				toheat += T:oheat
-				if(T:firelevel >= 100) burn = 1
+				if(T:firelevel >= 2000000) burn = 1
 			if(space)
 				oxygen = 0
 				poison = 0
@@ -646,22 +652,22 @@ var/slmaster
 				n2 = ton2 / divideby
 				heat = toheat / divideby
 			if(sl_gas > 0) sl_gas--
-			if(poison > 200)
+			if(poison > 100000)
 				overlays = list(plmaster)
-			else if(sl_gas > 5)
+			else if(sl_gas > 500)
 				overlays = list(slmaster)
 			else
 				overlays = null
 			if(burn) firelevel = oxygen + poison
-			if(firelevel >= 100)
+			if(firelevel >= 2000000)
 				icon_state = "burning"
-				if(oxygen > 50)
-					co2 += 25
-					oxygen -= 50
+				if(oxygen > 5000)
+					co2 += 2500
+					oxygen -= 5000
 				else
 					oxygen = 0
-				poison = max(0, poison - 10)
-				co2 += 25
+				poison = max(0, poison - 1000)
+				co2 += 2500
 				if(locate(/obj/effects/water) in src)
 					firelevel = 0
 				for(var/atom/movable/A in src)
@@ -698,7 +704,7 @@ var/slmaster
 				tosl_gas += T:tsl_gas
 				ton2 += T:tn2
 				toheat += T:theat
-				if(T:firelevel >= 100) burn = 1
+				if(T:firelevel >= 2000000) burn = 1
 			if(space)
 				oxygen = 0
 				poison = 0
@@ -714,22 +720,22 @@ var/slmaster
 				n2 = ton2 / divideby
 				heat = toheat / divideby
 			if(sl_gas > 0) sl_gas--
-			if(poison > 200)
+			if(poison > 100000)
 				overlays = list(plmaster)
-			else if(sl_gas > 5)
+			else if(sl_gas > 500)
 				overlays = list(slmaster)
 			else
 				overlays = null
 			if(burn) firelevel = oxygen + poison
-			if(firelevel >= 100)
+			if(firelevel >= 2000000)
 				icon_state = "burning"
-				if(oxygen > 50)
-					co2 += 25
-					oxygen -= 50
+				if(oxygen > 5000)
+					co2 += 2500
+					oxygen -= 5000
 				else
 					oxygen = 0
-				poison = max(0, poison - 10)
-				co2 += 25
+				poison = max(0, poison - 1000)
+				co2 += 2500
 				if(locate(/obj/effects/water) in src)
 					firelevel = 0
 				for(var/atom/movable/A in src)
@@ -760,7 +766,7 @@ var/slmaster
 				var/T = S
 				if(istype(T, /turf/space))
 					space = 1
-					airforce = oxygen + poison + co2 + 50
+					airforce = oxygen + poison + n2 + co2 + 25000
 					airdir = get_dir(src, T)
 					break
 				divideby++
@@ -770,11 +776,11 @@ var/slmaster
 				tosl_gas += T:osl_gas
 				ton2 += T:on2
 				toheat += T:oheat
-				adiff = oldoxy + oldco2 - (T:oldoxy + T:oldco2)
+				adiff = oldoxy + oldco2 + on2 - (T:oldoxy + T:oldco2 + T:on2)
 				if(adiff > airforce)
 					airforce = adiff
 					airdir = get_dir(src, T)
-			if(airforce > 50)
+			if(airforce > 25000)
 				for(var/atom/movable/AM in src)
 					if(!AM:anchored && AM:weight <= airforce)
 						spawn(0) step(AM, airdir)
@@ -823,7 +829,7 @@ var/slmaster
 				var/T = S
 				if(istype(T, /turf/space))
 					space = 1
-					airforce = oxygen + poison + co2 + 50
+					airforce = oxygen + poison + n2 + co2 + 25000
 					airdir = get_dir(src, T)
 					break
 				divideby++
@@ -833,11 +839,11 @@ var/slmaster
 				tosl_gas += T:tsl_gas
 				ton2 += T:tn2
 				toheat += T:theat
-				adiff = tmpoxy + tmpco2 - (T:tmpoxy + T:tmpco2)
+				adiff = tmpoxy + tmpco2 + tn2 - (T:tmpoxy + T:tmpco2 + T:tn2)
 				if(adiff > airforce)
 					airforce = adiff
 					airdir = get_dir(src, T)
-			if(airforce > 50)
+			if(airforce > 25000)
 				for(var/atom/movable/AM in src)
 					if(!AM:anchored && AM:weight <= airforce)
 						spawn(0) step(AM, airdir)
@@ -871,5 +877,5 @@ var/slmaster
 			osl_gas = sl_gas
 			on2 = n2
 			oheat = heat
-	if((locate(/obj/effects/water) in src) || firelevel < 100)
+	if((locate(/obj/effects/water) in src) || firelevel < 2000000)
 		firelevel = 0

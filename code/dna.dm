@@ -19,6 +19,7 @@ var/reg_dna = list()
 	set src in oview(1)
 	if(usr.stat != 0) return
 	go_out()
+	add_fingerprint(usr)
 
 
 /obj/machinery/dna_scanner
@@ -48,6 +49,7 @@ var/reg_dna = list()
 			icon_state = "scanner_1"
 			for(var/obj/O in src)
 				O:loc = loc
+	add_fingerprint(usr)
 /obj/machinery/dna_scanner/verb/move_inside()
 	set src in oview(1)
 	if(usr.stat != 0) return
@@ -65,6 +67,7 @@ var/reg_dna = list()
 	icon_state = "scanner_1"
 	for(var/obj/O in src)
 		del(O)
+	add_fingerprint(usr)
 /obj/machinery/dna_scanner/proc/go_out()
 	if(!occupant || locked) return
 	for(var/obj/O in src)
@@ -307,9 +310,9 @@ var/reg_dna = list()
 	for(var/mob/O in view(1, src))
 		if(O:client && O:machine == src)
 			attack_hand(O)
+/obj/machinery/scan_console/attack_paw(mob/user)
+	return attack_hand(user)
 /obj/machinery/scan_console/attack_hand(mob/user)
-	if(!istype(user, /mob/human))
-		return
 	var/dat
 	if(temp)
 		dat = "[temp]<BR><BR><A href='?src=\ref[src];clear=1'>Clear Message</A>"
@@ -332,7 +335,7 @@ var/reg_dna = list()
 		dat += "<BR><BR><A href='?src=\ref[user];mach_close=scanner'>Close</A>"
 	user << browse(dat, "window=scanner;size=400x500")
 /obj/machinery/scan_console/Topic(href, href_list)
-	if(!istype(usr, /mob/human))
+	if(!istype(usr, /mob/human) && (!ticker || ticker && ticker:mode != "monkey"))
 		usr << "\red You don't have the dexterity to do this!"
 		return
 	if(usr.stat || usr.restrained()) return
@@ -374,6 +377,7 @@ var/reg_dna = list()
 			if(!status)
 				status = "load"
 				temp = "Loading..."
+		add_fingerprint(usr)
 		for(var/mob/M in view(1, src))
 			if(M:client && M:machine == src) attack_hand(M)
 /obj/machinery/computer/dna
@@ -412,7 +416,7 @@ var/reg_dna = list()
 			dat = "[stars(temp)]<BR><BR><A href='?src=\ref[src];clear=1'>[stars("Clear Message</A>")]"
 		user << browse(dat, "window=dna_comp")
 /obj/machinery/computer/dna/Topic(href, href_list)
-	if(!istype(usr, /mob/human))
+	if(!istype(usr, /mob/human) && (!ticker || ticker && ticker:mode != "monkey"))
 		usr << "\red You don't have the dexterity to do this!"
 		return
 	if(usr.stat || usr.restrained()) return
@@ -642,6 +646,7 @@ var/reg_dna = list()
 							temp = "Disk Failure: Cannot read target disk!"
 			else
 				temp = "System Failure: Cannot read disk function!"
+		add_fingerprint(usr)
 		for(var/mob/M in view(1, src))
 			if(M:client && M:machine == src) attack_hand(M)
 
@@ -664,6 +669,7 @@ var/reg_dna = list()
 	set src in oview(1)
 	if(usr.stat != 0) return
 	go_out()
+	add_fingerprint(usr)
 /obj/machinery/restruct/relaymove()
 	go_out()
 
@@ -674,6 +680,7 @@ var/reg_dna = list()
 
 /obj/machinery/restruct/verb/operate()
 	set src in oview(1)
+	add_fingerprint(usr)
 	if(occupant && occupant:primary)
 		if(occupant:stat == 2) return
 		switch(occupant:primary:spec_identity)
@@ -808,6 +815,7 @@ var/reg_dna = list()
 			icon_state = "restruct_1"
 			for(var/obj/O in src)
 				O:loc = loc
+			add_fingerprint(usr)
 /obj/machinery/restruct/verb/move_inside()
 	set src in oview(1)
 	if(usr.stat != 0) return
@@ -825,6 +833,7 @@ var/reg_dna = list()
 	icon_state = "restruct_1"
 	for(var/obj/O in src)
 		del(O)
+	add_fingerprint(usr)
 /obj/machinery/restruct/proc/go_out()
 	if(!occupant || locked) return
 	for(var/obj/O in src)

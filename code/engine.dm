@@ -6,6 +6,8 @@
 /area/airintake
 /area/engine_access
 /area/oxygen_storage
+/turf/station/engine/attack_paw(mob/user)
+	return attack_hand(user)
 /turf/station/engine/attack_hand(mob/user)
 	if(!user:canmove || (user:restrained() || !user:pulling)) return
 	if(user:pulling:anchored) return
@@ -150,10 +152,12 @@
 	else if(engine_eject_control:status > 0)
 		if(alert("Stop Ejection of Engine Module?", "Eject Confirm", "Confirm", "Deny") != "Confirm") return
 		engine_eject_control:stopcount()
+	add_fingerprint(usr)
 /obj/machinery/computer/engine/verb/resetcount()
 	set src in oview(1)
 	if(usr.stat) return
 	engine_eject_control:resetcount()
+	add_fingerprint(usr)
 
 /area/control_room
 /area/controlaccess

@@ -17,7 +17,6 @@
 #include "colour2html.dm"
 #include "hexadecimal.dm"
 #include "inverthtml.dm"
-#include "Test.dm"
 #include "TextHandling.dm"
 #include "cellautomata.dmp"
 #include "algorithm\ss13_algorithm2.dm"

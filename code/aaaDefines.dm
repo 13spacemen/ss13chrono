@@ -1,10 +1,59 @@
 var/world_message = "Welcome to SS13!"
 var/changes = {"<FONT color='blue'><B>Changes</B></FONT>
-<B>Version 40.82(1)(2)(3):</B>
+<B>Version 40.84 (0)(1)(2)(3)(4)(5)(6)(7)(8)(9)</B>
+	Updated the air system
+		Thanks to Puzzlemaker who provided the troves of numbers involved!
+	Add proximity sensor
+		it gives 3 more assemblies
+	Critical bug fixes!
+		Gotta love those bug fixes!
+		Fixed plasma toxin damage... you will actually receive tox damage now!!!
+	Link has decided to take a slight leave from administrative duties and
+		is temporarily not an active administrator
+	<B>Capture the Flag Mode 'Helper'</B>
+		The perfect in game tool for your own capture the flag mode!
+		I even added a flag item (derived from paper BUT unburnable)
+		More refinement gives more options for even more customizable modes!
+		Team autopicking may work...
+		Documentation coming soon
+
+<B>Version 40.83(1)(2)(3)</B>
+	You can take someone's fingerprints more easily (use scanner on them)
+	Medical records can store the fingerprint hash.
+	The traitor can hijack the shuttle at cent com.
+	An electric fence is possible now.
+	Added security Records computer
+
+<B>Version 40.83</B>
+	Map Alterations
+	Fixed papers
+	<B>New System- Fingerprint System</B> (also v40.82(13))
+	Security has access to a forensics locker that is able to provide machinery
+		to perform forensics tests.
+	Almost anything you touch/use leaves a fingerprint (your UI by the way)
+		(with a cap of 3 different people)
+		This includes machinery as well as items!
+	Be careful with the fingerprint cards as one touch leaves a fingerprint
+		ruining it. (hint: wear gloves)
+		Also to take someone's fingerprint you 'put the card' in their hand,
+		For handling and trials put them in the holder.
+		They CAN BE LABELLED with a PEN. (holder AND cards)
+	The fingerprint scanner isd able to print or just display
+		fingerprints if you prefer to just record.
+	You can wear gloves to not leave any fingerprints.
+		I suggest security/forensic techs at a crime scene WEAR GLOVES
+		You can easily invalidate fingerprint evidence
+			by reasons of contamination
+	A new job has been added- Forensic Technician
+		This job's sole purpose is operating the forensic stuff so security
+		isn't so tied up.
+	I hope this allows some better trials and investigations!
+
+<B>Version 40.82(1)(2)(3)(4)(5)(6)(7)(8)(9)(10)(11)(12)(13):</B>
 	Stuttering has been added. It has uses other than a disability.
 	I toned down getting a disability a bit.
 	Overconsumption of certain chemicals can cause adverse effects
-		injected plasam no longer causes instant damage
+		injected plasma no longer causes instant damage
 		injected antitoxs can provide blood immunity
 			to overconsumption
 			it CAN also be overconsumed
@@ -13,11 +62,34 @@ var/changes = {"<FONT color='blue'><B>Changes</B></FONT>
 	Added placebos
 	Bug fixes.
 		dead say should be back
+		I THINK that health going outta proportion should be repaired.
+		You can force others to eat pills now.
+		Your little airlock bug was fixed.
+			I never really saw the problem
+	Escape pods can't go on shuttle parts or floors.
+		(there are a few floor exceptions:
+			infinite air floors, 'burnt' floors,
+			and engine floor are some of them)
 	I finally caved into the excessive amount of requests...
 		I thought you guys wanted better things but due
 			to the really nice icon by SoraKu =]
 			I added the straight jackets :/
 	New mode! Hosts: You need more than 3 players
+		more bug fixes, even more and more
+		also with organization its easy for the humans to win.
+	Mode Changes (traitor)!
+		The traitor mode was given a new twist
+		Also a theft objective was added.
+		Remember some parts of the transmission MAY be false!
+		The transmission is no longer world announced.
+			Instead its printed uot at the consoles.
+			(A message is given alerting you of this)
+	Object restraints:
+		no one can take off an electropack by themselves
+		humans can't take off a straight jacket
+		monkeys can't unmuzzle by themselves
+	Altered flashbang detonation time. Read the box before using.
+		(like I'm sure you all always do :D)
 
 <B>Version 40.82:</B>
 	Tourette's Syndrome - It's not too bad. >:D
@@ -69,7 +141,7 @@ var/changes = {"<FONT color='blue'><B>Changes</B></FONT>
 	Redone blindness/deafness
 	Eyedropper
 
-Version 40.76:</B>
+<B>Version 40.76:</B>
 	Wirecutters cut paper
 	You can repair reinforced walls
 	Yellow Jumpsuits (Technicians)
@@ -84,12 +156,15 @@ bug fixes.
 
 <B>Version 40.5 Changes:</B>
 
-Flashes have a slightly more offensive use when aimed at someone at CLOSE range. I mean close range.
+Flashes have a slightly more offensive use when aimed at someone at CLOSE range.
+I mean close range.
 Due to this they have a slight ammo thing.
 So give them to staff assistants security guards... You already got your tasers.
 
 No air in shuttle fixed, dead men breathing, and dead men DNA fixed."}
 var/list/bombers = list()
+
+
 
 
 
@@ -516,15 +591,21 @@ var/list/bombers = list()
 
 /atom
 	var/level = 2
-	var/flags
+	var/flags = 256
+
+
 
 /atom/proc/burn(fi_amount)
 /atom/movable/layer = 3
 
 
+
+
 /atom/movable/Move()
 	var/A = loc
 	. = ..()
+	move_speed = world.time - l_move_time
+	l_move_time = world.time
 	m_flag = 1
 	if(A != loc && (A && A:z == z))
 		last_move = get_dir(A, loc)
@@ -554,7 +635,9 @@ var/list/bombers = list()
 /atom/movable
 	var/last_move
 	var/anchored = 0
-	var/weight = 0
+	var/weight = 25000
+	var/move_speed = 10
+	var/l_move_time = 1
 	var/m_flag = 1
 /area
 	var/fire

@@ -188,6 +188,7 @@
 /obj/machinery/computer/prison_shuttle/verb/take_off()
 	set src in oview(1)
 	if(usr.stat || usr.restrained()) return
+	add_fingerprint(usr)
 	if(prison_entered)
 		var/A = locate(/area/shuttle)
 		for(var/turf/T as turf in A)
@@ -241,9 +242,9 @@
 	for(var/obj/move/T in A)
 		T:firelevel = 0
 
-		T:oxygen = 1000
-		T:oldoxy = 1000
-		T:tmpoxy = 1000
+		T:oxygen = 756000
+		T:oldoxy = 756000
+		T:tmpoxy = 756000
 
 		T:poison = 0
 		T:oldpoison = 0
@@ -257,10 +258,15 @@
 		T:osl_gas = 0
 		T:tsl_gas = 0
 
-		T:n2 = 0
-		T:on2 = 0
-		T:tn2 = 0
+		T:n2 = 2844000
+		T:on2 = 2844000
+		T:tn2 = 2844000
+
+		T:heat = 9.8892006e8
+		T:oheat = 9.8892006e8
+		T:theat = 9.8892006e8
 	view() << "\red<B>Prison shuttle Restabalized!</B>"
+	add_fingerprint(usr)
 
 /obj/machinery/computer/shuttle
 	icon_state = "shuttlecom"
@@ -290,9 +296,9 @@
 	for(var/obj/move/T in A)
 		T:firelevel = 0
 
-		T:oxygen = 1000
-		T:oldoxy = 1000
-		T:tmpoxy = 1000
+		T:oxygen = 756000
+		T:oldoxy = 756000
+		T:tmpoxy = 756000
 
 		T:poison = 0
 		T:oldpoison = 0
@@ -306,10 +312,25 @@
 		T:osl_gas = 0
 		T:tsl_gas = 0
 
-		T:n2 = 0
-		T:on2 = 0
-		T:tn2 = 0
+		T:n2 = 2844000
+		T:on2 = 2844000
+		T:tn2 = 2844000
+
+		T:heat = 9.8892006e8
+		T:oheat = 9.8892006e8
+		T:theat = 9.8892006e8
 	world << "\red<B>Shuttle Restabalized!</B>"
+	add_fingerprint(usr)
+/obj/machinery/computer/shuttle/verb/hijack()
+	set src in oview(1)
+	if(!ticker || ticker:shuttle_entered)
+		return
+	if(usr != ticker:killer) return
+	world << "\blue<B>Alert: The shuttle is has been hijacked prematurely by the traitor!</B>"
+	ticker:timing = 1
+	ticker:timeleft = 10
+	ticker:shuttle_entered = 1
+	add_fingerprint(usr)
 /obj/machinery/computer/shuttle/attackby(obj/W, mob/user)
 	if(!istype(W, /obj/item/weapon/card/id) || (!ticker || (!ticker:shuttle_entered || !user)))
 		return
@@ -376,6 +397,7 @@
 	updatecell = 1
 /obj/shuttle/door/verb/open()
 	set src in oview(1)
+	add_fingerprint(usr)
 	if(operating) return
 	operating = 1
 	flick("doorc0", src)
@@ -391,6 +413,7 @@
 	operating = 0
 /obj/shuttle/door/proc/close()
 	set src in oview(1)
+	add_fingerprint(usr)
 	if(operating) return
 	operating = 1
 	flick("doorc1", src)

@@ -8,12 +8,14 @@
 /turf/station/command/floor/other
 	icon_state = "Floor"
 /turf/station/command/floor/updatecell()
-	oxygen = 1000
+	oxygen = 756000
 	firelevel = 0
 	co2 = 0
 	poison = 0
 	sl_gas = 0
 	n2 = 0
+/turf/station/command/floor/attack_paw(mob/user)
+	return attack_hand(user)
 /turf/station/command/floor/attack_hand(mob/user)
 	if(!user:canmove || (user:restrained() || !user:pulling)) return
 	if(user:pulling:anchored) return
@@ -71,6 +73,61 @@
 		usr << "You have already started!"
 		return
 	var/mob/M = usr
+	get_dna_ready(M)
+	if(!M:w_uniform && !ticker)
+		if(M:gender == "female")
+			M:w_uniform = new /obj/item/weapon/clothing/under/pink(M)
+		else
+			M:w_uniform = new /obj/item/weapon/clothing/under/blue(M)
+		M:w_uniform:layer = 20
+		M:shoes = new /obj/item/weapon/clothing/shoes/brown(M)
+		M:shoes:layer = 20
+	else
+		M << "You will have to find clothes from the station."
+	if(ticker && !M:l_hand)
+		var/obj/item/weapon/card/id/I = new /obj/item/weapon/card/id(M)
+		var/choose
+		var/L = list("Technical Assistant", "Research Assistant", "Staff Assistant", "Medical Assistant")
+		if(L:Find(M:occupation1))
+			choose = M:occupation1
+		else
+			choose = pick(L)
+		switch(choose)
+			if("Research Assistant")
+				I:assignment = "Research Assistant"
+				I:registered = M:rname
+				I:access_level = 1
+				I:lab_access = 1
+				I:engine_access = 0
+				I:air_access = 0
+			if("Technical Assistant")
+				I:assignment = "Technical Assistant"
+				I:registered = M:rname
+				I:access_level = 1
+				I:lab_access = 0
+				I:engine_access = 0
+				I:air_access = 1
+			if("Medical Assistant")
+				I:assignment = "Medical Assistant"
+				I:registered = M:rname
+				I:access_level = 1
+				I:lab_access = 1
+				I:engine_access = 0
+				I:air_access = 0
+			if("Staff Assistant")
+				I:assignment = "Staff Assistant"
+				I:registered = M:rname
+				I:access_level = 2
+				I:lab_access = 0
+				I:engine_access = 0
+				I:air_access = 0
+		I:name = "[I:registered]'s ID Card ([I:access_level]>[I:lab_access]-[I:engine_access]-[I:air_access])"
+		I:layer = 20
+		M:l_hand = I
+	M:start = 1
+	M:update_face()
+/obj/begin/proc/get_dna_ready(mob/user)
+	var/M = user
 	if(!M:primary)
 
 		M:s_tone = rand(1, 100)
@@ -198,62 +255,20 @@
 		M:primary:struc_enzyme = "CDE375C9A6C2[b_vis]DBD[stutter][cough][Tourette][epil]B63"
 		M:primary:use_enzyme = "493DB249EB6D13236100A37000800AB71"
 		M:primary:n_chromo = 28
-	if(!M:w_uniform && !ticker)
-		if(M:gender == "female")
-			M:w_uniform = new /obj/item/weapon/clothing/under/pink(M)
-		else
-			M:w_uniform = new /obj/item/weapon/clothing/under/blue(M)
-		M:w_uniform:layer = 20
-		M:shoes = new /obj/item/weapon/clothing/shoes/brown(M)
-		M:shoes:layer = 20
-	else
-		M << "You will have to find clothes from the station."
-	if(ticker && !M:l_hand)
-		var/I = new /obj/item/weapon/card/id(M)
-		var/choose
-		var/L = list("Technical Assistant", "Research Assistant", "Staff Assistant", "Medical Assistant")
-		if(L:Find(M:occupation1))
-			choose = M:occupation1
-		else
-			choose = pick(L)
-		switch(choose)
-			if("Research Assistant")
-				I:assignment = "Research Assistant"
-				I:registered = M:rname
-				I:access_level = 1
-				I:lab_access = 1
-				I:engine_access = 0
-				I:air_access = 0
-			if("Technical Assistant")
-				I:assignment = "Technical Assistant"
-				I:registered = M:rname
-				I:access_level = 1
-				I:lab_access = 0
-				I:engine_access = 0
-				I:air_access = 1
-			if("Medical Assistant")
-				I:assignment = "Medical Assistant"
-				I:registered = M:rname
-				I:access_level = 1
-				I:lab_access = 1
-				I:engine_access = 0
-				I:air_access = 0
-			if("Staff Assistant")
-				I:assignment = "Staff Assistant"
-				I:registered = M:rname
-				I:access_level = 2
-				I:lab_access = 0
-				I:engine_access = 0
-				I:air_access = 0
-		I:name = "[I:registered]'s ID Card ([I:access_level]>[I:lab_access]-[I:engine_access]-[I:air_access])"
-		I:layer = 20
-		M:l_hand = I
-	M:start = 1
-	M:update_face()
 /obj/begin/verb/enter()
 	set src in usr.loc
 	if(!usr.start || !istype(usr, /mob/human))
 		usr << "\blue<B>You aren't ready! Use the ready verb on this pad to set up your character!</B>"
+		return
+	if(ctf)
+		var/rogue = locate("landmark*CTF-rogue")
+		usr.loc = rogue:loc
+		usr << "<B>It's CTF mode. You are a late joiner so you are a Rogue!</B>"
+		usr << "\blue Now teleporting."
+		if(ticker)
+			var/H = usr
+			if(istype(H, /mob/human))
+				reg_dna["[H:primary:uni_identity]"] = H:rname
 		return
 	var/M = usr
 	var/start_loc = list()
@@ -272,7 +287,7 @@
 		for(var/obj/sp_start/S in world)
 			if(S:tag == "spstart[M:ckey]")
 				start_loc["[S:desc]"] = S
-	var/option = input(M, "Where should you start?", "Start Selector") in start_loc
+	var/obj/option = input(M, "Where should you start?", "Start Selector") in start_loc
 	if(!usr.start || (!istype(usr, /mob/human) || usr.loc != loc)) return
 	if(ticker)
 		reg_dna["[M:primary:uni_identity]"] = M:rname
@@ -298,7 +313,7 @@
 
 /mob/human
 	icon = 'mob.dmi'
-	icon_state = "m-none"
+
 	var/need_gl = 0
 	var/be_epil = 0
 	var/be_cough = 0
@@ -314,4 +329,4 @@
 	var/s_tone = 10
 	var/age = 30
 	var/b_type = "A+"
-	weight = 100
+	weight = 2.5e+06
