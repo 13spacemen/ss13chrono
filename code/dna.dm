@@ -28,35 +28,32 @@ var/reg_dna = list()
 	icon = 'Cryogenic2.dmi'
 	density = 1
 	anchored = 1
-/obj/machinery/dna_scanner/verb/place_inside()
-	set src in oview(1)
-	if(usr.stat != 0) return
+/obj/machinery/dna_scanner/attackby(obj/G, mob/user)
+	if(!istype(G, /obj/item/weapon/grab) || !ismob(G:affecting)) return
 	if(occupant)
-		usr << "\blue<B>The scanner is already occupied!</B>"
+		user << "\blue<B>The scanner is already occupied!</B>"
 		return
-	if(ismob(usr.pulling))
-		if(get_dist(src, usr) <= 1 && (get_dist(usr, usr.pulling) <= 1 && (isturf(usr.pulling:loc) && isturf(usr.loc))))
-			var/M = usr.pulling
-			usr.pulling = null
-			if(M:contents:len)
-				usr << "\blue<B>Subject cannot have abiotic items on.</B>"
-				return
-			if(M:client)
-				M:client:perspective = EYE_PERSPECTIVE
-				M:client:eye = src
-			M:loc = src
-			occupant = M
-			icon_state = "scanner_1"
-			for(var/obj/O in src)
-				O:loc = loc
-	add_fingerprint(usr)
+	if(G:affecting:abiotic())
+		user << "\blue<B>Subject cannot have abiotic items on.</B>"
+		return
+	var/M = G:affecting
+	if(M:client)
+		M:client:perspective = EYE_PERSPECTIVE
+		M:client:eye = src
+	M:loc = src
+	occupant = M
+	icon_state = "scanner_1"
+	for(var/obj/O in src)
+		O:loc = loc
+	add_fingerprint(user)
+	del(G)
 /obj/machinery/dna_scanner/verb/move_inside()
 	set src in oview(1)
 	if(usr.stat != 0) return
 	if(occupant)
 		usr << "\blue<B>The scanner is already occupied!</B>"
 		return
-	if(usr.contents:len)
+	if(usr.abiotic())
 		usr << "\blue<B>Subject cannot have abiotic items on.</B>"
 		return
 	usr.pulling = null
@@ -380,6 +377,7 @@ var/reg_dna = list()
 		add_fingerprint(usr)
 		for(var/mob/M in view(1, src))
 			if(M:client && M:machine == src) attack_hand(M)
+
 /obj/machinery/computer/dna
 	var/obj/item/weapon/card/data/scan
 	var/obj/item/weapon/card/data/modify
@@ -387,7 +385,6 @@ var/reg_dna = list()
 	icon_state = "dna_computer"
 	var/obj/item/weapon/card/data/modify2
 	icon = 'Cryogenic2.dmi'
-	density = 1
 	anchored = 1
 	var/mode
 	var/temp
@@ -837,48 +834,45 @@ var/reg_dna = list()
 
 
 
+
+
+
+
+
+
+
 /obj/machinery/restruct
 	var/locked = 0
 	var/occupant
 	icon = 'Cryogenic2.dmi'
 	density = 1
 	anchored = 1
-
-
-
-
-
-
-
-/obj/machinery/restruct/verb/place_inside()
-	set src in oview(1)
-	if(usr.stat != 0) return
+/obj/machinery/restruct/attackby(obj/G, mob/user)
+	if(!istype(G, /obj/item/weapon/grab) || !ismob(G:affecting)) return
 	if(occupant)
-		usr << "\blue<B>The machine is already occupied!</B>"
+		user << "\blue<B>The machine is already occupied!</B>"
 		return
-	if(ismob(usr.pulling))
-		if(get_dist(src, usr) <= 1 && (get_dist(usr, usr.pulling) <= 1 && (isturf(usr.pulling:loc) && isturf(usr.loc))))
-			var/M = usr.pulling
-			if(M:contents:len)
-				usr << "\blue<B>Subject cannot have abiotic items on.</B>"
-				return
-			usr.pulling = null
-			if(M:client)
-				M:client:perspective = EYE_PERSPECTIVE
-				M:client:eye = src
-			M:loc = src
-			occupant = M
-			icon_state = "restruct_1"
-			for(var/obj/O in src)
-				O:loc = loc
-			add_fingerprint(usr)
+	if(G:affecting:abiotic())
+		user << "\blue<B>Subject cannot have abiotic items on.</B>"
+		return
+	var/M = G:affecting
+	if(M:client)
+		M:client:perspective = EYE_PERSPECTIVE
+		M:client:eye = src
+	M:loc = src
+	occupant = M
+	icon_state = "restruct_1"
+	for(var/obj/O in src)
+		O:loc = loc
+	add_fingerprint(user)
+	del(G)
 /obj/machinery/restruct/verb/move_inside()
 	set src in oview(1)
 	if(usr.stat != 0) return
 	if(occupant)
 		usr << "\blue<B>The scanner is already occupied!</B>"
 		return
-	if(usr.contents:len)
+	if(usr.abiotic())
 		usr << "\blue<B>Subject cannot have abiotic items on.</B>"
 		return
 	usr.pulling = null

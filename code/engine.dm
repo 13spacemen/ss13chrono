@@ -164,6 +164,7 @@
 /area/sleep_area
 /area/crew_quarters
 /area/lounge
+/area/airtunnel1
 /area/hallways
 /area/hallways/loungehall
 /area/hallways/eastairlock

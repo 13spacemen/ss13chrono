@@ -1,5 +1,3 @@
-
-
 /obj/machinery/atmoalter/heater
 	var/maximum = 130000000.0
 	var/t_status = 3
@@ -12,8 +10,10 @@
 	var/holding
 	icon = 'stationobjs.dmi'
 	density = 1
-
 	anchored = 1
+
+/obj/machinery/atmoalter/canister
+	var/maximum = 130000000.0; var/color = "blue"; var/t_status = 3; var/t_per = 50; var/c_per = 50; var/c_status = 0; var/obj/item/weapon/tank/holding
 /obj/machinery/atmoalter/heater/proc/setstate()
 	if(src.holding)
 		src.icon_state = "heater1-h"
@@ -177,20 +177,34 @@ Pipe Valve Status: [ct]<BR>
 			else if(locate(/obj/machinery/connector) in loc)
 				anchored = 1
 				c_status = 3
-
-
 /obj/machinery/atmoalter/canister
-	var/maximum = 130000000.0
-	var/t_status = 3
-	var/t_per = 50
-	var/c_per = 50
-	var/c_status = 0
-	var/obj/item/weapon/tank/holding
-	icon = 'turfs2.dmi'
-	density = 1
 	flags = 320
 	weight = 1e+07
-/obj/machinery/atmoalter/canister/proc/setstate()
+
+
+
+
+
+/obj/machinery/atmoalter/canister/proc/update_icon()
+	var/air_in = gas:tot_gas()
+	if(destroyed)
+		icon_state = "[color]-1"
+	else
+		if(air_in < 10)
+			icon_state = "0[color][holding ? "-T" : null]"
+		else if(air_in < gas:maximum * 0.2)
+			icon_state = "1[color][holding ? "-T" : null]"
+		else if(air_in < gas:maximum * 0.6)
+			icon_state = "2[color][holding ? "-T" : null]"
+		else
+			icon_state = "3[color][holding ? "-T" : null]"
+
+
+
+
+
+
+
 /obj/machinery/atmoalter/canister/process()
 	if(destroyed) return
 	var/T = loc
@@ -213,6 +227,7 @@ Pipe Valve Status: [ct]<BR>
 				if(t_per > t2)
 					t = t2
 				gas:turf_add(T, t)
+			update_icon()
 		if(2)
 			if(holding)
 				var/t1 = gas:tot_gas()
@@ -223,16 +238,17 @@ Pipe Valve Status: [ct]<BR>
 				gas:transfer_from(holding:gas, t)
 			else
 				t_status = 3
+			update_icon()
 	if(c_status == 1)
 		var/C = locate(/obj/machinery/connector) in loc
 		if(C)
 			var/obj/substance/gas/G = new /obj/substance/gas()
 			G:transfer_from(gas, c_per)
 			spawn(0) C:receive_gas(G, null)
+			update_icon()
 		else c_status = 0
 	for(var/mob/M in view(1, src))
 		if(M:client && M:machine == src) attack_hand(M)
-	setstate()
 /obj/machinery/atmoalter/canister/New()
 	..()
 	gas = new /obj/substance/gas(src)
@@ -240,7 +256,6 @@ Pipe Valve Status: [ct]<BR>
 /obj/machinery/atmoalter/canister
 	var/health = 20
 	var/destroyed
-/obj/machinery/atmoalter/canister/proc/setdestroystate()
 /obj/machinery/atmoalter/canister/burn(fi_amount)
 	health -= 1
 	healthcheck()
@@ -324,6 +339,7 @@ Pipe Valve Status: [ct]<BR>
 		for(var/mob/M in view(1, src))
 			if(M:client && M:machine == src) attack_hand(M)
 		add_fingerprint(usr)
+		update_icon()
 	else
 		usr << browse(null, "window=canister")
 		return
@@ -334,27 +350,26 @@ Pipe Valve Status: [ct]<BR>
 		user:drop_item()
 		T:loc = src
 		holding = T
+		update_icon()
+	else if(istype(W, /obj/item/weapon/screwdriver) && !destroyed)
+		if(c_status)
+			anchored = 0
+			c_status = 0
+		else if(locate(/obj/machinery/connector) in loc)
+			anchored = 1
+			c_status = 3
 	else
-
-
-
-
-		if(istype(W, /obj/item/weapon/screwdriver) && !destroyed)
-			if(c_status)
-				anchored = 0
-				c_status = 0
-			else if(locate(/obj/machinery/connector) in loc)
-				anchored = 1
-				c_status = 3
-		else
-			switch(W:damtype)
-				if("fire")
-					health -= W:force
-				if("brute")
-					health -= W:force * 0.5
-			healthcheck()
-			..()
+		switch(W:damtype)
+			if("fire")
+				health -= W:force
+			if("brute")
+				health -= W:force * 0.5
+		healthcheck()
+		..()
 /obj/machinery/atmoalter/canister/las_act(flag)
+	if(flag == "bullet")
+		health = 0
+		spawn(0) healthcheck()
 	if(flag)
 		var/T = loc
 		if(!istype(T, /turf)) return
@@ -370,7 +385,7 @@ Pipe Valve Status: [ct]<BR>
 		gas:turf_add(T, -1)
 		destroyed = 1
 		density = 0
-		setdestroystate()
+		update_icon()
 		if(holding)
 			holding:loc = loc
 			holding = null
@@ -385,75 +400,49 @@ Pipe Valve Status: [ct]<BR>
 
 
 
-
-
-
-
-
-/obj/machinery/atmoalter/canister/poisoncanister
-	name = "Canister \[Plasma (Bio)\]"
-	icon_state = "poisoncanister"
 /obj/machinery/atmoalter/canister/poisoncanister/New()
 	..()
+	update_icon()
 	gas:plasma = 9e7
-/obj/machinery/atmoalter/canister/poisoncanister/setdestroystate()
-	icon_state = "poisoncanister-1"
-/obj/machinery/atmoalter/canister/poisoncanister/setstate()
-	if(src.holding) src.icon_state = "poisoncanister-T"
-	else src.icon_state = "poisoncanister"
-
-
-/obj/machinery/atmoalter/canister/oxygencanister
-	name = "Canister: \[O2\]"
-	icon_state = "oxygencanister"
+/obj/machinery/atmoalter/canister/poisoncanister
+	icon_state = "orange"
+	color = "orange"
+	name = "Canister \[Plasma (Bio)\]"
 /obj/machinery/atmoalter/canister/oxygencanister/New()
 	..()
 	gas:oxygen = 1e8
-/obj/machinery/atmoalter/canister/oxygencanister/setdestroystate()
-	icon_state = "oxygencanister-1"
-/obj/machinery/atmoalter/canister/oxygencanister/setstate()
-	if(src.holding) src.icon_state = "oxygencanister-T"
-	else src.icon_state = "oxygencanister"
-/obj/machinery/atmoalter/canister/anesthcanister
-	name = "Canister: \[N2O\]"
-	icon_state = "anesthcanister"
+/obj/machinery/atmoalter/canister/oxygencanister
+	icon_state = "blue"
+	color = "blue"
+	name = "Canister: \[O2\]"
 /obj/machinery/atmoalter/canister/anesthcanister/New()
 	..()
 	gas:sl_gas = 1e8
-/obj/machinery/atmoalter/canister/anesthcanister/setdestroystate()
-	icon_state = "anesthcanister-1"
-/obj/machinery/atmoalter/canister/anesthcanister/setstate()
-	if(src.holding) src.icon_state = "anesthcanister-T"
-	else src.icon_state = "anesthcanister"
-/obj/machinery/atmoalter/canister/n2canister
-	name = "Canister: \[N2\]"
-	icon_state = "anesthcanister"
+/obj/machinery/atmoalter/canister/anesthcanister
+	icon_state = "red"
+	color = "red"
+	name = "Canister: \[N2O\]"
 /obj/machinery/atmoalter/canister/n2canister/New()
 	..()
 	src.gas:n2 = 1e8
-/obj/machinery/atmoalter/canister/n2canister/setdestroystate()
-	icon_state = "anesthcanister-1"
-/obj/machinery/atmoalter/canister/n2canister/setstate()
-	if(holding) icon_state = "anesthcanister-T"
-	else icon_state = "anesthcanister"
 /obj/machinery/computer/atmosphere
 	icon = 'turfs.dmi'
 	anchored = 1
+/obj/machinery/atmoalter/canister
 
 
 
 
 
 
-
-
-
-
-
-/obj/machinery/computer/atmosphere
-
+	icon = 'canister.dmi'
 	density = 1
 
+
+/obj/machinery/atmoalter/canister/n2canister
+	icon_state = "red"
+	color = "red"
+	name = "Canister: \[N2\]"
 /obj/machinery/computer/atmosphere/proc/returnarea()
 /obj/machinery/computer/atmosphere/ex_act(severity)
 	switch(severity)

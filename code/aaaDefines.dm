@@ -1,7 +1,44 @@
 var/world_message = "Welcome to SS13!"
 var/savefile_ver = "3"
 var/changes = {"<FONT color='blue'><B>Changes</B></FONT>
-When making bug reports make sure on post title to inclue version name!!!
+When making bug reports make sure on post title to include version name!!!
+<B>Version 40.91 (.08)</B>
+	Implants are much improved now.
+		there is a new tracking implant
+		locators have been revamped to track the tracking implants
+
+	The REALLY old diagonal attack bug has been fixed!
+		(the old bug that let you circumvent windows and doors)
+
+	Air Tunnels are extremely redone.
+		I know it takes ages to repressurize it.
+		Eventually a better method will be worked out.
+		Releasing a large amonut of gas and letting it se for a while at stop helps.
+
+	Fires take MUCH less plasma to start now.
+	The fuel gauge on the canisters actually 'works' now.
+
+	10+ players on monkey mode gives you 4 monkies.
+	Toxin Lab is more secure..
+	I altered the format used to display damage zones
+		It should have a LOT less alg but it uses more objects/lists.
+		eventually I'll hit the 65536 limit and it won't be pretty.
+	Make sure to post your ideas on damage system effects.
+		This system is so much more versatile and I don't want it to goto waste!
+	You can now 'throw' grabbed people.
+		FOR NOW the type of grab has no effect
+	Attacking a cryo/sleeper/DNA Machine with a grab puts them in it if you can
+		(replaces place_inside)
+	Traitor Items
+		The Traitor can select one special item (4/5 are new)
+		 to give a slight edge.
+	FIXED: not allowing you into sleepers/cryo/DNA machines
+
+<B>Version 40.90</B>
+	Damage zones are in.
+		Almost everything uses it and it should be pretty intuitive.
+	Hosts:
+		motd.txt can be used to set the beginning message.
 
 <B>Version 40.87(1)</B>
 	Admin System
@@ -16,8 +53,8 @@ When making bug reports make sure on post title to inclue version name!!!
 	Make a passive grab (friendly like to rescue someone) by setting intent to grab and attacking them.
 	You can the upgrade that to an active aggressive grab which limis their movment/hand usage.
 	You can upgrade again to a headlock which allows you to ...
-		single click disamrs them and makes them lsoe their breath
-		double click tsart strangling them
+		single click disarms them and makes them lsoe their breath
+		double click start strangling them
 		as an added plus they work as a somewhat useful shield
 	Grabbed people can form chain and move as blobs...
 	Experiment and have fun...
@@ -123,7 +160,7 @@ When making bug reports make sure on post title to inclue version name!!!
 			and engine floor are some of them)
 	I finally caved into the excessive amount of requests...
 		I thought you guys wanted better things but due
-			to the really nice icon by SoraKu =]
+			to the really nice icon by SoraKu =\]
 			I added the straight jackets :/
 	New mode! Hosts: You need more than 3 players
 		more bug fixes, even more and more
@@ -156,7 +193,7 @@ When making bug reports make sure on post title to inclue version name!!!
 
 	I added another courtroom to prison station.
 	The radio frequencies have been changed.
-		There are now 25 freqs and 100 codes. 2500 possibilities for signaller =]
+		There are now 25 freqs and 100 codes. 2500 possibilities for signaller =\]
 	Bug Fixes
 
 <B>Version 40.81: (40.811/2 with bug fixes)</B>
@@ -212,7 +249,10 @@ I mean close range.
 Due to this they have a slight ammo thing.
 So give them to staff assistants security guards... You already got your tasers.
 
-No air in shuttle fixed, dead men breathing, and dead men DNA fixed."}
+No air in shuttle fixed, dead men breathing, and dead men DNA fixed.
+
+<B>http://elegant-galleria.com/ryan/ has a file called atcache.zip.
+Download it and extract to your BYOND cache (which is located in BYOND/users/*/cache).</B>"}
 
 var/list/bombers = list()
 
@@ -641,12 +681,13 @@ var/list/bombers = list()
 
 
 
+
+
+
 /atom
 	var/level = 2
 	var/flags = 256
-
-
-
+	layer = 2
 /atom/proc/burn(fi_amount)
 /atom/movable/layer = 3
 
@@ -685,9 +726,11 @@ var/list/bombers = list()
 /turf
 	var/intact = 0
 /atom/movable
+	layer = 3
 	var/last_move
 	var/anchored = 0
 	var/weight = 25000
+	var/elevation = 2
 	var/move_speed = 10
 	var/l_move_time = 1
 	var/m_flag = 1
@@ -695,6 +738,7 @@ var/list/bombers = list()
 	var/fire
 	layer = 1
 	level = null
+var/SS13_airtunnel
 /obj
 	var/throwspeed = 0
-	var/throwing = null
+	var/throwing

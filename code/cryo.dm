@@ -1,4 +1,11 @@
 
+/mob/proc/abiotic()
+	if(l_hand && !l_hand:abstract || (r_hand && !r_hand:abstract || (back || wear_mask))) return 1
+	else return 0
+/mob/human/abiotic()
+	if(l_hand && !l_hand:abstract || r_hand && !r_hand:abstract || back || wear_mask ||\
+		head || shoes || w_uniform || wear_suit || w_radio || glasses || ears || gloves) return 1
+	else return 0
 
 
 /datum/data
@@ -7,11 +14,11 @@
 /datum/data/record
 	var/fields = list()
 	size = 5
-/datum/data/text{var/data; size = 1}
+/datum/data/text
+	var/data
+	size = 1
 /datum/data/function
 	size = 2
-/datum/data/function/id_changer
-/datum/data/function/data_control
 /datum/data/function/proc/reset()
 /datum/data/function/proc/r_input(href, href_list, mob/user)
 /datum/data/function/proc/display()
@@ -27,10 +34,10 @@
 	var/a_id
 	var/temp
 	icon = 'weap_sat.dmi'
-	density = 1
 	anchored = 1
-
-
+	var/printing
+/datum/data/function/id_changer
+/datum/data/function/data_control
 
 
 
@@ -1010,20 +1017,20 @@ Important Notes:<BR>
 	add_fingerprint(usr)
 	for(var/mob/M in view(1, src))
 		if(M:client && M:machine == src) attack_hand(M)
-/obj/machinery/computer/med_data{var/printing = null}
+
 /obj/machinery/computer/sleep_console
 	var/obj/machinery/sleeper/connected
 	icon = 'Cryogenic2.dmi'
 	icon_state = "sleeperconsole"
-	density = 1
 	anchored = 1
+
 /obj/machinery/computer/sleep_console/ex_act(severity)
 	switch(severity)
 		if(1)
 			del(src)
 		if(2)
 			if(prob(50)) del(src)
-/obj/overlay
+
 /obj/machinery/computer/sleep_console/New()
 	..()
 	spawn(5)
@@ -1461,35 +1468,32 @@ Important Notes:<BR>
 	if(usr.stat != 0) return
 	go_out()
 	add_fingerprint(usr)
-/obj/machinery/sleeper/verb/place_inside()
-	set src in oview(1)
-	if(usr.stat != 0) return
+/obj/machinery/sleeper/attackby(obj/G, mob/user)
+	if(!istype(G, /obj/item/weapon/grab) || !ismob(G:affecting)) return
 	if(occupant)
-		usr << "\blue<B>The sleeper is already occupied!</B>"
+		user << "\blue<B>The sleeper is already occupied!</B>"
 		return
-	if(ismob(usr.pulling))
-		if(get_dist(src, usr) <= 1 && (get_dist(usr, usr.pulling) <= 1 && (isturf(usr.pulling:loc) && isturf(usr.loc))))
-			var/M = usr.pulling
-			if(locate(/obj) in M)
-				usr << "Subject may not have abiotic items on."
-				return
-			usr.pulling = null
-			if(M:client)
-				M:client:perspective = EYE_PERSPECTIVE
-				M:client:eye = src
-			M:loc = src
-			occupant = M
-			icon_state = "sleeper_1"
-			for(var/obj/O in src)
-				O:loc = loc
-			add_fingerprint(usr)
+	if(G:affecting:abiotic())
+		user << "Subject may not have abiotic items on."
+		return
+	var/M = G:affecting
+	if(M:client)
+		M:client:perspective = EYE_PERSPECTIVE
+		M:client:eye = src
+	M:loc = src
+	occupant = M
+	icon_state = "sleeper_1"
+	for(var/obj/O in src)
+		O:loc = loc
+	add_fingerprint(user)
+	del(G)
 /obj/machinery/sleeper/verb/move_inside()
 	set src in oview(1)
 	if(usr.stat != 0) return
 	if(occupant)
 		usr << "\blue<B>The sleeper is already occupied!</B>"
 		return
-	if(locate(/obj) in usr)
+	if(usr.abiotic())
 		usr << "Subject may not have abiotic items on."
 		return
 	usr.pulling = null
@@ -1575,7 +1579,7 @@ Important Notes:<BR>
 	if(M:rejuv < 3)
 		M:rejuv = 4
 
-/obj/machinery/cryo_cell{icon_state = "celltop"; var/line_in}
+
 /obj/machinery/cryo_cell/ex_act(severity)
 	switch(severity)
 		if(1)
@@ -1590,8 +1594,8 @@ Important Notes:<BR>
 
 
 
-
-
+/obj/machinery/cryo_cell
+	icon_state = "celltop"; var/line_in = null
 /obj/machinery/cryo_cell/orient_pipe(obj/P)
 	if(!line_in) line_in = P
 	else
@@ -1612,35 +1616,32 @@ Important Notes:<BR>
 	if(usr.stat != 0) return
 	go_out()
 	add_fingerprint(usr)
-/obj/machinery/cryo_cell/verb/place_inside()
-	set src in oview(1)
-	if(usr.stat != 0) return
+/obj/machinery/cryo_cell/attackby(obj/G, mob/user)
+	if(!istype(G, /obj/item/weapon/grab) || !ismob(G:affecting)) return
 	if(occupant)
-		usr << "\blue<B>The cell is already occupied!</B>"
+		user << "\blue<B>The cell is already occupied!</B>"
 		return
-	if(ismob(usr.pulling))
-		if(get_dist(src, usr) <= 1 && (get_dist(usr, usr.pulling) <= 1 && (isturf(usr.pulling:loc) && isturf(usr.loc))))
-			var/M = usr.pulling
-			if(locate(/obj) in M)
-				usr << "Subject may not have abiotic items on."
-				return
-			usr.pulling = null
-			if(M:client)
-				M:client:perspective = EYE_PERSPECTIVE
-				M:client:eye = src
-			M:loc = src
-			occupant = M
-			icon_state = "celltop_1"
-			for(var/obj/O in src)
-				del(O)
-	add_fingerprint(usr)
+	if(G:affecting:abiotic())
+		user << "Subject may not have abiotic items on."
+		return
+	var/M = G:affecting
+	if(M:client)
+		M:client:perspective = EYE_PERSPECTIVE
+		M:client:eye = src
+	M:loc = src
+	occupant = M
+	icon_state = "celltop_1"
+	for(var/obj/O in src)
+		del(O)
+	add_fingerprint(user)
+	del(G)
 /obj/machinery/cryo_cell/verb/move_inside()
 	set src in oview(1)
 	if(usr.stat != 0) return
 	if(occupant)
 		usr << "\blue<B>The cell is already occupied!</B>"
 		return
-	if(locate(/obj) in usr)
+	if(usr.abiotic())
 		usr << "Subject may not have abiotic items on."
 		return
 	usr.pulling = null
@@ -1752,18 +1753,28 @@ Important Notes:<BR>
 			M:toxloss = 0
 		M:health = 100 - M:oxyloss - M:toxloss - M:fireloss - M:bruteloss
 
-		if(M:fireloss > 15)
-			var/mob/amount = max(0.3, 2)
-			M:fireloss -= amount
+		if(istype(M, /mob/human))
+			var/H = M
+			var/ok = 0
+			for(var/organ in H:organs)
+				var/affecting = H:organs["[organ]"]
+				ok += affecting:heal_damage(5, 5)
+			if(ok)
+				H:UpdateDamageIcon()
+			else H:UpdateDamage()
 		else
-			M:fireloss = 0
-		M:health = 100 - M:oxyloss - M:toxloss - M:fireloss - M:bruteloss
+			if(M:fireloss > 15)
+				var/mob/amount = max(0.3, 2)
+				M:fireloss -= amount
+			else
+				M:fireloss = 0
 
-		if(M:bruteloss > 10)
-			var/mob/amount = max(0.3, 2)
-			M:bruteloss -= amount
-		else
-			M:bruteloss = 0
+			if(M:bruteloss > 10)
+				var/mob/amount = max(0.3, 2)
+				M:bruteloss -= amount
+			else
+				M:bruteloss = 0
+
 		M:health = 100 - M:oxyloss - M:toxloss - M:fireloss - M:bruteloss
 
 		M:paralysis += 5

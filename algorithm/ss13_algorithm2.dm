@@ -552,9 +552,9 @@ var/assistant_occupations = list("Technical Assistant", "Medical Assistant", "Re
 			var/G = new /obj/item/weapon/clothing/glasses/regular(src)
 			glasses = G
 			G:layer = 20
-	if(!l_store && w_uniform)
+	if(!belt && w_uniform)
 		var/S = new /obj/item/weapon/radio/signaler(src)
-		l_store = S
+		belt = S
 		S:layer = 20
 	if(!r_store && w_uniform)
 		var/S = new /obj/item/weapon/pen(src)

@@ -264,36 +264,3 @@
 		return message
 	else
 		return copytext(message, 1, length + 1)
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-/obj/test/texthandling/verb/dd_list2text_test()
-	var/list/mylist = new()
-	mylist += "one"
-
-	var/obj/basic = new /obj()
-	basic:name = "two"
-	mylist += basic
-
-	var/text = dd_list2text(mylist, ",")
-	if(text != "one,The two")
-		die("dd_list2text() returned incorrect text: [text]")
-
-	mylist -= basic
-	del(basic)
-	del(mylist)

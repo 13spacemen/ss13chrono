@@ -43,7 +43,7 @@
 			general += G
 			medical += M
 			security += S
-/turf{var/updatecell}
+
 
 /turf/space/attack_paw(mob/user)
 	return attack_hand(user)
@@ -154,14 +154,14 @@
 			if(A && (!A:anchored && A:loc == src))
 				if(step(A, A:last_move))
 				else spawn(0) Entered(A)
-
-
-
-
 /obj/machinery/computer
 	density = 1
-	anchored = 1
-	anchored = 1
+
+
+
+
+
+
 /obj/machinery/door/poddoor
 	var/id = 1
 	icon = 'Door1.dmi'
@@ -199,8 +199,8 @@
 	icon_state = "sec_computer"
 	var/current
 	var/last_pic = 1
+
 	icon = 'stationobjs.dmi'
-	density = 1
 /obj/machinery/computer/security/attack_paw(mob/user)
 	return attack_hand(user)
 
@@ -239,7 +239,7 @@
 	if(get_dist(user, src) > 1 || (!user:canmove || (user:blinded || (!current || !current:status)))) return null
 	user:reset_view(current)
 	return 1
-
+/obj/machinery/computer
 /obj/machinery/computer/meteorhit(obj/O)
 	for(var/x in verbs)
 		verbs -= x
@@ -261,7 +261,7 @@
 				icon_state = "broken"
 /obj/machinery/computer/communications
 	icon_state = "comm_computer"
-	density = 1
+	icon = 'stationobjs.dmi'
 /obj/machinery/computer/communications/verb/call_shuttle()
 	set src in oview(1)
 	if(!ticker || ticker:shuttle_entered)
@@ -278,7 +278,7 @@
 	world << "\blue<B>Alert: The shuttle is going back!</B>"
 	ticker:timing = -1
 	add_fingerprint(usr)
-/obj/machinery/computer/card/var/obj/item/weapon/card/id/scan
+/obj/machinery/computer/anchored = 1
 /obj/machinery/computer/card/ex_act(severity)
 	switch(severity)
 		if(1)
@@ -293,15 +293,15 @@
 				for(var/x in verbs)
 					verbs -= x
 				icon_state = "broken"
-/obj/machinery/computer/communications
-	icon = 'stationobjs.dmi'
 /obj/machinery/computer/card
 	icon_state = "id_computer"
 	name = "Identification Computer"
+	var/obj/item/weapon/card/id/scan
 	var/obj/item/weapon/card/id/modify
 	var/authenticated = 0
 	var/mode = 0
 	var/printing
+	icon = 'stationobjs.dmi'
 /obj/machinery/computer/card/attack_paw(mob/user)
 	return attack_hand(user)
 /obj/machinery/computer/card/attack_hand(mob/user)
@@ -311,7 +311,7 @@
 	if(mode)
 		var/d2 = {"Confirm Identity: <A href='?src=\ref[src];scan=1'>[scan ? "[scan:name]" : "----------"]</A>
 [authenticated ? "You are logged in!" : "<A href='?src=\ref[src];auth=1'>{Log in}</A>"]"}
-		var/d1 = "[authenticated ? "Click to modify" : "Please log in to modify records."]<BR>"
+		var/d1 = "Please use security Records to modify entries.<BR>"
 		for(var/datum/data/record/t in data_core:general)
 			d1 += "[t:fields["name"]] - [t:fields["rank"]]<BR>"
 		dat = {"<HTML><HEAD></HEAD><BODY><TT>[d2]<BR>
@@ -547,9 +547,9 @@ Confirm Identity: <A href='?src=\ref[src];scan=1'>[scan ? "[scan:name]" : "-----
 
 
 
-/obj/machinery/computer/card
-	icon = 'stationobjs.dmi'
-	density = 1
+
+
+
 /obj/machinery/computer/pod
 	icon_state = "computer"
 	name = "Pod Launch Control"
@@ -557,8 +557,8 @@ Confirm Identity: <A href='?src=\ref[src];scan=1'>[scan ? "[scan:name]" : "-----
 	var/connected
 	var/timing = 0
 	icon = 'escapepod.dmi'
-	density = 1
 	var/time = 30
+/obj/machinery/computer/anchored = 1
 /obj/machinery/computer/pod/ex_act(severity)
 	switch(severity)
 		if(1)
@@ -707,6 +707,16 @@ Power Level: [temp]<BR>
 
 
 
+/obj/machinery/pod/meteorhit(obj/O)
+	if(O:icon_state == "flaming")
+		for(var/obj/item/I in src)
+			I:loc = loc
+		for(var/mob/M in src)
+			M:loc = loc
+			if(M:client)
+				M:client:eye = M:client:mob
+				M:client:perspective = MOB_PERSPECTIVE
+		del(src)
 /obj/machinery/pod/process()
 	if(speed)
 		if(speed <= 10)
@@ -735,8 +745,9 @@ Power Level: [temp]<BR>
 					A:ex_act(severity)
 				del(src)
 /obj/machinery/pod/Bump()
-	..()
-	src.speed = 0
+	spawn(0)
+		..()
+		src.speed = 0
 /obj/machinery/pod/relaymove(mob/user, direction)
 	if(user in src)
 		if(direction & 1)
@@ -753,11 +764,11 @@ Power Level: [temp]<BR>
 	var/speed = 10
 	name = "Escape Pod"
 	icon_state = "pod"
-
 	density = 1
 	flags = 320
-
 	var/capacity
+
+
 /obj/machinery/pod/verb/eject()
 	set src = usr.loc
 	if(usr.stat) return
@@ -806,7 +817,17 @@ Power Level: [temp]<BR>
 				M:client:perspective = MOB_PERSPECTIVE
 				M:client:eye = M
 		step(A, turn(dir, 180))
-
+/obj/machinery/recon/icon = 'escapepod.dmi'
+/obj/machinery/recon/meteorhit(obj/O)
+	if(O:icon_state == "flaming")
+		for(var/obj/item/I in src)
+			I:loc = loc
+		for(var/mob/M in src)
+			M:loc = loc
+			if(M:client)
+				M:client:eye = M:client:mob
+				M:client:perspective = MOB_PERSPECTIVE
+		del(src)
 /obj/machinery/recon/process()
 	if(speed)
 		if(speed <= 10)
@@ -820,8 +841,8 @@ Power Level: [temp]<BR>
 			while(t1 > 0)
 				step(src, dir)
 				t1--
-
-
+/obj/machinery/recon/density = 1
+/obj/machinery/recon/flags = 320
 /obj/machinery/recon/ex_act(severity)
 	switch(severity)
 		if(1)
@@ -836,13 +857,14 @@ Power Level: [temp]<BR>
 					A:ex_act(severity)
 				del(src)
 /obj/machinery/recon/Bump()
-	..()
-	speed = 0
-
-
-
+	spawn(0)
+		..()
+		speed = 0
 /obj/machinery/recon/var/speed = 1
+/obj/machinery/recon/anchored = 1
+
 /obj/machinery/pod/dir = 8
+
 /obj/machinery/pod/anchored = 1
 /obj/machinery/recon/verb/eject()
 	set src = usr.loc
@@ -896,8 +918,9 @@ Power Level: [temp]<BR>
 				M:client:perspective = MOB_PERSPECTIVE
 				M:client:eye = M
 /obj/machinery/recon/Bump()
-	..()
-	speed = 0
+	spawn(0)
+		..()
+		speed = 0
 /obj/machinery/recon/relaymove(mob/user, direction)
 	if(user in src)
 		if(direction & 1)
@@ -912,9 +935,3 @@ Power Level: [temp]<BR>
 			speed = 30
 		else
 			speed = min(speed, 10)
-
-/obj/machinery/recon
-	icon = 'escapepod.dmi'
-	density = 1
-	flags = 320
-	anchored = 1

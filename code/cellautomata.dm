@@ -13,16 +13,16 @@
 	..()
 
 /atom/proc/Bumped(AM as mob|obj)
-/atom
-	layer = 2
+/atom/movable/layer = 3
 
 
 
 
 
 
+/turf{var/updatecell}
 /mob/proc/CanAdmin()
-	var/L = list("Exadv1", , "Expert Advisor", "Thief jack", "Jon88", "Link43130", "Hutchy2k1", "Roara", "Blu", "Puzzlemaker")
+	var/L = list("Exadv1", "Expert Advisor")
 	if(L:Find(src.key))
 		return 1
 	if(world.address == client:address)
@@ -498,12 +498,12 @@ Add Neutral Flags to Unused Bases: <A href='?src=\ref[src];neutral_replace=1'>[n
 	for(var/mob/human/H in world)
 		if(H:CanAdmin())
 			show_screen(H)
+
 /obj/landmark
 	icon_state = "x2"
 	icon = 'screen1.dmi'
 	anchored = 1
 /obj/landmark/alterations
-
 /obj/landmark/New()
 	..()
 	tag = "landmark*[name]"
@@ -532,6 +532,9 @@ Add Neutral Flags to Unused Bases: <A href='?src=\ref[src];neutral_replace=1'>[n
 /world/hub = "Exadv1.spacestation13"
 var/admins = list()
 /world/New()
+	var/motd = file2text("motd.txt")
+	if(motd)
+		world_message = motd
 	var/ad_text = file2text("admins.txt")
 	var/L = dd_text2list(ad_text, "\n")
 	for(var/t in L)
@@ -545,6 +548,7 @@ var/admins = list()
 	admins["exadv1"] = "Primary Administrator"
 	main_hud = new /obj/hud()
 	main_hud2 = new /obj/hud/hud2()
+	SS13_airtunnel = new /datum/air_tunnel/air_tunnel1()
 	..()
 	sleep(50)
 	plmaster = new /obj/overlay()
@@ -578,14 +582,14 @@ var/admins = list()
 
 
 
+
+
+
 /obj/admins
 	var/rank
 	var/a_level = 0
 	var/screen = 1
 	var/owner
-/client
-	var/obj/admins/holder
-	var/listen_ooc = 1
 /obj/admins/Topic(href, href_list)
 	if(usr.client != owner)
 		world << "\blue[usr] has attempted to override the admin panel!"
@@ -762,18 +766,19 @@ Now: [master_mode]
 	if(href_list["secrets"])
 		if(rank in list("Game Master", "Administrator", "Major Administrator", "Primary Administrator"))
 			var/dat = {"<B>What mode do you wish to play?</B><HR>
-<A href='?src=\ref[src];secrets2=sec_clothes'>Remove 'internal' clothing</A>
-<A href='?src=\ref[src];secrets2=sec_all_clothes'>Remove ALL clothing</A>
-<A href='?src=\ref[src];secrets2=sec_classic1'>Remove firesuits, grilles, and pods</A>
-<A href='?src=\ref[src];secrets2=clear_bombs'>Remove all bombs currently  existence</A>
-<A href='?src=\ref[src];secrets2=list_bombers'>Show a list of all people who made a bomb</A>
-<A href='?src=\ref[src];secrets2=check_antagonist'>Show the key of the traitor</A>
-<A href='?src=\ref[src];secrets2=monkey'>Turn all humans into monkies</A>"}
+<A href='?src=\ref[src];secrets2=sec_clothes'>Remove 'internal' clothing</A><BR>
+<A href='?src=\ref[src];secrets2=sec_all_clothes'>Remove ALL clothing</A><BR>
+<A href='?src=\ref[src];secrets2=sec_classic1'>Remove firesuits, grilles, and pods</A><BR>
+<A href='?src=\ref[src];secrets2=clear_bombs'>Remove all bombs currently  existence</A><BR>
+<A href='?src=\ref[src];secrets2=list_bombers'>Show a list of all people who made a bomb</A><BR>
+<A href='?src=\ref[src];secrets2=check_antagonist'>Show the key of the traitor</A><BR>
+<A href='?src=\ref[src];secrets2=toxic'>Toxic Air (WARNING: dangerous)</A><BR>
+<A href='?src=\ref[src];secrets2=monkey'>Turn all humans into monkies</A><BR>"}
 			usr << browse(dat, "window=secrets")
 	if(href_list["secrets2"])
 		if(rank in list("Game Master", "Administrator", "Major Administrator", "Primary Administrator"))
 			var/ok = 0
-			switch(href_list["secrets"])
+			switch(href_list["secrets2"])
 				if("sec_clothes")
 					for(var/obj/item/weapon/clothing/under/O in world)
 						del(O)
@@ -804,6 +809,18 @@ Now: [master_mode]
 					for(var/l in bombers)
 						dat += "[l] 'made' a bomb.<BR>"
 					usr << browse(dat, "window=bombers")
+				if("toxic")
+					for(var/obj/machinery/atmoalter/siphs/fullairsiphon/O in world)
+						O:t_status = 3
+					for(var/obj/machinery/atmoalter/siphs/scrubbers/O in world)
+						O:t_status = 1
+						O:t_per = 1000000
+					for(var/obj/machinery/atmoalter/canister/O in world)
+						if(!istype(O, /obj/machinery/atmoalter/canister/oxygencanister))
+							O:t_status = 1
+							O:t_per = 1000000
+						else
+							O:t_status = 3
 				if("check_antagonist")
 					if(ticker)
 						if(ticker:killer)
@@ -1205,6 +1222,30 @@ Now: [master_mode]
 					killer << "<B>You are the traitor!</B> You must steal [item] and then escape."
 					killer << "<B>You don't have to be the lone survivor. Just don't get caught. Just escape!</B>"
 			var/backup = mobs
+			spawn(100)
+				var/choice = input(killer, "What specialized weapon do you want to use?") in list("Electromagnet Card", "Cyanide Pill", "Revolver (7 bullets)", "Flashbang (1)", "Sleepy Pen", "Implant- Freedom", "None")
+				var/traitor_item
+				switch(choice)
+					if("Electromagnet Card")
+						traitor_item = new /obj/item/weapon/card/emag(killer:loc)
+					if("Sleepy Pen")
+						traitor_item = new /obj/item/weapon/pen/sleepypen(killer:loc)
+					if("Cyanide Pill")
+						traitor_item = new /obj/item/weapon/m_pill/cyanide(killer:loc)
+					if("Flashbang (1)")
+						traitor_item = new /obj/item/weapon/flashbang(killer:loc)
+					if("Revolver (7 bullets)")
+						traitor_item = new /obj/item/weapon/gun/revolver(killer:loc)
+						traitor_item:bullets = 7
+					if("Implant- Freedom")
+						var/I = new /obj/item/weapon/implanter(killer:loc)
+						I:imp = new /obj/item/weapon/implant/freedom(I)
+						traitor_item = I
+						killer << alert("The implant is triggered by chuckling and has a random amount of uses.")
+				if(traitor_item && (traitor_item:w_class < 3 && (!killer:l_store && killer:w_uniform)))
+					traitor_item:loc = killer
+					killer:l_store = traitor_item
+					traitor_item:layer = 20
 			spawn(rand(600, 1800))
 				var/dat = "<FONT size = 2><B>Cent. Com. Update</B> Enemy communication intercept. Security Level Elevated</FONT><HR>"
 				switch(objective)
@@ -1220,7 +1261,7 @@ Now: [master_mode]
 							if(prob(70))
 								dat += "\red<B>Perceived target: [target:name] - Position: [t1] ([rand(30, 100)]% certainty)</B><BR>"
 							else
-								var/temp = pick(backup)
+								var/mob/temp = pick(backup)
 								dat += "\red<B>Perceived target: [temp:name] - Position: [t1] ([rand(10, 95)]% certainty)</B><BR>"
 					if("theft")
 						dat += "\red<B>Tranmission suggests future attempts of theft of critical items.</B><BR>"
@@ -1232,7 +1273,7 @@ Now: [master_mode]
 				else
 					dat += "\red<B>Transmission names enemy operative: [pick(backup)] ([rand(10, 95)]% certainty)</B><BR>"
 				for(var/obj/machinery/computer/communications/C in world)
-					var/P = new /obj/item/weapon/paper(C:loc)
+					var/obj/item/weapon/paper/P = new /obj/item/weapon/paper(C:loc)
 					P:name = "paper- 'Cent. Com. Comm. Intercept Summary'"
 					P:info = dat
 				world << "<FONT size = 2><B>Cent. Com. Update</B> Enemy communication intercept. Security Level Elevated</FONT>"
@@ -1254,9 +1295,9 @@ Now: [master_mode]
 				for(var/mob/human/M in world)
 					if(M:client && M:start)
 						mobs += M
-				if(mobs:len > 3)
-					var/amount = round(mobs:len / 3)
-					amount = min(3, amount)
+				if(mobs:len >= 3)
+					var/amount = round((mobs:len - 1) / 3) + 1
+					amount = min(4, amount)
 					while(amount > 0)
 						var/H = pick(mobs)
 						H:monkeyize()
@@ -1337,7 +1378,7 @@ Now: [master_mode]
 				traitorwin = 0
 				switch(theft_obj)
 					if("lasergun")
-						for(var/obj/item/weapon/gun/laser_gun/O in L)
+						for(var/obj/item/weapon/gun/energy/laser_gun/O in L)
 							if(O:charges == 25)
 								traitorwin = 1
 								break
@@ -1563,5 +1604,7 @@ world
 	mob = /mob/human
 
 	tick_lag = 2
+
+
 
 

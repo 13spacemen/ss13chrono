@@ -1,8 +1,8 @@
 
-
-
-
-
+/obj/move
+	var/master
+	var/tx
+	var/ty
 /obj/move/CheckPass(O as mob|obj)
 	if(istype(O, /obj/machinery/pod))
 		return 0
@@ -187,7 +187,7 @@
 				tosl_gas += T:osl_gas
 				ton2 += T:on2
 				toheat += T:oheat
-				if(T:firelevel >= 2000000) burn = 1
+				if(T:firelevel >= 900000) burn = 1
 			if(space)
 				oxygen = 0
 				poison = 0
@@ -210,7 +210,7 @@
 			else
 				overlays = null
 			if(burn) firelevel = oxygen + poison
-			if(firelevel >= 2000000)
+			if(firelevel >= 900000)
 				icon_state = "burning"
 				if(oxygen > 5000)
 					co2 += 2500
@@ -218,10 +218,6 @@
 				else
 					oxygen = 0
 				poison = max(0, poison - 1000)
-				if(locate(/obj/machinery/atmoalter/canister) in loc)
-					for(var/obj/machinery/atmoalter/canister/C in src.loc)
-						C:health = max(C:health - firelevel, 0)
-						C:healthcheck()
 				if(locate(/obj/effects/water) in loc)
 					firelevel = 0
 				var/A = loc:loc
@@ -263,7 +259,7 @@
 				tosl_gas += T:tsl_gas
 				ton2 += T:tn2
 				toheat += T:theat
-				if(T:firelevel >= 2000000) burn = 1
+				if(T:firelevel >= 900000) burn = 1
 			if(space)
 				oxygen = 0
 				poison = 0
@@ -286,7 +282,7 @@
 			else
 				overlays = null
 			if(burn) firelevel = oxygen + poison
-			if(firelevel >= 2000000)
+			if(firelevel >= 900000)
 				icon_state = "burning"
 				if(oxygen > 5000)
 					co2 += 2500
@@ -295,10 +291,6 @@
 					oxygen = 0
 				poison = max(0, poison - 1000)
 				co2 += 2500
-				if(locate(/obj/machinery/atmoalter/canister) in loc)
-					for(var/obj/machinery/atmoalter/canister/C in src.loc)
-						C:health = max(C:health - firelevel, 0)
-						C:healthcheck()
 				if(locate(/obj/effects/water) in src)
 					firelevel = 0
 				var/A = loc:loc
@@ -446,7 +438,7 @@
 			osl_gas = sl_gas
 			on2 = n2
 			oheat = heat
-	if((locate(/obj/effects/water) in loc) || firelevel < 2000000)
+	if((locate(/obj/effects/water) in loc) || firelevel < 900000)
 		firelevel = 0
 var/datum/control/cellular/cellcontrol
 var/datum/control/gameticker/ticker
@@ -636,7 +628,7 @@ var/ctf
 				tosl_gas += T:osl_gas
 				ton2 += T:on2
 				toheat += T:oheat
-				if(T:firelevel >= 2000000) burn = 1
+				if(T:firelevel >= 900000) burn = 1
 			if(space)
 				oxygen = 0
 				poison = 0
@@ -659,7 +651,7 @@ var/ctf
 			else
 				overlays = null
 			if(burn) firelevel = oxygen + poison
-			if(firelevel >= 2000000)
+			if(firelevel >= 900000)
 				icon_state = "burning"
 				if(oxygen > 5000)
 					co2 += 2500
@@ -704,7 +696,7 @@ var/ctf
 				tosl_gas += T:tsl_gas
 				ton2 += T:tn2
 				toheat += T:theat
-				if(T:firelevel >= 2000000) burn = 1
+				if(T:firelevel >= 900000) burn = 1
 			if(space)
 				oxygen = 0
 				poison = 0
@@ -727,7 +719,7 @@ var/ctf
 			else
 				overlays = null
 			if(burn) firelevel = oxygen + poison
-			if(firelevel >= 2000000)
+			if(firelevel >= 900000)
 				icon_state = "burning"
 				if(oxygen > 5000)
 					co2 += 2500
@@ -877,5 +869,5 @@ var/ctf
 			osl_gas = sl_gas
 			on2 = n2
 			oheat = heat
-	if((locate(/obj/effects/water) in src) || firelevel < 2000000)
+	if((locate(/obj/effects/water) in src) || firelevel < 900000)
 		firelevel = 0

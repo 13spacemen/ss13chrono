@@ -19,85 +19,377 @@
 
 
 
-/obj/substance/proc/leak(turf)
-/obj/substance/chemical
+/obj/item/weapon/organ/proc/process()
+/obj/item/weapon/organ/proc/receive_chem(obj/chemical)
+/obj/item/weapon/organ/var/owner
+/obj/item/weapon/organ/external/proc/take_damage(brute, burn)
+	if(brute <= 0 && burn <= 0) return 0
+	if(brute_dam + burn_dam + brute + burn < max_damage)
+		brute_dam += brute
+		burn_dam += burn
+	else
+		var/mob/can_inflict = max_damage - (brute_dam + burn_dam)
+		if(can_inflict)
+			if(brute > 0 && burn > 0)
+				var/ratio = brute / (brute + burn)
+				brute_dam += ratio * can_inflict
+				burn_dam += (1 - ratio) * can_inflict
+			else if(brute > 0)
+				brute_dam += brute
+			else
+				burn_dam += burn
+		else return 0
+	return update_icon()
+/obj/item/weapon/organ/external/proc/heal_damage(brute, burn)
+	brute_dam = max(0, brute_dam - brute)
+	burn_dam = max(0, brute_dam - burn)
+	return update_icon()
+/obj/item/weapon/organ/external/proc/update_icon()
+	var/n_is = "[src.r_name]0"
+	if(src.burn_dam == 0)
+		n_is = "0[n_is]"
+	else if(src.burn_dam < src.max_damage * 0.25 / 2)
+		n_is = "1[n_is]"
+	else if(src.burn_dam < src.max_damage * 0.75 / 2)
+		n_is = "2[n_is]"
+	else
+		n_is = "3[n_is]"
+	if(brute_dam == 0)
+		n_is = "0[n_is]"
+	else if(brute_dam < max_damage * 0.25 / 2)
+		n_is = "1[n_is]"
+	else if(brute_dam < max_damage * 0.75 / 2)
+		n_is = "2[n_is]"
+	else
+		n_is = "3[n_is]"
+	if(n_is != d_i_state)
+		d_i_state = n_is
+		return 1
+	else return 0
 
 
-	var/maximum = 60
-	var/datum/chemical/pathogen/pathogens = list()
-	var/pl_coag = 0
-	var/l_plas = 0
-	var/rejuv = 0
-	var/s_tox = 0
-	var/epil = 0
-	var/ch_cou = 0
-	var/water = 0
-
-/obj/substance/chemical/proc/contains()
-	return l_plas + pl_coag + rejuv + s_tox + epil + ch_cou + water
-/obj/substance/chemical/proc/transfer_mob(mob/M, amount)
-	if(!ismob(M)) return
-	if(contains() > 0)
-		var/t1 = contains()
-		if(t1 <= 0) return 0
-		if(amount > t1) amount = t1
 
 
 
 
 
 
-
-		var/t_t = l_plas * amount / contains()
-		var/t_a = pl_coag * amount / contains()
-		var/t_r = rejuv * amount / contains()
-		var/t_s = s_tox * amount / contains()
-		var/t_e = epil * amount / contains()
-		var/t_c = ch_cou * amount / contains()
-
-		l_plas -= t_t
-		pl_coag -= t_a
-		rejuv -= t_r
-		s_tox -= t_s
-		epil -= t_e
-		ch_cou -= t_c
-
-		if(t_t)
-			M:plasma += t_t * 6
+/obj/item/weapon/organ/external
+	var/d_i_state = ""; var/brute_dam = 0; var/burn_dam = 0; var/bandaged = 0
+	var/max_damage = 0; var/r_name = "chest"; var/wound_size = 0; var/max_size = 0; icon = 'human.dmi'
 
 
-		if(t_a)
-			spawn(6)
-				if(M:health >= 0)
-					if(t_a * 4 >= M:toxloss)
-						M:toxloss = 0
-					else
-						M:health += t_a * 4
-				M:antitoxs += t_a * 180
-				M:health = 100 - M:oxyloss - M:toxloss - M:fireloss - M:bruteloss
-		if(t_s)
-			M:paralysis += t_s * 12
+
+/obj/item/weapon/organ/external/head
+	icon_state = "head"
+	r_name = "head"
+	max_damage = 100
+	d_i_state = "00head0"
+/obj/item/weapon/organ/external/chest
+	icon_state = "chest"
+	r_name = "chest"
+	max_damage = 100
+	d_i_state = "00chest0"
+/obj/item/weapon/organ/external/diaper
+	icon_state = "diaper"
+	r_name = "diaper"
+	max_damage = 90
+	d_i_state = "00diaper0"
+/obj/item/weapon/organ/external/l_leg
+	icon_state = "l_leg"
+	r_name = "l_leg"
+	max_damage = 40
+	d_i_state = "00l_leg0"
+/obj/item/weapon/organ/external/r_leg
+	icon_state = "r_leg"
+	r_name = "r_leg"
+	max_damage = 40
+	d_i_state = "00r_leg0"
+/obj/item/weapon/organ/external/l_foot
+	icon_state = "l_foot"
+	r_name = "l_foot"
+	max_damage = 20
+	d_i_state = "00l_foot0"
+/obj/item/weapon/organ/external/r_foot
+	icon_state = "r_foot"
+	r_name = "r_foot"
+	max_damage = 20
+	d_i_state = "00r_foot0"
+/obj/item/weapon/organ/external/l_arm
+	icon_state = "l_arm"
+	r_name = "l_arm"
+	max_damage = 40
+	d_i_state = "00l_arm0"
+/obj/item/weapon/organ/external/r_arm
+	icon_state = "r_arm"
+	r_name = "r_arm"
+	max_damage = 40
+	d_i_state = "00r_arm0"
+/obj/item/weapon/organ/external/l_hand
+	icon_state = "l_hand"
+	r_name = "l_hand"
+	max_damage = 20
+	d_i_state = "00l_hand0"
+/obj/item/weapon/organ/external/r_hand
+	icon_state = "r_hand"
+	r_name = "r_hand"
+	max_damage = 20
+	d_i_state = "00r_hand0"
+/datum/chemical
+/datum/chemical/proc/react(obj/S)
+/datum/chemical/proc/react_organ(obj/O)
+/datum/chemical/proc/injected(mob/M, zone = "body")
+/datum/chemical
+	var/moles = 0
+	var/molarmass = 18
+	var/density = 1; var/chem_formula = "H2O"
+	var/name = "water-l"
+/datum/chemical/proc/copy_data(C)
+	C:molarmass = src.molarmass
+	C:density = density
+	C:chem_formula = chem_formula
+/datum/chemical/proc/return_property(property)
+	switch(property)
+		if("moles")
+			return src.moles
+		if("mass")
+			return moles * molarmass
+		if("density")
+			return density
+		if("volume")
+			return moles * molarmass / density
+
+
+
+/datum/chemical/pl_coag
+	name = "antipla-l"
+/datum/chemical/pl_coag/injected(mob/M, zone)
+	var/volume = return_property("volume")
+	switch(zone)
+		if("eye")
+			M:eye_stat -= volume * 2
+			M:eye_stat = max(0, M:eye_stat)
+		else
+			if(M:health >= 0)
+				if(volume * 4 >= M:toxloss)
+					M:toxloss = 0
+				else
+					M:toxloss -= volume * 4
+			M:antitoxs += volume * 180
+			M:health = 100 - M:oxyloss - M:toxloss - M:fireloss - M:bruteloss
+/datum/chemical/l_plas
+	name = "plasma-l"
+/datum/chemical/l_plas/injected(mob/M, zone)
+	var/volume = return_property("volume")
+	switch(zone)
+		if("eye")
+			M:eye_stat += volume * 5
+			M:eye_blurry += volume * 3
+			if(M:eye_stat >= 20)
+				M << "\red Your eyes start to burn badly!"
+				M:disabilities |= 1
+				if(prob(M:eye_stat - 20 + 1))
+					M << "\red You go blind!"
+					M:sdisabilities |= 1
+		else
+			M:plasma += volume * 6
+			for(var/obj/item/weapon/implant/tracking/T in M)
+				M:plasma += 1
+				del(T)
+/datum/chemical/s_tox
+	name = "sleeptox-l"
+/datum/chemical/s_tox/injected(mob/M, zone)
+	var/volume = return_property("volume")
+	switch(zone)
+		if("eye")
+			M:eye_blind += volume * 10
+			M:eye_blurry += volume * 15
+		else
+			M:paralysis += volume * 12
 			M:stat = 1
-		if(t_r)
-			M:rejuv += t_r * 3
+/datum/chemical/epil
+	name = "EPILremedy-l"
+/datum/chemical/epil/injected(mob/M, zone)
+	var/volume = return_property("volume")
+	switch(zone)
+		if("eye")
+			M:eye_blind += volume * 5
+			M:eye_stat += volume * 2
+			M:eye_blurry += volume * 20
+			if(M:eye_stat >= 20)
+				M << "\red Your eyes start to burn badly!"
+				M:disabilities |= 1
+				if(prob(M:eye_stat - 20 + 1))
+					M << "\red You go blind!"
+					M:sdisabilities |= 1
+		else
+			M:r_epil += volume * 60
+/datum/chemical/ch_cou
+	name = "CCSremedy-l"
+/datum/chemical/ch_cou/injected(mob/M, zone)
+	var/volume = return_property("volume")
+	switch(zone)
+		if("eye")
+			M:eye_blind += volume * 2
+			M:eye_stat += volume * 3
+			M:eye_blurry += volume * 20
+			if(M:eye_stat >= 20)
+				M << "\red Your eyes start to burn badly!"
+				M:disabilities |= 1
+				if(prob(M:eye_stat - 20 + 1))
+					M << "\red You go blind!"
+					M:sdisabilities |= 1
+			else
+				M:disabilities &= 65534
+		else
+			M:r_ch_cou += volume * 60
+/datum/chemical/rejuv
+	name = "rejuv-l"
+/datum/chemical/rejuv/injected(mob/M, zone)
+	var/volume = return_property("volume")
+	switch(zone)
+		if("eye")
+			M:eye_stat -= volume * 5
+			M:eye_blurry += volume * 5
+			M:eye_stat = max(0, M:eye_stat)
+		else
+			M:rejuv += volume * 3
 			if(M:paralysis)
 				M:paralysis = 3
 			if(M:weakened)
 				M:weakened = 3
 			if(M:stunned)
 				M:stunned = 3
-		if(t_e)
-			M:r_epil += t_e * 60
-		if(t_c)
-			M:r_ch_cou += t_c * 60
-		return amount
-	else return 0
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+/datum/chemical/water
+
+	name = "water-l"
+/obj/substance/proc/leak(turf)
+/atom/movable/layer = 3
+
+/obj/substance/chemical
+	var/maximum
+	var/mob/chemicals = list()
+
+
+
+
+
+
+
+
+
+/obj/substance/chemical/proc/volume()
+	var/amount = 0
+	for(var/item in chemicals)
+		var/C = chemicals[item]
+		if(istype(C, /datum/chemical)) amount += C:return_property("volume")
+	return amount
+/obj/substance/chemical/proc/split(amount)
+	var/S = new /obj/substance/chemical(null)
+	var/tot_volume = volume()
+	if(amount > tot_volume)
+		amount = tot_volume
+		for(var/item in src.chemicals)
+			var/C = chemicals[item]
+			if(istype(C, /datum/chemical))
+				S:chemicals[item] = C
+				chemicals[item] = null
+		return S
+	else if(tot_volume <= 0)
+		return S
+	else
+		for(var/item in src.chemicals)
+			var/C = chemicals[item]
+			if(istype(C, /datum/chemical))
+				var/datum/chemical/N = new C:type(null)
+				C:copy_data(N)
+				var/amt = C:return_property("volume") * amount / tot_volume
+				C:moles -= amt * C:density / C:molarmass
+				if(C:moles == 0) del(C)
+				N:moles += amt * N:density / N:molarmass
+				S:chemicals["[N:name]"] = N
+		return S
+/obj/substance/chemical/Del()
+	for(var/item in src.chemicals)
+		del(chemicals[item])
+	..()
+/obj/substance/chemical/proc/transfer_from(obj/S, amount)
+	var/volume = volume()
+	var/s_volume = S:volume()
+	if(amount > s_volume) amount = s_volume
+	if(maximum)
+		if(amount > maximum - volume)
+			amount = maximum - volume
+	if(amount >= s_volume)
+		for(var/item in S:chemicals)
+			var/C = S:chemicals[item]
+			if(istype(C, /datum/chemical))
+				var/N
+				N = chemicals[item]
+				if(!N)
+					N = new C:type(null)
+					C:copy_data(N)
+				N:moles += C:moles
+				del(C)
+	else
+		var/obj/substance/chemical/U = S:split(amount)
+		for(var/item in U:chemicals)
+			var/C = U:chemicals[item]
+			if(istype(C, /datum/chemical))
+				var/N = chemicals[item]
+				if(!N)
+					N = new C:type(null)
+					C:copy_data(N)
+					chemicals[item] = N
+				N:moles += C:moles
+				del(C)
+		del(U)
+	return amount
+/obj/substance/chemical/proc/transfer_mob(mob/M, amount)
+	if(!ismob(M)) return
+	var/S = split(amount)
+
+	for(var/item in S:chemicals)
+		var/C = S:chemicals[item]
+		if(istype(C, /datum/chemical)) C:injected(M)
+	del(S)
 /obj/substance/chemical/proc/dropper_mob(mob/M, amount)
 	if(!ismob(M)) return
-	if(contains() > 0)
-		var/t1 = contains()
-		if(t1 <= 0) return 0
-		if(amount > t1) amount = t1
+	var/S = split(amount)
+
+	for(var/item in S:chemicals)
+		var/C = S:chemicals[item]
+		if(istype(C, /datum/chemical)) C:injected(M, "eye")
+	del(S)
 
 
 
@@ -105,55 +397,6 @@
 
 
 
-		var/t_t = l_plas * amount / contains()
-		var/t_a = pl_coag * amount / contains()
-		var/t_r = rejuv * amount / contains()
-		var/t_s = s_tox * amount / contains()
-		var/t_e = epil * amount / contains()
-		var/t_c = ch_cou * amount / contains()
-
-		l_plas -= t_t
-		pl_coag -= t_a
-		rejuv -= t_r
-		s_tox -= t_s
-		epil -= t_e
-		ch_cou -= t_c
-
-		if(t_t)
-			M:eye_stat += t_t * 5
-			M:eye_blurry += t_t * 3
-		if(t_a)
-			M:eye_stat -= t_a * 2
-			M:eye_stat = max(0, M:eye_stat)
-		if(t_s)
-			M:eye_blind += t_s * 10
-			M:eye_blurry += t_s * 15
-		if(t_r)
-			M:eye_stat -= t_r * 5
-			M:eye_blurry += t_r * 5
-			M:eye_stat = max(0, M:eye_stat)
-		if(t_e)
-			M:eye_blind += t_e * 5
-			M:eye_stat += t_e * 2
-			M:eye_blurry += t_e * 20
-		if(t_c)
-			M:eye_blind += t_c * 2
-			M:eye_stat += t_c * 3
-			M:eye_blurry += t_c * 20
-		if(M:eye_stat >= 20)
-			M << "\red Your eyes start to burn badly!"
-			M:disabilities |= 1
-			if(prob(M:eye_stat - 20 + 1))
-				M << "\red You go blind!"
-				M:sdisabilities |= 1
-		else
-			M:disabilities &= 65534
-		return amount
-	else return 0
-/obj/substance/chemical/proc/transfer_from(obj/B, t1)
-	var/amount = B:maximum - B:contains()
-	if(amount <= 0) return
-	if(amount > t1) amount = t1
 
 
 
@@ -161,34 +404,135 @@
 
 
 
-	var/t2 = contains()
-	if(t2 <= 0) return 0
-
-	var/t_t = l_plas * amount / t2
-	var/t_a = pl_coag * amount / t2
-	var/t_r = rejuv * amount / t2
-	var/t_s = s_tox * amount / t2
-	var/t_e = epil * amount / t2
-	var/t_c = ch_cou * amount / t2
-	l_plas = l_plas - t_t
-	pl_coag = pl_coag - t_a
-	rejuv = rejuv - t_r
-	s_tox = s_tox - t_s
-	epil = epil - t_e
-	ch_cou = ch_cou - t_c
-	B:l_plas = B:l_plas + t_t
-	B:pl_coag = B:pl_coag + t_a
-	B:rejuv = B:rejuv + t_r
-	B:s_tox = B:s_tox + t_s
-	B:epil = B:epil + t_e
-	B:ch_cou = B:ch_cou + t_c
-	return amount
 
 
 
 
-/obj/substance/gas/leak(turf/T)
-	turf_add(T, co2 + oxygen + plasma)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 /obj/substance/gas
 	var/temperature = 20
@@ -198,6 +542,17 @@
 	var/plasma = 0
 	var/sl_gas = 0
 	var/maximum = -1
+/obj/substance/gas/leak(turf/T)
+	turf_add(T, co2 + oxygen + plasma)
+
+
+
+
+
+
+
+
+
 /obj/substance/gas/proc/tot_gas()
 	return co2 + oxygen + plasma + sl_gas + n2
 /obj/substance/gas/proc/transfer_from(obj/target, amount)

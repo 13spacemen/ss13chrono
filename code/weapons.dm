@@ -59,9 +59,8 @@
 	if(A && (A:density && !istype(A, /obj/beam)))
 		for(var/obj/beam/i_beam/I in src)
 			spawn(0) if(I) I:hit()
-
-/obj/beam/a_laser
-	icon_state = "laser"
+/obj/bullet
+	icon_state = "bullet"
 	var/yo
 	var/xo
 	icon = 'weap_sat.dmi'
@@ -69,9 +68,33 @@
 	anchored = 1
 	flags = 2
 	var/current
+/obj/bullet/Bump(A as mob|obj|turf|area)
+	spawn(0)
+		A:las_act("bullet", src)
+		del(src)
+/obj/bullet/CheckPass(obj/B)
+	if(istype(B, /obj/bullet)) return prob(95)
+	else return 1
+/obj/bullet/proc/process()
+	if(!current || loc == current)
+		current = locate(min(max(x + xo, 1), world.maxx), min(max(y + yo, 1), world.maxy), z)
+	if(x == 1 || (x == world.maxx || (y == 1 || y == world.maxy))) del(src)
+	step_towards(src, current)
+	spawn(1) process()
+
+/obj/beam/a_laser
+	var/yo
+	var/xo
+	icon_state = "laser"
+	icon = 'weap_sat.dmi'
+	density = 1
+	anchored = 1
+	flags = 2
+	var/current
 /obj/beam/a_laser/Bump(A as mob|obj|turf|area)
-	A:las_act(null, src)
-	del(src)
+	spawn(0)
+		A:las_act(null, src)
+		del(src)
 /obj/beam/a_laser/proc/process()
 	if(!current || loc == current)
 		current = locate(min(max(x + xo, 1), world.maxx), min(max(y + yo, 1), world.maxy), z)
@@ -81,8 +104,9 @@
 /obj/beam/a_laser/s_laser
 	icon_state = "spark"
 /obj/beam/a_laser/s_laser/Bump(A as mob|obj|turf|area)
-	A:las_act(1)
-	del(src)
+	spawn(0)
+		A:las_act(1)
+		del(src)
 /obj/beam/i_beam
 	icon_state = "laser"
 	var/next
@@ -514,13 +538,13 @@
 		return
 
 /obj/item/weapon/assembly/proc/r_signal(signal)
-/obj/item/weapon/assembly
-	icon = 'assemblies.dmi'
+/atom/movable/layer = 3
+
 /obj/item/weapon/assembly/proc/c_state(n, obj/O)
 /obj/item/weapon/assembly
+	icon = 'assemblies.dmi'
 	s_istate = "assembly"
 	w_class = 3
-
 /obj/item/weapon/assembly/shock_kit/Del()
 	del(part1)
 	del(part2)
@@ -643,9 +667,9 @@
 	return attack_hand(user)
 /obj/item/weapon/assembly/rad_prox/dropped()
 	spawn(0) part2:sense()
+/obj/item/weapon/assembly/rad_infra
+	desc = "A security beam that emits a beep when triggered."; desc = null
 
-
-/obj/item/weapon/assembly/rad_infra/desc = "A security beam that emits a beep when triggered."
 /obj/item/weapon/assembly/rad_infra/c_state(n)
 	icon_state = "infrared[n]"
 /obj/item/weapon/assembly/rad_infra/Del()
@@ -902,7 +926,7 @@
 	part1:b_stat = !status
 	add_fingerprint(user)
 /obj/item/weapon/assembly/r_i_ptank/attack_self(mob/user)
-	part1:attack_self(user, 1)
+	if(part1) part1:attack_self(user, 1)
 	add_fingerprint(user)
 /obj/item/weapon/assembly/r_i_ptank/r_signal()
 	for(var/mob/O in view(1))
@@ -911,3 +935,11 @@
 
 /obj/beam/i_beam
 	var/left
+/obj/machinery/door
+	var/operating
+var/abandon_allowed = 1
+var/enter_allowed = 1
+var/shuttle_frozen = 0
+var/prison_entered
+/atom
+	var/fingerprints

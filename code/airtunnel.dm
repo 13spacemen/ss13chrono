@@ -1,86 +1,394 @@
-/turf/station
-	intact = 1
-/turf/station/airtunnel
-	var/activated = 1
-/turf/station/airtunnel/attack_paw(mob/user)
-	return attack_hand(user)
-/turf/station/airtunnel/attack_hand(mob/user)
-	if(!user:canmove || (user:restrained() || !user:pulling)) return
-	if(user:pulling:anchored) return
-	if(user:pulling:loc != user:loc && get_dist(user, user:pulling) > 1) return
 
 
 
-	if(ismob(user:pulling))
-		var/M = user:pulling
-		var/t = M:pulling
-		M:pulling = null
-		step(user:pulling, get_dir(user:pulling:loc, src))
-		M:pulling = t
+
+/obj/move/airtunnel
+	icon_state = "floor"
+	var/deployed = 0; var/obj/move/airtunnel/next = null; var/obj/move/airtunnel/previous = null
+/datum/air_tunnel
+	var/connectors = list()
+	var/operating = 0
+/datum/air_tunnel/air_tunnel1/New()
+	..()
+	for(var/obj/move/airtunnel/A in locate(/area/airtunnel1))
+		A:master = src
+		A:create()
+		connectors += A
+/datum/air_tunnel
+	var/siphon_status = 0
+	var/air_stat = 0
+/datum/air_tunnel/proc/siphons()
+	switch(siphon_status)
+		if(0)
+			for(var/obj/machinery/atmoalter/siphs/S in locate(/area/airtunnel1))
+				S:t_status = 3
+		if(1)
+			for(var/obj/machinery/atmoalter/siphs/fullairsiphon/S in locate(/area/airtunnel1))
+				S:t_status = 2
+				S:t_per = 1000000
+			for(var/obj/machinery/atmoalter/siphs/scrubbers/S in locate(/area/airtunnel1))
+				S:t_status = 3
+		if(2)
+			for(var/obj/machinery/atmoalter/siphs/S in locate(/area/airtunnel1))
+				S:t_status = 4
+		if(3)
+			for(var/obj/machinery/atmoalter/siphs/fullairsiphon/S in locate(/area/airtunnel1))
+				S:t_status = 1
+				S:t_per = 1000000
+			for(var/obj/machinery/atmoalter/siphs/scrubbers/S in locate(/area/airtunnel1))
+				S:t_status = 3
+/datum/air_tunnel/proc/stop()
+	operating = 0
+/datum/air_tunnel/proc/extend()
+	if(operating) return
+	operating = 2
+	while(operating == 2)
+		var/ok = 1
+		for(var/obj/move/airtunnel/connector/A in src.connectors)
+			if(!A:current:next)
+				operating = 0
+				return
+			if(!A:move_left()) ok = 0
+		if(!ok)
+			operating = 0
+		else
+			for(var/obj/move/airtunnel/connector/A in connectors)
+				if(A:current)
+					A:current:next:loc = get_step(A:current:loc, EAST)
+					A:current = A:current:next
+					A:current:deployed = 1
+				else operating = 0
+		sleep(20)
+/datum/air_tunnel/proc/retract()
+	if(operating) return
+	operating = 1
+	while(operating == 1)
+		var/ok = 1
+		for(var/obj/move/airtunnel/connector/A in src.connectors)
+			if(A:current == A)
+				operating = 0
+				return
+			if(A:current)
+				A:current:loc = null
+				A:current:deployed = 0
+				A:current = A:current:previous
+			else ok = 0
+		if(!ok)
+			operating = 0
+		else
+			for(var/obj/move/airtunnel/connector/A in connectors)
+				if(!A:current:move_right()) operating = 0
+		sleep(20)
+
+
+
+
+
+
+/obj/move/airtunnel/process()
+	if(!deployed) return null
+	else ..()
+/obj/move/airtunnel/connector
+	icon_state = "floor-c"
+	var/obj/move/airtunnel/current = null
+	deployed = 1
+/obj/move/airtunnel/connector/create()
+	current = src
+	next = new /obj/move/airtunnel(null)
+	next:master = master
+	next:previous = src
+	spawn(0) next:create(36, y)
+/obj/move/airtunnel/wall
+	icon_state = "wall"
+/obj/move/airtunnel/connector/wall/create()
+	current = src
+	next = new /obj/move/airtunnel/wall(null)
+	next:master = master
+	next:previous = src
+	spawn(0) next:create(36, y)
+/obj/move/airtunnel/connector/wall
+	icon_state = "wall-c"
+	opacity = 1
+/obj/move/airtunnel/connector/wall/process()
+/obj/move/airtunnel/connector/wall/density = 1
+/obj/move/airtunnel/connector/wall/updatecell = 0
+/obj/move/airtunnel/wall/create(num, y_coord)
+	if((num < 7 || num > 14 && num < 21) && y_coord == 72)
+		next = new /obj/move/airtunnel(null)
 	else
-		step(user:pulling, get_dir(user:pulling:loc, src))
-/turf/station/airtunnel/ex_act(severity)
+		next = new /obj/move/airtunnel/wall(null)
+	next:master = master
+	next:previous = src
+	if(num > 1)
+		spawn(0) next:create(num - 1, y_coord)
+/obj/move/airtunnel/wall/move_right()
+	flick("wall-m", src)
+	return ..()
+/obj/move/airtunnel/wall/move_left()
+	flick("wall-m", src)
+	return ..()
+/obj/move/airtunnel/wall
+	opacity = 1
+	density = 1
+/obj/move/airtunnel/wall/process()
+/obj/move/airtunnel/wall/updatecell = 0
+
+
+/obj/move/airtunnel/proc/move_left()
+	relocate(get_step(src, WEST))
+	if(next && next:deployed)
+		return next:move_left()
+	else return next
+/obj/move/airtunnel/proc/move_right()
+	relocate(get_step(src, EAST))
+	if(previous && previous:deployed)
+		previous:move_right()
+	return previous
+/obj/move/airtunnel/proc/create(num, y_coord)
+	if(y_coord == 72)
+		if(num < 7 || num > 14 && num < 21)
+			next = new /obj/move/airtunnel(null)
+		else
+			next = new /obj/move/airtunnel/wall(null)
+	else
+		next = new /obj/move/airtunnel(null)
+
+	next:master = master
+	next:previous = src
+	if(num > 1)
+		spawn(0) next:create(num - 1, y_coord)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+/obj/move/airtunnel
+
+
+	var/r_master
+	icon = 'airtunnel.dmi'
+/obj/machinery/at_indicator
+	icon = 'airtunnel.dmi'
+	anchored = 1
+/obj/machinery/at_indicator/ex_act(severity)
 	switch(severity)
 		if(1)
 			del(src)
 		if(2)
 			if(prob(50))
-				del(src)
-/turf/station/airtunnel
-	icon = 'airtunnel.dmi'
+				for(var/x in verbs)
+					verbs -= x
+				icon_state = "broken"
+		if(3)
+			if(prob(25))
+				for(var/x in verbs)
+					verbs -= x
+				icon_state = "broken"
 
-/turf/station/airtunnel/floor/activate()
-	icon_state = "floor"
-	name = "floor"
-	oxygen = 756000
-	activated = 1
-	if(istype(S, /obj/machinery/atmoalter/siphs))
-		S:loc = src
-		S = null
-	..()
-/turf/station/airtunnel/floor/var/S
-/turf/station/airtunnel/floor/deactivate()
-	S = locate(/obj/machinery/atmoalter/siphs/fullairsiphon/air_vent) in src
-	if(!S) S = locate(/obj/machinery/atmoalter/siphs/scrubbers/air_filter) in src
-	if(S)
-		S:loc = null
-	..()
-/turf/station/airtunnel/floor
-	icon_state = "floor"
-	updatecell = 1
-/turf/station/airtunnel/wall
-	icon_state = "wall"
-/turf/station/airtunnel/wall/activate()
-	icon_state = "wall"
-	name = "wall"
-	density = 1
-	opacity = 1
-	updatecell = 0
-	activated = 1
-	oxygen = 100
-/turf/station/airtunnel/wall/opacity = 1
-/turf/station/airtunnel/proc/deactivate()
-	updatecell = 1
-	activated = 0
-	icon_state = "space"
-	name = "space"
-	oxygen = 0
-	poison = 0
-	co2 = 0
-	density = 0
-	opacity = 0
-/turf/station/airtunnel/proc/activate()
-/turf/station/airtunnel/updatecell()
-	if(activated)
-		..()
-	else return
-/turf/station/airtunnel/Entered(A as mob|obj)
-	if(activated)
-		..()
+
+/obj/machinery/at_indicator
+	icon_state = "reader00"
+	name = "Air Tunnel Indicator"
+/obj/machinery/at_indicator/proc/update_icon()
+	var/status = 0
+	if(SS13_airtunnel:operating == 1)
+		status = "r"
+	else if(SS13_airtunnel:operating == 2)
+		status = "e"
 	else
-		spawn(3)
-			if(A && A:loc == src)
-				step(A, WEST)
+		var/obj/move/airtunnel/connector/C = pick(SS13_airtunnel:connectors)
+		if(C:current == C)
+			status = 0
+		else if(!C:current:next)
+			status = 2
+		else
+			status = 1
+	icon_state = "reader[SS13_airtunnel:siphon_status == 2 ? "1" : "0"][status]"
+/obj/machinery/at_indicator/process()
+	update_icon()
+
+
+/obj/machinery/computer/airtunnel/ex_act(severity)
+	switch(severity)
+		if(1)
+			del(src)
+		if(2)
+			if(prob(50))
+				for(var/x in verbs)
+					verbs -= x
+				icon_state = "broken"
+		if(3)
+			if(prob(25))
+				for(var/x in verbs)
+					verbs -= x
+				icon_state = "broken"
+/obj/machinery/computer/airtunnel
+	icon_state = "console00"
+	name = "Air Tunnel Control"
+	icon = 'airtunnelcomputer.dmi'
+/obj/machinery/computer/airtunnel/attack_paw(mob/user)
+	return attack_hand(user)
+/obj/machinery/computer/airtunnel/attack_hand(mob/user)
+	var/dat = "<HTML><BODY><TT><B>Air Tunnel Controls</B><BR>"
+	user:machine = src
+
+
+	if(SS13_airtunnel:operating == 1)
+
+		dat += "<B>Status:</B> RETRACTING<BR>"
+	else if(SS13_airtunnel:operating == 2)
+
+		dat += "<B>Status:</B> EXPANDING<BR>"
+	else
+		var/obj/move/airtunnel/connector/C = pick(SS13_airtunnel:connectors)
+		if(C:current == C)
+			dat += "<B>Status:</B> Fully Retracted<BR>"
+		else
+			if(!C:current:next)
+				dat += "<B>Status:</B> Fully Extended<BR>"
+			else
+
+				dat += "<B>Status:</B> Stopped Midway<BR>"
+
+	dat += "<A href='?src=\ref[src];retract=1'>Retract</A> <A href='?src=\ref[src];stop=1'>Stop</A> <A href='?src=\ref[src];extend=1'>Extend</A><BR>"
+	dat += "<BR><B>Air Level:</B> [SS13_airtunnel:air_stat ? "Acceptable" : "DANGEROUS"]<BR>"
+	dat += "<B>Air System Status:</B> "
+	switch(SS13_airtunnel:siphon_status)
+		if(0)
+			dat += "Stopped "
+		if(1)
+			dat += "Siphoning (Siphons only) "
+		if(2)
+			dat += "Regulating (BOTH) "
+		if(3)
+			dat += "RELEASING MAX (Siphons only) "
+	dat += "<A href='?src=\ref[src];refresh=1'>(Refresh)</A><BR>"
+	dat += "<A href='?src=\ref[src];release=1'>RELEASE (Siphons only)</A> <A href='?src=\ref[src];siphon=1'>Siphon (Siphons only)</A> <A href='?src=\ref[src];stop_siph=1'>Stop</A> <A href='?src=\ref[src];auto=1'>Regulate</A><BR>"
+	dat += "<BR><BR><A href='?src=\ref[user];mach_close=computer'>Close</A></TT></BODY></HTML>"
+	user << browse(dat, "window=computer;size=400x500")
+/obj/machinery/computer/airtunnel/proc/update_icon()
+	var/status = 0
+	if(SS13_airtunnel:operating == 1)
+		status = "r"
+	else if(SS13_airtunnel:operating == 2)
+		status = "e"
+	else
+		var/obj/move/airtunnel/connector/C = pick(SS13_airtunnel:connectors)
+		if(C:current == C)
+			status = 0
+		else if(!C:current:next)
+			status = 2
+		else
+			status = 1
+	icon_state = "console[SS13_airtunnel:siphon_status >= 2 ? "1" : "0"][status]"
+/obj/machinery/computer/airtunnel/process()
+	update_icon()
+	for(var/mob/M in view(1, src))
+		if(M:client && M:machine == src) attack_hand(M)
+/obj/machinery/computer/airtunnel/Topic(href, href_list)
+	if(!istype(usr, /mob/human) && (!ticker || ticker && ticker:mode != "monkey"))
+		usr << "\red You don't have the dexterity to do this!"
+		return
+	if(usr.stat || usr.restrained()) return
+	if(usr.contents:Find(src) || get_dist(src, usr) <= 1 && istype(loc, /turf))
+		usr.machine = src
+		if(href_list["retract"])
+			SS13_airtunnel:retract()
+		else if(href_list["stop"])
+			SS13_airtunnel:operating = 0
+		else if(href_list["extend"])
+			SS13_airtunnel:extend()
+		else if(href_list["release"])
+			SS13_airtunnel:siphon_status = 3
+			SS13_airtunnel:siphons()
+		else if(href_list["siphon"])
+			SS13_airtunnel:siphon_status = 1
+			SS13_airtunnel:siphons()
+		else if(href_list["stop_siph"])
+			SS13_airtunnel:siphon_status = 0
+			SS13_airtunnel:siphons()
+		else if(href_list["auto"])
+			SS13_airtunnel:siphon_status = 2
+			SS13_airtunnel:siphons()
+		else if(href_list["refresh"])
+			SS13_airtunnel:siphons()
+		add_fingerprint(usr)
+		for(var/mob/M in view(1, src))
+			if(M:client && M:machine == src) attack_hand(M)
+
 /obj/machinery/camera
 	name = "Security Camera"
 	icon_state = "camera"
@@ -88,8 +396,10 @@
 	icon = 'stationobjs.dmi'
 	anchored = 1
 	var/status = 1
-/turf/station/airtunnel/wall/density = 1
-/turf/station/airtunnel/wall/updatecell = 0
+
+
+
+
 /obj/machinery/camera/attackby(obj/W, mob/user)
 	if(istype(W, /obj/item/weapon/wirecutters))
 		status = !status
@@ -263,10 +573,11 @@ Keycard: [scan ? "<A href='?src=\ref[src];card=1'>[scan:name]</A>" : "<A href='?
 			if(prob(50)) del(src)
 		if(3)
 			if(prob(25)) del(src)
-/obj/move
-	var/master
-	var/tx
-	var/ty
+
+
+
+
+
 /obj/machinery/wire
 /obj/machinery/injector/attackby(obj/W, mob/user)
 	var/ptank = W
@@ -277,66 +588,50 @@ Keycard: [scan ? "<A href='?src=\ref[src];card=1'>[scan:name]</A>" : "<A href='?
 /obj/machinery/injector
 	icon_state = "injector"; icon = 'stationobjs.dmi'
 	density = 1; anchored = 1
-
-/obj/machinery/alarm/process()
-	..()
-	var/T = loc
-	if(locate(/obj/move) in T) T = locate(/obj/move) in T
 /obj/machinery/alarm
-	icon_state = "alarm:0"
-	icon = 'stationobjs.dmi'
-	anchored = 1
-
-
-/obj/machinery/computer/airtunnel/ex_act(severity)
-	switch(severity)
-		if(1)
-			del(src)
-		if(2)
-			if(prob(50))
-				del(src)
-/obj/machinery/computer/airtunnel
-	name = "Air Tunnel Alert"
-	icon_state = "console1"
-	icon = 'airtunnel.dmi'
-	density = 0
-	var/status = 1
-
-/obj/machinery/computer/airtunnel/primary/ex_act(severity)
-	switch(severity)
-		if(1)
-			del(src)
-		if(2)
-			if(prob(50))
-				for(var/x in verbs)
-					verbs -= x
-				icon_state = "broken"
-		if(3)
-			if(prob(25))
-				for(var/x in verbs)
-					verbs -= x
-				icon_state = "broken"
-/obj/machinery/computer/airtunnel/primary
-	name = "Air Tunnel Controller"
-	icon = 'airtunnelcomputer.dmi'
-	density = 1
-/obj/machinery/computer/airtunnel/primary/verb/toggletunnel()
-	set src in oview(1)
-	if(usr.stat || (usr.restrained() || (usr.stunned || usr.weakened))) return
-	status = !status
-	if(status)
-		for(var/turf/station/airtunnel/at in world)
-			at:activate()
+	icon_state = "alarm:0"; icon = 'stationobjs.dmi'
+/obj/machinery/alarm/process()
+	var/safe = 1
+	var/T = loc
+	if(!istype(T, /turf)) return
+	if(locate(/obj/move) in T)
+		T = locate(/obj/move) in T
+	var/turf_total = T:co2 + T:oxygen + T:poison + T:sl_gas + T:n2
+	turf_total = max(turf_total, 1)
+	var/t1 = turf_total / 3600000 * 100
+	if(90 < t1 && t1 < 110)
 	else
-		for(var/turf/station/airtunnel/at in world)
-			at:deactivate()
-	for(var/obj/machinery/computer/airtunnel/atc in world)
-		atc:icon_state = "console[status]"
-		atc:status = status
-	add_fingerprint(usr)
+		safe = 0
+	t1 = T:oxygen / turf_total * 100
+	if(20 < t1 && t1 < 24)
+	else
+		safe = 0
+	icon_state = "alarm:[!safe]"
+/obj/machinery/alarm/indicator
+	icon_state = "indicator"
+	icon = 'airtunnel.dmi'
+/obj/machinery/alarm/indicator/process()
+	var/safe = 1
+	var/T = loc
+	if(!istype(T, /turf)) return
+	if(locate(/obj/move) in T)
+		T = locate(/obj/move) in T
+	var/turf_total = T:co2 + T:oxygen + T:poison + T:sl_gas + T:n2
+	turf_total = max(turf_total, 1)
+	var/t1 = turf_total / 3600000 * 100
+	if(90 < t1 && t1 < 110)
+	else
+		safe = 0
+	t1 = T:oxygen / turf_total * 100
+	t1 = round(t1, 0.001)
+	if(20 < t1 && t1 < 24)
+	else
+		safe = 0
+	icon_state = "indicator[safe]"
+	SS13_airtunnel:air_stat = safe
 
 
 
 
-
-
+/obj/machinery/injector/flags = 512
+/obj/machinery/alarm/anchored = 1

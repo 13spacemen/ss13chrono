@@ -207,8 +207,8 @@
 	..()
 	gas = new /obj/substance/gas(src)
 	gas:maximum = maximum
-
 /obj/machinery/atmoalter/siphs
+
 	var/location
 	var/maximum = 130000000.0
 /obj/machinery/pipes/flexipipe/p_dir = 12
@@ -314,7 +314,7 @@
 		var/T = loc
 		if(istype(T, /turf))
 			if(locate(/obj/move) in T) T = locate(/obj/move) in T
-			if(T:firelevel < 2000000)
+			if(T:firelevel < 900000)
 				T:oxygen += gas:oxygen
 				gas:oxygen = 0
 		else T = null
@@ -351,7 +351,7 @@
 					gas:turf_take(T, t)
 			if(4)
 				if(T)
-					if(T:firelevel > 2000000)
+					if(T:firelevel > 900000)
 						f_time = world.time + 400
 					else if(world.time > f_time)
 
@@ -485,7 +485,7 @@
 					gas:turf_take(T, t)
 			if(4)
 				if(T)
-					if(T:firelevel > 2000000)
+					if(T:firelevel > 900000)
 						f_time = world.time + 300
 					else if(world.time > f_time)
 						var/difference = 3600000 - (T:oxygen + T:n2)

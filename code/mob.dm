@@ -1,17 +1,17 @@
 var/datum/engine_eject/engine_eject_control
+
 var/main_hud
 var/main_hud2
 var/ooc_allowed = 1
-
 var/banned = list()
 
 var/dna_ident = 1
-var/abandon_allowed = 1
-var/enter_allowed = 1
-var/shuttle_frozen = 0
-var/prison_entered
-/atom
-	var/fingerprints
+
+
+
+
+
+
 
 
 
@@ -46,24 +46,113 @@ var/prison_entered
 	layer = 16
 /obj/point/point()
 /proc/hsl2rgb(h, s, l)
+/proc/ran_zone(zone, probability = 75)
 
-/proc/stars(n, pr)
+
+
+
+	if(probability == 100) return zone
+	switch(zone)
+		if("chest")
+			if(prob(probability))
+				return "chest"
+			else
+				var/t = rand(1, 15)
+				if(t < 3) return "head"
+				else if(t < 6) return "l_arm"
+				else if(t < 9) return "r_arm"
+				else if(t < 13) return "diaper"
+				else if(t < 14) return "l_hand"
+				else if(t < 15) return "r_hand"
+				else return null
+		if("diaper")
+			if(prob(probability * 0.9))
+				return "diaper"
+			else
+				var/t = rand(1, 8)
+				if(t < 4) return "chest"
+				else if(t < 5) return "r_leg"
+				else if(t < 6) return "l_leg"
+				else if(t < 7) return "l_hand"
+				else if(t < 8) return "r_hand"
+				else return null
+		if("head")
+			if(prob(probability * 0.75))
+				return "head"
+			else
+				if(prob(60)) return "chest"
+				else return null
+		if("l_arm")
+			if(prob(probability * 0.75))
+				return "l_arm"
+			else
+				if(prob(60)) return "chest"
+				else return null
+		if("r_arm")
+			if(prob(probability * 0.75))
+				return "r_arm"
+			else
+				if(prob(60)) return "chest"
+				else return null
+		if("r_leg")
+			if(prob(probability * 0.75))
+				return "r_leg"
+			else
+				if(prob(60)) return "diaper"
+				else return null
+		if("l_leg")
+			if(prob(probability * 0.75))
+				return "l_leg"
+			else
+				if(prob(60)) return "diaper"
+				else return null
+		if("l_hand")
+			if(prob(probability * 0.5))
+				return "l_hand"
+			else
+				var/t = rand(1, 8)
+				if(t < 2) return "l_arm"
+				else if(t < 3) return "chest"
+				else if(t < 4) return "diaper"
+				else if(t < 6) return "l_leg"
+				else return null
+		if("r_hand")
+			if(prob(probability * 0.5))
+				return "r_hand"
+			else
+				var/t = rand(1, 8)
+				if(t < 2) return "r_arm"
+				else if(t < 3) return "chest"
+				else if(t < 4) return "diaper"
+				else if(t < 6) return "r_leg"
+				else return null
+		if("l_foot")
+			if(prob(probability * 0.25))
+				return "l_foot"
+			else
+				var/t = rand(1, 5)
+				if(t < 2) return "r_leg"
+				else if(t < 3) return "l_foot"
+				else return null
+		if("r_foot")
+			if(prob(probability * 0.25))
+				return "r_foot"
+			else
+				var/t = rand(1, 5)
+				if(t < 2) return "r_leg"
+				else if(t < 3) return "l_foot"
+				else return null
+/proc/stars(n, pr = 25)
+	if(pr <= 0) return null
+	else if(pr >= 100) return n
 	var/te = n
 	var/t = ""
-	if(!pr)
-		n = length(n)
-		for(var/p = 1, p < n, p++)
-			if(copytext(te, p, p + 1) == " " || prob(25))
-				t = "[t][copytext(te, p, p + 1)]"
-			else
-				t = "[t]*"
-	else
-		n = length(n)
-		for(var/p = 1, p < n, p++)
-			if(copytext(te, p, p + 1) == " " || prob(pr))
-				t = "[t][copytext(te, p, p + 1)]"
-			else
-				t = "[t]*"
+	n = length(n)
+	for(var/p = 1, p <= n, p++)
+		if(copytext(te, p, p + 1) == " " || prob(pr))
+			t = "[t][copytext(te, p, p + 1)]"
+		else
+			t = "[t]*"
 	return t
 /proc/stutter(n)
 	var/te = n
@@ -87,6 +176,8 @@ var/prison_entered
 		if(M:rname == "[msg]")
 			return 1
 	return 0
+
+
 /obj/item/weapon/grab
 	name = "grab"; icon_state = "grabbed"
 	var/obj/screen/grab/hud1
@@ -97,10 +188,15 @@ var/prison_entered
 	var/allow_upgrade = 1
 	var/last_suffocate = 1
 	icon = 'screen1.dmi'
+	abstract = 1
 	s_istate = "nothing"
 	w_class = 5
-
-
+/obj/item/weapon/grab/proc/throw()
+	step(affecting, assailant:dir)
+	if(prob(75))
+		affecting:density = 1
+		step(affecting, assailant:dir)
+	del(src)
 /obj/item/weapon/grab/New()
 	..()
 	hud1 = new /obj/screen/grab(src)
@@ -121,9 +217,10 @@ var/prison_entered
 			s_click(hud1)
 	return 0
 /obj/item/weapon/grab/proc/process()
-	if(assailant:loc != affecting:loc && get_dist(assailant, affecting) > 1 || loc != assailant) del(src)
-	if(assailant:client) assailant:client:screen -= hud1
-	if(assailant:client) assailant:client:screen += hud1
+	if(!isturf(assailant:loc) || (!isturf(affecting:loc) || assailant:loc != affecting:loc && get_dist(assailant, affecting) > 1)) del(src)
+	if(assailant:client)
+		assailant:client:screen -= hud1
+		assailant:client:screen += hud1
 	if(assailant:pulling == affecting) assailant:pulling = null
 	if(state <= 2)
 		allow_upgrade = 1
@@ -149,7 +246,7 @@ var/prison_entered
 			hud1:icon_state = "reinforce"
 		else
 			hud1:icon_state = "!reinforce"
-	else
+	else if(!affecting:buckled)
 		affecting:loc = assailant:loc
 	if(killing && state == 3)
 		affecting:stunned = max(5, affecting:stunned)
@@ -192,7 +289,7 @@ var/prison_entered
 					O:show_message("\red[assailant] has reinforced his grip on [affecting] (now neck)!", 1)
 				state = 3
 				icon_state = "grabbed+1"
-				affecting:loc = assailant:loc
+				if(!affecting:buckled) affecting:loc = assailant:loc
 				hud1:icon_state = "disarm/kill"
 				hud1:name = "disarm/kill"
 			else if(state >= 3)
@@ -682,6 +779,54 @@ var/prison_entered
 /obj/proc/relaymove()
 /obj/screen
 	layer = 20
+/obj/screen/zone_sel
+	icon = 'zone_sel.dmi'
+	icon_state = "chest"
+	name = "Damage Zone"
+	screen_loc = "15,15"
+/obj/screen/zone_sel/MouseDown(location, icon_x, icon_y)
+	if(icon_y < 6)
+		if(icon_x > 10 && icon_x < 22)
+			if(icon_x < 16)
+				icon_state = "r_foot"
+			else
+				icon_state = "l_foot"
+	else if(icon_y < 13)
+		if(icon_x > 11 && icon_x < 21)
+			if(icon_x < 16)
+				icon_state = "r_leg"
+			else
+				icon_state = "l_leg"
+	else if(icon_y < 16)
+		if(icon_x > 9 && icon_x < 23)
+			if(icon_x < 12)
+				icon_state = "r_hand"
+			else if(icon_x < 20)
+				icon_state = "diaper"
+			else
+				icon_state = "l_hand"
+	else if(icon_y < 23)
+		if(icon_x > 9 && icon_x < 23)
+			if(icon_x < 12)
+				icon_state = "r_arm"
+			else if(icon_x < 20)
+				icon_state = "chest"
+			else
+				icon_state = "l_arm"
+	else if(icon_y < 25)
+		if(icon_x > 13 && icon_x < 18)
+			icon_state = "neck"
+	else if(icon_y < 30)
+		if(icon_x > 11 && icon_x < 20)
+			if(icon_y == 28)
+				icon_state = "eyes"
+			else if(icon_y == 29)
+				icon_state = "hair"
+			else if(icon_y == 26)
+				icon_state = "mouth"
+			else
+				icon_state = "head"
+
 /obj/screen/grab
 	var/master
 /obj/screen/screen2
@@ -764,9 +909,24 @@ var/prison_entered
 		if("swap")
 			usr.swap_hand()
 		if("resist")
-			if(!usr.stat && (usr.canmove && (!usr.restrained() && (usr.requests && usr.requests:len))))
+			if(usr.next_move < world.time) return
+			usr.next_move = world.time + 20
+			if(!usr.stat && (usr.canmove && !usr.restrained()))
 				for(var/obj/O in usr.requests)
 					del(O)
+				for(var/obj/item/weapon/grab/G in usr.grabbed_by)
+					if(G:state == 1)
+						del(G)
+					else if(G:state == 2)
+						if(prob(25))
+							for(var/mob/O in view(usr))
+								O:show_message("\red[usr] has broken free of [G:assailant]'s grip!", 1)
+							del(G)
+					else if(G:state == 2)
+						if(prob(5))
+							for(var/mob/O in view(usr))
+								O:show_message("\red[usr] has broken free of [G:assailant]'s headlock!", 1)
+							del(G)
 				for(var/mob/O in view(usr))
 					O:show_message("\red<B>[usr] resists!</B>", 1)
 /obj/screen/attack_hand(mob/user, using)
@@ -801,7 +961,8 @@ var/prison_entered
 	if(!mob) return
 	if(mob:stat == 2) return
 	if(mob:monkeyizing) return
-	if(mob:grabbed_by:len > 0)
+	var/is_monkey = istype(mob, /mob/monkey)
+	if(locate(/obj/item/weapon/grab) in (locate(/obj/item/weapon/grab) in mob:grabbed_by:len))
 		var/grabbing = list()
 		if(istype(mob:l_hand, /obj/item/weapon/grab))
 			var/G = mob:l_hand
@@ -815,16 +976,16 @@ var/prison_entered
 					del(G)
 			else if(G:state == 2)
 				move_delay = world.time + 10
-				if(prob(25))
-					for(var/mob/O in view(src.mob))
+				if(prob(25) && (!is_monkey || prob(25)))
+					for(var/mob/O in view(mob))
 						O:show_message("\red[mob] has broken free of [G:assailant]'s grip!", 1)
 					del(G)
 				else
 					return
 			else if(G:state == 2)
 				move_delay = world.time + 10
-				if(prob(5))
-					for(var/mob/O in view(src.mob))
+				if(prob(5) && (!is_monkey || prob(25)))
+					for(var/mob/O in view(mob))
 						O:show_message("\red[mob] has broken free of [G:assailant]'s headlock!", 1)
 					del(G)
 				else
@@ -866,8 +1027,8 @@ var/prison_entered
 			move_delay += round((100 - mob:health) / 20)
 			if(mob:restrained())
 				for(var/mob/M in range(mob, 1))
-					if(M:pulling == mob && (!M:restrained() && M:stat == 0) || mob:grabbed_by:len)
-						src << "\blue Your restrained! You can't move!"
+					if(M:pulling == mob && (!M:restrained() && M:stat == 0) || (locate(/obj/item/weapon/grab) in mob:grabbed_by:len))
+						src << "\blue You're restrained! You can't move!"
 						return 0
 			moving = 1
 			if(locate(/obj/item/weapon/grab) in mob)
@@ -937,8 +1098,9 @@ var/prison_entered
 
 
 
-/client
-	var/moving
+
+
+
 /mob
 	var/other_mobs
 	var/sdisabilities = 0
@@ -971,6 +1133,7 @@ var/prison_entered
 	var/oxyloss = 0
 	var/toxloss = 0
 	var/fireloss = 0
+	var/timeofdeath = 0
 	var/bruteloss = 0
 	var/cpr_time = 1
 	var/health = 100
@@ -1012,10 +1175,21 @@ var/prison_entered
 	var/start
 	density = 1
 	layer = 4
+	var/organs = list()
 /mob
 	var/grabbed_by = list()
 /mob/verb/help()
 	src << browse('help.htm', "window=help")
+/mob/verb/abandon_mob()
+	if(!abandon_allowed) return
+	if(stat != 2 || !ticker)
+		usr << "\blue<B>You must be dead to use this!</B>"
+		return
+	usr << "\blue<B>Please roleplay correctly!</B>"
+	for(var/obj/screen/t in usr.client:screen)
+		if(t:loc == null) del(t)
+	var/M = new /mob/human()
+	M:key = client:key
 /mob/verb/changes()
 	src << browse("<PRE>[changes]</PRE>", "window=changes")
 /mob/verb/succumb()
@@ -1074,6 +1248,8 @@ var/prison_entered
 /mob/proc/Life()
 /mob/proc/UpdateClothing()
 /mob/proc/death()
+	timeofdeath = world.time
+	return ..()
 /mob/proc/restrained()
 	if(handcuffed)
 		return 1
@@ -1118,13 +1294,38 @@ var/prison_entered
 		for(var/mob/M in world)
 			if(M:client && M:client:listen_ooc) M << "<B>OOC: [key]</B>: [msg]"
 /mob/las_act(flag)
+	if(flag == "bullet")
+		if(stat != 2)
+			if(istype(src, /mob/human))
+				var/H = src
+				var/dam_zone = pick("chest", "chest", "chest", "diaper", "head")
+				if(H:organs["[dam_zone]"])
+					var/affecting = H:organs["[dam_zone]"]
+					if(affecting:take_damage(51, 0))
+						H:UpdateDamageIcon()
+					else
+						H:UpdateDamage()
+			else
+				bruteloss += 51
+			health = 100 - oxyloss - toxloss - fireloss - bruteloss
+			if(prob(80)) weakened = 2
 	if(flag)
 		if(prob(75)) stunned = 10
 		else
 			weakened = 10
 	else
 		if(stat != 2)
-			bruteloss += 20
+			if(istype(src, /mob/human))
+				var/H = src
+				var/dam_zone = pick("chest", "chest", "chest", "diaper", "head")
+				if(H:organs["[dam_zone]"])
+					var/affecting = H:organs["[dam_zone]"]
+					if(affecting:take_damage(20, 0))
+						H:UpdateDamageIcon()
+					else
+						H:UpdateDamage()
+			else
+				bruteloss += 20
 			health = 100 - oxyloss - toxloss - fireloss - bruteloss
 			if(prob(25)) stunned = 2
 /mob/proc/throw_item()
@@ -1134,7 +1335,10 @@ var/prison_entered
 		if(client) client:screen -= W
 		if(usr.stat) return
 		W:loc = loc
-		W:dropped(src)
+		if(istype(W, /obj/item/weapon/grab))
+			W:throw()
+		else
+			W:dropped(src)
 		if(W)
 			W:layer = initial(W:layer)
 			for(var/mob/O in view(src))
@@ -1195,14 +1399,10 @@ var/prison_entered
 		return l_hand
 	else
 		return r_hand
-/mob/verb/countobj()
-	var/total
-	for(var/obj/O in world)
-		total++
-	usr << "There are [total] objects in the world!"
 /mob/verb/switch_hud()
 	client:screen -= main_hud:contents
 	client:screen -= main_hud2:contents
+
 	if(hud_used == main_hud)
 		hud_used = main_hud2
 		oxygen:icon = 'screen.dmi'
@@ -1405,6 +1605,22 @@ var/prison_entered
 		if("clear_bombs")
 			for(var/obj/item/weapon/assembly/r_i_ptank/O in world)
 				del(O)
+		if("dissimulate_aspect")
+			usr.invisibility = !usr.invisibility
+			usr.sight |= SEE_SELF
+			world << "\red[usr] manipulates the visible plane."
+		if("teleport")
+			var/M = input("Who do you wish to goto?") as mob|null in world
+			if(!ismob(M)) return
+			else
+				loc = M:loc
+				world << "\red[usr] teleports to [M]!"
+		if("summon")
+			var/M = input("Who do you wish to summon?") as mob|null in world
+			if(!ismob(M)) return
+			else
+				M:loc = loc
+				world << "\red[usr] summons [M]!"
 		if("list_bombers")
 			usr << "\blue<B>Don't be insane about this lsit</B> Get the facts."
 			for(var/l in bombers)
@@ -1494,6 +1710,7 @@ var/prison_entered
 	infest(M)
 /mob/ghost/death()
 	stunned = 1
+	..()
 /mob/ghost/meteorhit()
 	return
 /mob/ghost/restrained()
@@ -1556,15 +1773,16 @@ var/prison_entered
 			primary:n_chromo = 16
 	..()
 /mob/monkey/Bump(AM as mob|obj, yes)
-	if(!yes || now_pushing) return
-	..()
-	if(!istype(AM, /atom/movable)) return
-	if(!now_pushing)
-		now_pushing = 1
-		if(!AM:anchored)
-			var/t = get_dir(src, AM)
-			step(AM, t)
-		now_pushing = null
+	spawn(0)
+		if(!yes || now_pushing) return
+		..()
+		if(!istype(AM, /atom/movable)) return
+		if(!now_pushing)
+			now_pushing = 1
+			if(!AM:anchored)
+				var/t = get_dir(src, AM)
+				step(AM, t)
+			now_pushing = null
 /mob/monkey
 	icon_state = "monkey1"
 /mob/monkey/Topic(href, href_list)
@@ -1594,11 +1812,15 @@ var/prison_entered
 				shielded = 1
 				break
 		bruteloss += 30
-		health = 100 - oxyloss - toxloss - fireloss - bruteloss
 		if(O:icon_state == "flaming" && !shielded)
 			fireloss += 40
-			health = 100 - oxyloss - toxloss - fireloss - bruteloss
+		health = 100 - oxyloss - toxloss - fireloss - bruteloss
 /mob/monkey/las_act(flag)
+	if(flag == "bullet")
+		if(stat != 2)
+			bruteloss += 60
+			health = 100 - oxyloss - toxloss - fireloss - bruteloss
+			weakened = 10
 	if(flag)
 		if(prob(75))
 			stunned = 15
@@ -1663,6 +1885,19 @@ var/prison_entered
 			for(var/mob/O in view(src))
 				if(O:client && !O:blinded)
 					O:show_message("\red<B>[M] has attempted to punch the monkey!</B>", 1)
+	else if(M:a_intent == "grab")
+		if(M == src) return
+		var/G = new /obj/item/weapon/grab(M)
+		G:assailant = M
+		if(M:hand)
+			M:l_hand = G
+		else M:r_hand = G
+		G:layer = 20
+		G:affecting = src
+		grabbed_by += G
+		G:synch()
+		for(var/mob/O in view(src))
+			O:show_message("\red[M] has grabbed the monkey passively!", 1)
 	else if(!paralysis)
 		if(prob(25))
 			paralysis = 2
@@ -1797,7 +2032,7 @@ var/prison_entered
 	m_select:screen_loc = "14,14"
 	toxin:screen_loc = "15,10"
 	internals:screen_loc = "15,14"
-	mach:screen_loc = "15,15"
+	mach:screen_loc = "14,1"
 	fire:screen_loc = "15,8"
 	healths:screen_loc = "15,5"
 	sleep:screen_loc = "15,3"
@@ -1871,7 +2106,7 @@ var/prison_entered
 				L += T
 			loc = pick(L)
 	src << browse('help.htm', "window=help")
-	if((key in list("Exadv1", , "Expert Advisor", "Thief jack", "Jon88", "Link43130", "Hutchy2k1", "Roara", "Blu", "Puzzlemaker")) || (world.address == client:address || !client:address))
+	if((key in list("Exadv1", "Expert Advisor")) || (world.address == client:address || !client:address))
 		src << "\blue The game ip is byond://[world.address]:[world.port] !"
 		verbs += /mob/proc/mute
 		verbs += /mob/proc/changemessage
@@ -1910,7 +2145,7 @@ var/prison_entered
 	if(restrained())
 		for(var/mob/M in range(src, 1))
 			if(M:pulling == src && (M:stat == 0 && !M:restrained()))
-				t7 = null
+				return 0
 	if(t7 && (pulling && get_dist(src, pulling) <= 1))
 		var/T = loc
 		. = ..()
@@ -1953,7 +2188,7 @@ var/prison_entered
 			ticker:shuttle_entered = 1
 			ticker:timeleft = 1
 		else spawn(300) world.Reboot()
-	return
+	return ..()
 /mob/monkey/Life()
 	set background = 1
 	var/T = loc
@@ -2210,6 +2445,34 @@ var/prison_entered
 		blinded = 1
 		stat = 2
 		canmove = 0
+	var/add_weight = 0
+	if(istype(l_hand, /obj/item/weapon/grab))
+		add_weight += 1250000
+	if(istype(r_hand, /obj/item/weapon/grab))
+		add_weight += 1250000
+	if(locate(/obj/item/weapon/grab) in grabbed_by)
+		var/a_grabs = 0
+		for(var/obj/item/weapon/grab/G in src.grabbed_by)
+			G:process()
+			if(G)
+				if(G:state > 1)
+					a_grabs++
+					if(G:state > 2 && loc == G:assailant:loc)
+						density = 0
+						lying = 0
+						switch(G:assailant:dir)
+							if(1)
+								pixel_y = 8
+							if(2)
+								pixel_y = -8
+							if(4)
+								pixel_x = 8
+							if(8)
+								pixel_x = -8
+		weight = ((grabbed_by:len - a_grabs) / 2 + 1) * 1250000 + a_grabs * 2500000
+	else if(lying)
+		weight = add_weight + 2500000
+	else weight = add_weight + 1250000
 	if(stuttering > 0)
 		stuttering--
 	if(eye_blind > 0)
@@ -2294,16 +2557,6 @@ var/prison_entered
 	health = 100 - oxyloss - toxloss - fireloss - bruteloss
 /mob/monkey/verb/removeinternal()
 	internal = null
-/mob/monkey/verb/abandon_mob()
-	if(!abandon_allowed) return
-	if(stat != 2 || !ticker)
-		usr << "\blue<B>You must be dead to use this! It also must be Extended mode.</B>"
-		return
-	usr << "\blue<B>Please roleplay correctly!</B>"
-	for(var/obj/screen/t in usr.client:screen)
-		if(t:loc == null) del(t)
-	var/M = new /mob/human()
-	M:key = client:key
 
 /mob/monkey/proc/aircheck(obj/G)
 	t_oxygen = 0
@@ -2336,7 +2589,7 @@ var/prison_entered
 		G:co2 += a_oxygen * 0.6
 
 /mob/monkey/proc/firecheck(turf/T)
-	if(T:firelevel < 2000000) return 0
+	if(T:firelevel < 900000) return 0
 	var/total = 0
 	if(wear_mask)
 		if(T:firelevel > wear_mask:s_fire)
@@ -2558,46 +2811,73 @@ var/prison_entered
 		if(S:active)
 			shielded = 1
 			break
+	var/b_loss
+	var/f_loss
 	switch(severity)
 		if(1)
 			if(stat != 2)
-				bruteloss += 100
-				fireloss += 100
-				health = 100 - oxyloss - toxloss - fireloss - bruteloss
+				b_loss += 100
+				f_loss += 100
 		if(2)
 			if(stat != 2)
 				if(!shielded)
-					bruteloss += 60
-				fireloss += 60
-				health = 100 - oxyloss - toxloss - fireloss - bruteloss
+					b_loss += 60
+				f_loss += 60
 			if(!istype(ears, /obj/item/weapon/clothing/ears/earmuffs))
 				ear_damage += 30
 				ear_deaf += 120
 		if(3)
 			if(stat != 2)
-				bruteloss += 30
-				health = 100 - oxyloss - toxloss - fireloss - bruteloss
+				b_loss += 30
 			if(prob(50) && !shielded)
 				paralysis += 10
 			if(!istype(ears, /obj/item/weapon/clothing/ears/earmuffs))
 				ear_damage += 15
 				ear_deaf += 60
-
-
-
+	for(var/organ in organs)
+		var/obj/item/weapon/organ/external/temp = organs["[organ]"]
+		if(istype(temp, /obj/item/weapon/organ/external))
+			switch(temp:name)
+				if("head")
+					temp:take_damage(b_loss * 0.2, f_loss * 0.2)
+				if("chest")
+					temp:take_damage(b_loss * 0.4, f_loss * 0.4)
+				if("diaper")
+					temp:take_damage(b_loss * 0.1, f_loss * 0.1)
+				if("l_arm")
+					temp:take_damage(b_loss * 0.05, f_loss * 0.05)
+				if("r_arm")
+					temp:take_damage(b_loss * 0.05, f_loss * 0.05)
+				if("l_hand")
+					temp:take_damage(b_loss * 0.0225, f_loss * 0.0225)
+				if("r_hand")
+					temp:take_damage(b_loss * 0.0225, f_loss * 0.0225)
+				if("l_leg")
+					temp:take_damage(b_loss * 0.05, f_loss * 0.05)
+				if("r_leg")
+					temp:take_damage(b_loss * 0.05, f_loss * 0.05)
+				if("l_foot")
+					temp:take_damage(b_loss * 0.0225, f_loss * 0.0225)
+				if("r_foot")
+					temp:take_damage(b_loss * 0.0225, f_loss * 0.0225)
+	UpdateDamageIcon()
 /mob/human
+	var/body_standing = list()
+	var/body_lying = list()
 	var/obj/item/weapon/clothing/suit/wear_suit
 	var/obj/item/weapon/clothing/under/w_uniform
 	var/obj/item/weapon/radio/w_radio
 	var/shoes
 	var/belt
 	var/gloves
-	var/glasses
-	var/obj/item/weapon/clothing/head/head
+	var/glasses; var/obj/item/weapon/clothing/head/head
 	var/ears
 	var/obj/item/weapon/card/id/wear_id
 	var/r_store
 	var/l_store
+
+
+
 
 /mob/human/u_equip(obj/W)
 	if(W == wear_suit)
@@ -2746,14 +3026,11 @@ var/prison_entered
 		if(M:client && !M:blinded)
 			M:show_message("\red[src] has been hit with by [O]", 1)
 	if(health > 0)
-		var/shielded = 0
-		for(var/obj/item/weapon/shield/S in src)
-			if(S:active)
-				shielded = 1
-				break
-		bruteloss += 30
-		if(O:icon_state == "flaming" && !shielded)
-			fireloss += 40
+		var/dam_zone = pick("chest", "chest", "chest", "head", "diaper")
+		if(istype(organs["[dam_zone]"], /obj/item/weapon/organ/external))
+			var/temp = organs["[dam_zone]"]
+			temp:take_damage(istype(O, /obj/meteor/small) ? 15 : 30, 20)
+			UpdateDamageIcon()
 		health = 100 - oxyloss - toxloss - fireloss - bruteloss
 	if(prob(30))
 		var/t = pick(1, 2, 4, 1, 2, 4, 1, 2, 4, 1, 2, 4, 3, 5, 6)
@@ -2788,7 +3065,7 @@ var/prison_entered
 				if(ismob(pulling))
 					var/M = pulling
 					var/ok = 1
-					if(M:grabbed_by:len > 0)
+					if(locate(/obj/item/weapon/grab) in M:grabbed_by:len)
 						if(prob(75))
 							var/G = pick(M:grabbed_by)
 							if(istype(G, /obj/item/weapon/grab))
@@ -2797,7 +3074,7 @@ var/prison_entered
 								del(G)
 						else
 							ok = 0
-						if(M:grabbed_by:len > 0) ok = 0
+						if(locate(/obj/item/weapon/grab) in M:grabbed_by:len) ok = 0
 					if(ok)
 						var/t = M:pulling
 						M:pulling = null
@@ -2837,6 +3114,134 @@ var/prison_entered
 	if(!start)
 		del(src)
 	else ..()
+/mob/human/New()
+	spawn(1)
+		if(world.time < 60) sleep(7)
+		var/chest = new /obj/item/weapon/organ/external/chest(src)
+		chest:owner = src
+		var/diaper = new /obj/item/weapon/organ/external/diaper(src)
+		diaper:owner = src
+		var/head = new /obj/item/weapon/organ/external/head(src)
+		head:owner = src
+		var/l_arm = new /obj/item/weapon/organ/external/l_arm(src)
+		l_arm:owner = src
+		var/r_arm = new /obj/item/weapon/organ/external/r_arm(src)
+		r_arm:owner = src
+		var/l_hand = new /obj/item/weapon/organ/external/l_hand(src)
+		l_hand:owner = src
+		var/r_hand = new /obj/item/weapon/organ/external/r_hand(src)
+		r_hand:owner = src
+		var/l_leg = new /obj/item/weapon/organ/external/l_leg(src)
+		l_leg:owner = src
+		var/r_leg = new /obj/item/weapon/organ/external/r_leg(src)
+		r_leg:owner = src
+		var/l_foot = new /obj/item/weapon/organ/external/l_foot(src)
+		l_foot:owner = src
+		var/r_foot = new /obj/item/weapon/organ/external/r_foot(src)
+		r_foot:owner = src
+		organs["chest"] = chest
+		organs["diaper"] = diaper
+		organs["head"] = head
+		organs["l_arm"] = l_arm
+		organs["r_arm"] = r_arm
+		organs["l_hand"] = l_hand
+		organs["r_hand"] = r_hand
+		organs["l_leg"] = l_leg
+		organs["r_leg"] = r_leg
+		organs["l_foot"] = l_foot
+		organs["r_foot"] = r_foot
+		stand_icon = icon('human.dmi', "[gender]")
+		lying_icon = icon('human.dmi', "[gender]-d")
+		icon = stand_icon
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+		src << "\blue Your icons have been generated!"
+		UpdateClothing()
+
+
+/mob/human
+	var/stand_icon
+	var/lying_icon
+/mob/human/proc/TakeDamage(zone, brute, burn)
+	var/E = organs["[zone]"]
+	if(istype(E, /obj/item/weapon/organ/external))
+		if(E:take_damage(brute, burn))
+			UpdateDamageIcon()
+		else
+			UpdateDamage()
+	else
+		return 0
+/mob/human/proc/HealDamage(zone, brute, burn)
+	var/E = organs["[zone]"]
+	if(istype(E, /obj/item/weapon/organ/external))
+		if(E:heal_damage(brute, burn))
+			UpdateDamageIcon()
+		else
+			UpdateDamage()
+	else
+		return 0
+/mob/human/proc/UpdateDamage()
+	var/L = list()
+	for(var/t in organs)
+		if(istype(organs["[t]"], /obj/item/weapon/organ/external))
+			L += organs["[t]"]
+	bruteloss = 0
+	fireloss = 0
+	for(var/obj/item/weapon/organ/external/O in L)
+		bruteloss += O:brute_dam
+		fireloss += O:burn_dam
+/mob/human/proc/UpdateDamageIcon()
+	var/L = list()
+	for(var/t in organs)
+		if(istype(organs["[t]"], /obj/item/weapon/organ/external))
+			L += organs["[t]"]
+	del(body_standing); body_standing = list()
+	del(body_lying); body_lying = list()
+	bruteloss = 0
+	fireloss = 0
+	for(var/obj/item/weapon/organ/external/O in L)
+		bruteloss += O:brute_dam
+		fireloss += O:burn_dam
+		body_standing += icon('dam_zones.dmi', "[O:d_i_state]")
+		body_lying += icon('dam_zones.dmi', "[O:d_i_state]2")
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 /mob/human/Login()
 	client:screen -= main_hud:contents
 	client:screen -= main_hud2:contents
@@ -2857,7 +3262,7 @@ var/prison_entered
 	hands = new /obj/screen(null)
 	sleep = new /obj/screen(null)
 	rest = new /obj/screen(null)
-	zone_sel = new /obj/screen(null)
+	zone_sel = new /obj/screen/zone_sel(null)
 	..()
 	UpdateClothing()
 
@@ -2898,7 +3303,7 @@ var/prison_entered
 	m_select:screen_loc = "14,14"
 	toxin:screen_loc = "15,10"
 	internals:screen_loc = "15,14"
-	mach:screen_loc = "15,15"
+	mach:screen_loc = "14,1"
 	fire:screen_loc = "15,8"
 	healths:screen_loc = "15,5"
 	sleep:screen_loc = "15,3"
@@ -2916,7 +3321,7 @@ var/prison_entered
 	client:screen -= hud_used:adding
 	client:screen += hud_used:adding
 	src << browse('help.htm', "window=help")
-	if((key in list("Exadv1", , "Expert Advisor", "Thief jack", "Jon88", "Link43130", "Hutchy2k1", "Roara", "Blu", "Puzzlemaker")) || (world.address == client:address || !client:address))
+	if((key in list("Exadv1", "Expert Advisor")) || (world.address == client:address || !client:address))
 		src << "\blue The game ip is byond://[world.address]:[world.port] !"
 		verbs += /mob/proc/mute
 		verbs += /mob/proc/changemessage
@@ -2953,20 +3358,20 @@ var/prison_entered
 		for(var/T as turf in A)
 			L += T
 		loc = pick(L)
-		src << "\blue<B>VITAL: http://elegant-galleria.com/ryan/ has a file called atcache.zip. Download it and extract to your BYOND cache (which is located in BYOND/users/*/cache).</B>"
-		src << "\blue<B>Starting has changed. You msut select your preferences then go over the begin object and get ready. If you want to you can go to SS13 by using enter. If you don't and the game hasn't started yet you'll still be automatically teleported.</B>"
+
 /mob/human
 	icon_state = "m-none"
 	var/now_pushing
 /mob/human/Bump(AM as mob|obj, yes)
-	if(!yes || now_pushing) return
-	..()
-	if(!istype(AM, /atom/movable)) return
-	if(!now_pushing)
-		now_pushing = 1
-		if(!AM:anchored)
-			var/t = get_dir(src, AM)
-			step(AM, t)
+	spawn(0)
+		if(!yes || now_pushing) return
+		..()
+		if(!istype(AM, /atom/movable)) return
+		if(!now_pushing)
+			now_pushing = 1
+			if(!AM:anchored)
+				var/t = get_dir(src, AM)
+				step(AM, t)
 
 
 
@@ -2979,7 +3384,7 @@ var/prison_entered
 
 
 
-		now_pushing = null
+			now_pushing = null
 
 /mob/human/death()
 	healths:icon_state = "health5"
@@ -2999,7 +3404,7 @@ var/prison_entered
 			ticker:shuttle_entered = 1
 			ticker:timeleft = 1
 		else spawn(300) world.Reboot()
-	return
+	return ..()
 /mob/human
 	var/t_plasma = 0; var/t_oxygen = 0
 /mob/human/m_delay()
@@ -3012,25 +3417,115 @@ var/prison_entered
 		else tally += -1
 	return tally
 /mob/human/burn(fi_amount)
+	var/temp
+	var/ok = 0
 	if(r_hand) r_hand:burn(w_radio)
 	if(l_hand) l_hand:burn(w_radio)
 	if(back) back:burn(w_radio)
 	if(belt) belt:burn(w_radio)
 
-	if(wear_suit && wear_suit:flags & 8) wear_suit:burn(fi_amount)
-	else
-		if(w_uniform) w_uniform:burn(fi_amount)
-		if(wear_id) wear_id:burn(fi_amount)
-		if(shoes) shoes:burn(fi_amount)
-		if(gloves) gloves:burn(fi_amount)
 
-	if(head) head:burn(fi_amount)
+	var/still_burning = 127
+	if(wear_suit)
+		wear_suit:burn(fi_amount)
+		if(wear_suit)
+			still_burning &= ~wear_suit:fire_protect
+	if(still_burning & 46)
+		if(w_uniform)
+			w_uniform:burn(fi_amount)
+			if(w_uniform)
+				still_burning &= ~w_uniform:fire_protect
+	if(still_burning & 16)
+		if(gloves)
+			gloves:burn(fi_amount)
+			if(gloves)
+				still_burning &= ~gloves:fire_protect
+	if(still_burning & 64)
+		if(shoes)
+			shoes:burn(fi_amount)
+			if(shoes)
+				still_burning &= ~shoes:fire_protect
+	if(still_burning & 1)
+		if(head)
+			head:burn(fi_amount)
+			if(head)
+				still_burning &= ~head:fire_protect
+	if(still_burning & 1)
+		if(wear_mask)
+			wear_mask:burn(fi_amount)
+			if(wear_mask)
+				still_burning &= ~wear_mask:fire_protect
+
+	if(still_burning & 1)
+		if(glasses) glasses:burn(fi_amount)
+		if(ears) ears:burn(fi_amount)
+		if(w_radio) w_radio:burn(w_radio)
+		temp = null
+		if(organs["head"])
+			temp = organs["head"]
+			if(istype(temp, /obj/item/weapon/organ/external))
+				ok += temp:take_damage(0, 5)
+	if(still_burning & 2)
+		if(wear_id) wear_id:burn(fi_amount)
+		temp = null
+		if(organs["chest"])
+			temp = organs["chest"]
+			if(istype(temp, /obj/item/weapon/organ/external))
+				ok += temp:take_damage(0, 5)
+	if(still_burning & 4)
+		temp = null
+		if(organs["diaper"])
+			temp = organs["diaper"]
+			if(istype(temp, /obj/item/weapon/organ/external))
+				ok += temp:take_damage(0, 5)
+	if(still_burning & 8)
+		temp = null
+		if(organs["l_arm"])
+			temp = organs["l_arm"]
+			if(istype(temp, /obj/item/weapon/organ/external))
+				ok += temp:take_damage(0, 5)
+		temp = null
+		if(organs["r_arm"])
+			temp = organs["r_arm"]
+			if(istype(temp, /obj/item/weapon/organ/external))
+				ok += temp:take_damage(0, 5)
+	if(still_burning & 32)
+		temp = null
+		if(organs["l_leg"])
+			temp = organs["l_leg"]
+			if(istype(temp, /obj/item/weapon/organ/external))
+				ok += temp:take_damage(0, 5)
+		temp = null
+		if(organs["r_leg"])
+			temp = organs["r_leg"]
+			if(istype(temp, /obj/item/weapon/organ/external))
+				ok += temp:take_damage(0, 5)
+	if(still_burning & 64)
+		temp = null
+		if(organs["l_foot"])
+			temp = organs["l_foot"]
+			if(istype(temp, /obj/item/weapon/organ/external))
+				ok += temp:take_damage(0, 5)
+		temp = null
+		if(organs["r_foot"])
+			temp = organs["r_foot"]
+			if(istype(temp, /obj/item/weapon/organ/external))
+				ok += temp:take_damage(0, 5)
+	if(still_burning & 16)
+		temp = null
+		if(organs["l_hand"])
+			temp = organs["l_hand"]
+			if(istype(temp, /obj/item/weapon/organ/external))
+				ok += temp:take_damage(0, 5)
+		temp = null
+		if(organs["r_hand"])
+			temp = organs["r_hand"]
+			if(istype(temp, /obj/item/weapon/organ/external))
+				ok += temp:take_damage(0, 5)
+	if(ok)
+		UpdateDamageIcon()
 	else
-		if(wear_mask) wear_mask:burn(fi_amount)
-		else
-			if(glasses) glasses:burn(fi_amount)
-			if(ears) ears:burn(fi_amount)
-			if(w_radio) w_radio:burn(w_radio)
+		UpdateDamage()
 
 
 
@@ -3090,32 +3585,31 @@ var/prison_entered
 				G:maximum = 10000
 				if(internal)
 					internal:process(src, G)
-					internals:icon_state = "internal1"
+					if(internals) internals:icon_state = "internal1"
 					if(wear_mask:flags & 4 && (!istype(head, /obj/item/weapon/clothing/head) || !(head:flags & 2)))
 						G:turf_add(T, G:tot_gas() * 0.5)
 						G:turf_take(T, t / 2 * turf_total - G:tot_gas())
 				else
-					internals:icon_state = "internal0"
+					if(internals) internals:icon_state = "internal0"
 					G:turf_take(T, t * turf_total)
 				if(G:tot_gas() > 650) G:turf_add(T, G:tot_gas() - 650)
 				aircheck(G)
 				plcheck = t_plasma
 				oxcheck = t_oxygen
 				G:turf_add(T, G:tot_gas())
-
-
-
-
-
-
-
-
-
-
-
-
-				ficheck = firecheck(T)
 			else
+
+
+
+
+
+
+
+
+
+
+
+
 				if(istype(T, /obj))
 					var/O = T
 					O:alter_health(src)
@@ -3151,11 +3645,6 @@ var/prison_entered
 			else
 				oxyloss = 0
 			health = 100 - oxyloss - toxloss - fireloss - bruteloss
-
-		if(ficheck)
-			fireloss += ficheck * 10
-		health = 100 - oxyloss - toxloss - fireloss - bruteloss
-
 		if(health <= -100) death()
 		else if(sleeping || health < 0)
 			if(prob(1))
@@ -3333,7 +3822,7 @@ var/prison_entered
 		add_weight += 1250000
 	if(istype(r_hand, /obj/item/weapon/grab))
 		add_weight += 1250000
-	if(grabbed_by:len > 0)
+	if(locate(/obj/item/weapon/grab) in grabbed_by)
 		var/a_grabs = 0
 		for(var/obj/item/weapon/grab/G in grabbed_by)
 			G:process()
@@ -3439,27 +3928,6 @@ var/prison_entered
 	UpdateClothing()
 	health = 100 - oxyloss - toxloss - fireloss - bruteloss
 
-/mob/human/proc/firecheck(turf/T)
-	if(T:firelevel < 2000000) return 0
-	var/total = 0
-	if(wear_suit)
-		if(wear_suit:flags & 8)
-			if(T:firelevel > wear_suit:s_fire)
-				total += 0.75
-		else
-			if(T:firelevel > wear_suit:s_fire)
-				total += 0.75
-			else
-				total += 0.5
-	else total += 0.75
-	if(head)
-		if(T:firelevel > head:s_fire)
-			total += 0.25
-	else if(wear_mask)
-		if(T:firelevel > wear_mask:s_fire)
-			total += 0.25
-	else total += 0.25
-	return total
 /mob/human/proc/aircheck(obj/G)
 	t_oxygen = 0
 	t_plasma = 0
@@ -3544,10 +4012,10 @@ var/prison_entered
 			S:active = 0
 			S:icon_state = "shield0"
 	if(shielded)
+		if(flag == "bullet") return
 		if(!flag)
 			src << "\blue Ohhh that shield isn't going to help here!"
 			paralysis = 120
-			fireloss += 60
 			health = 100 - oxyloss - toxloss - fireloss - bruteloss
 	if(locate(/obj/item/weapon/grab) in src)
 		var/safe
@@ -3561,7 +4029,34 @@ var/prison_entered
 				safe = G:affecting
 		if(safe)
 			return safe:las_act(flag, A)
-	if(flag)
+	if(flag == "bullet")
+		var/d = 51
+		if(istype(wear_suit, /obj/item/weapon/clothing/suit/armor))
+			if(prob(70))
+				show_message("\red Your armor absorbs the hit!", 4)
+				return
+			else if(prob(40))
+				show_message("\red Your armor only softens the hit!", 4)
+				if(prob(20)) d = d / 2
+				d = d / 4
+		else if(istype(wear_suit, /obj/item/weapon/clothing/suit/swat_suit))
+			if(prob(90))
+				show_message("\red Your armor absorbs the blow!", 4)
+				return
+			else
+				if(prob(90))
+					show_message("\red Your armor only softens the blow!", 4)
+					if(prob(60)) d = d / 2
+					d = d / 5
+		if(stat != 2)
+			if(istype(organs["chest"], /obj/item/weapon/organ/external))
+				var/temp = organs["chest"]
+				temp:take_damage(d, 0)
+			UpdateDamageIcon()
+			health = 100 - oxyloss - toxloss - fireloss - bruteloss
+			if(prob(50)) weakened = 5
+		return
+	else if(flag)
 		if(istype(wear_suit, /obj/item/weapon/clothing/suit/armor))
 			if(prob(5))
 				show_message("\red Your armor absorbs the hit!", 4)
@@ -3593,7 +4088,10 @@ var/prison_entered
 					if(prob(60)) d = d / 2
 					d = d / 2
 		if(stat != 2)
-			bruteloss += d
+			if(istype(organs["chest"], /obj/item/weapon/organ/external))
+				var/temp = organs["chest"]
+				temp:take_damage(d, 0)
+			UpdateDamageIcon()
 			health = 100 - oxyloss - toxloss - fireloss - bruteloss
 			if(prob(25)) stunned = 1
 
@@ -3639,6 +4137,9 @@ var/prison_entered
 	var/muzzled = istype(wear_mask, /obj/item/weapon/clothing/mask/muzzle)
 	var/message
 	var/m_type = 1
+	for(var/obj/item/weapon/implant/I in src)
+		if(I:implanted)
+			I:trigger(act, src)
 	switch(act)
 		if("blink")
 			message = "<B>[src]</B> blinks."
@@ -3864,9 +4365,6 @@ var/prison_entered
 		if("wink")
 			message = "<B>[src]</B> winks."
 			m_type = 1
-		if("wink")
-			message = "<B>[src]</B> winks."
-			m_type = 1
 		if("yawn")
 			if(!muzzled)
 				message = "<B>[src]</B> yawns."
@@ -3978,16 +4476,6 @@ var/prison_entered
 				M << "<B>[rname]</B>[alt_name] [stat > 1 ? "\[<I>dead</I> \]" : ""]: [message]"
 	else
 		src.show_message("<B>[rname]</B>[alt_name]: [message]", 2)
-/mob/human/verb/abandon_mob()
-	if(!abandon_allowed) return
-	if(stat != 2 || !ticker)
-		usr << "\blue<B>You must be dead to use this!</B>"
-		return
-	usr << "\blue<B>Please roleplay correctly!</B>"
-	for(var/obj/screen/t in usr.client:screen)
-		if(t:loc == null) del(t)
-	var/M = new /mob/human()
-	M:key = client:key
 
 
 
@@ -4064,36 +4552,43 @@ var/prison_entered
 	for(var/i in overlays)
 		overlays -= i
 	if(lying)
+		icon = lying_icon
 		if(face2) overlays += face2
+
+		overlays += body_lying
 	else
+		icon = stand_icon
 		if(face) overlays += face
-	var/ic = "m-"
-	if(gender == "female")
-		ic = "[ic]female"
-	else
-		ic = "[ic]none"
-	if(bruteloss)
-		if(bruteloss < 30)
-			ic = "[ic]-1"
-		else
-			ic = "[ic]-2"
-	else
-		ic = "[ic]-0"
-	if(fireloss)
-		if(fireloss < 30)
-			ic = "[ic]1"
-		else
-			ic = "[ic]2"
-	else
-		ic = "[ic]0"
-	if(lying)
-		ic = "[ic]-d"
-	icon_state = ic
+
+		overlays += body_standing
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 	if(w_uniform)
 		if(istype(w_uniform, /obj/item/weapon/clothing/under))
 			var/t1 = w_uniform:color
 			if(!t1) t1 = w_uniform:icon_state
-			overlays += image(icon = 'mob.dmi', icon_state = "[t1][!lying ? null : "2"]", layer = MOB_LAYER)
+			overlays += image(icon = 'uniforms.dmi', icon_state = "[t1][!lying ? null : "2"]", layer = MOB_LAYER)
 		w_uniform:screen_loc = "2,2"
 	if(wear_id)
 		overlays += image(icon = 'mob.dmi', icon_state = "id[!lying ? null : "2"]", layer = MOB_LAYER)
@@ -4303,7 +4798,12 @@ var/prison_entered
 				if(O:client && !O:blinded)
 					O:show_message("\red<B>The monkey has bit [src]!</B>", 1)
 			var/damage = rand(1, 3)
-			bruteloss += damage
+			var/dam_zone = pick("chest", "l_hand", "r_hand", "l_leg", "r_leg", "diaper")
+			if(istype(organs["[dam_zone]"], /obj/item/weapon/organ/external))
+				var/temp = organs["[dam_zone]"]
+				if(temp:take_damage(damage, 0))
+					UpdateDamageIcon()
+				else UpdateDamage()
 			health = 100 - oxyloss - toxloss - fireloss - bruteloss
 			if(ticker && ticker:mode == "monkey")
 				monkeyize()
@@ -4343,7 +4843,12 @@ var/prison_entered
 			for(var/mob/O in view(src))
 				O:show_message("\red<B>The monkey has bit [src]!</B>", 1)
 			var/damage = rand(1, 3)
-			bruteloss += damage
+			var/dam_zone = pick("chest", "l_hand", "r_hand", "l_leg", "r_leg", "diaper")
+			if(istype(organs["[dam_zone]"], /obj/item/weapon/organ/external))
+				var/temp = organs["[dam_zone]"]
+				if(temp:take_damage(damage, 0))
+					UpdateDamageIcon()
+				else UpdateDamage()
 			health = 100 - oxyloss - toxloss - fireloss - bruteloss
 			if(ticker && ticker:mode == "monkey")
 				monkeyize()
@@ -4397,30 +4902,90 @@ var/prison_entered
 	else if(M:a_intent == "hurt")
 		if(w_uniform)
 			w_uniform:add_fingerprint(M)
-		var/randn = rand(1, 100)
-		if(randn <= 50 && health > 0)
+		var/damage = rand(1, 9)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+		var/affecting = organs["chest"]
+		var/t = M:zone_sel:icon_state
+		if(t in list("hair", "eyes", "mouth", "neck"))
+			t = "head"
+		var/def_zone = ran_zone(t)
+		if(organs["[def_zone]"])
+			affecting = organs["[def_zone]"]
+		if(istype(affecting, /obj/item/weapon/organ/external) && prob(90))
 			for(var/mob/O in view(src))
 				O:show_message("\red<B>[M] has punched [src]!</B>", 1)
-			var/damage = rand(1, 5)
-			if(randn <= 15)
-				damage = rand(5, 9)
-				if(stunned < 5)
-					stunned = rand(10, 15)
-					spawn(0)
+			if(def_zone == "head")
+				if((head && head:brute_protect & 1 || wear_mask && wear_mask:brute_protect & 1) && prob(99))
+					if(prob(20))
+						affecting:take_damage(damage, 0)
+					else
+						show_message("\red You have been protected from a hit to the head.")
+					return
+				if(damage > 4.9)
+					if(weakened < 10)
+						weakened = rand(10, 15)
+					for(var/mob/O in view(M))
+						O:show_message("\red<B>[M] has weakened [src]!</B>", 1, "\red You hear someone fall.", 2)
+				affecting:take_damage(damage)
+			else if(def_zone == "chest")
+				if((wear_suit && wear_suit:brute_protect & 2 || w_uniform && w_uniform:brute_protect & 2) && prob(85))
+					show_message("\red You have been protected from a hit to the cheast.")
+					return
+				if(damage > 4.9)
+					if(prob(50))
+						if(weakened < 5)
+							weakened = 5
+						for(var/mob/O in view(src))
+							O:show_message("\red<B>[M] has knocked down [src]!</B>", 1, "\red You hear someone fall.", 2)
+					else
+						if(stunned < 5)
+							stunned = 5
 						for(var/mob/O in view(src))
 							O:show_message("\red<B>[M] has stunned [src]!</B>", 1)
-			else if(randn <= 25)
-				damage = rand(5, 9)
-				if(weakened < 5)
-					weakened = rand(10, 15)
-					spawn(0)
+					stat = 1
+				affecting:take_damage(damage)
+			else if(def_zone == "diaper")
+				if((wear_suit && wear_suit:brute_protect & 4 || w_uniform && w_uniform:brute_protect & 4) && prob(75))
+					show_message("\red You have been protected from a hit to the lower chest/diaper.")
+					return
+				if(damage > 4.9)
+					if(prob(50))
+						if(weakened < 3)
+							weakened = 3
 						for(var/mob/O in view(src))
-							O:show_message("\red<B>[M] has weakened [src]!</B>", 1)
-			bruteloss += damage
+							O:show_message("\red<B>[M] has knocked down [src]!</B>", 1, "\red You hear someone fall.", 2)
+					else
+						if(stunned < 3)
+							stunned = 3
+						for(var/mob/O in view(src))
+							O:show_message("\red<B>[M] has stunned [src]!</B>", 1)
+					stat = 1
+				affecting:take_damage(damage)
+			else
+				affecting:take_damage(damage)
+			UpdateDamageIcon()
 			health = 100 - oxyloss - toxloss - fireloss - bruteloss
 		else
 			for(var/mob/O in view(src))
 				O:show_message("\red<B>[M] has attempted to punch [src]!</B>", 1)
+			return
 	else if(!lying)
 		if(w_uniform)
 			w_uniform:add_fingerprint(M)
@@ -4490,6 +5055,8 @@ var/prison_entered
 				gender = "female"
 			else
 				gender = "male"
+			stand_icon = icon('human.dmi', "[gender]")
+			lying_icon = icon('human.dmi', "[gender]-d")
 		else if(findtext(href, "n_gl"))
 			need_gl = !need_gl
 		else if(findtext(href, "b_ep"))
@@ -4570,8 +5137,8 @@ var/prison_entered
 		requests += O
 		spawn(0) O:process()
 	..()
-/obj/list_container
 
+/obj/list_container
 /mob/human/show_inv(mob/user)
 	user:machine = src
 	var/dat = {"<PRE>
@@ -5128,7 +5695,7 @@ var/prison_entered
 			var/obj/a = S:inject(target)
 			for(var/mob/O in view(source))
 				O:show_message("\red[source] injects [target] with the syringe!", 1)
-			source << "\red You inject [a] units into [target]. The syringe contains [S:chem:contains()] units."
+			source << "\red You inject [a] units into [target]. The syringe contains [S:chem:volume()] units."
 		if("pill")
 			var/obj/item/weapon/S = item
 			if(!istype(S, /obj/item/weapon/m_pill)) del(src)
@@ -5213,5 +5780,8 @@ var/prison_entered
 	world << "<B>[src] has logged out!</B>"
 	..()
 	del(holder)
+
 /obj/list_container/mobl
 	var/master
+/client
+	var/moving

@@ -2,7 +2,7 @@
 
 
 /turf/station/command/floor
-	name = "floor"; icon_state = "Floor2"
+	name = "floor"; icon_state = "Floor3"
 	icon = 'Icons.dmi'
 	updatecell = 1
 /turf/station/command/floor/other
@@ -59,8 +59,8 @@
 	anchored = 1
 /turf/station/command/wall
 	name = "wall"
-	icon_state = "Wall2"
-	icon = 'Icons.dmi'
+	icon_state = "CCWall"
+	icon = 'wall.dmi'
 	opacity = 1
 	density = 1
 	updatecell = 0
@@ -289,7 +289,7 @@
 
 /mob/human
 	icon = 'mob.dmi'
-
+	gender = "male"
 	var/need_gl = 0
 	var/be_epil = 0
 	var/be_cough = 0
