@@ -543,8 +543,12 @@ var/assistant_occupations = list("Technical Assistant", "Medical Assistant", "Re
 		var/S = new /obj/item/weapon/radio/signaler(src)
 		l_store = S
 		S:layer = 20
+	if(!r_store && w_uniform)
+		var/S = new /obj/item/weapon/pen(src)
+		r_store = S
+		S:layer = 20
 	if(client && (!wear_id && w_uniform))
-		var/C = new /obj/item/weapon/card/id(src)
+		var/obj/item/weapon/card/id/C = new /obj/item/weapon/card/id(src)
 		wear_id = C
 		C:assignment = rank
 		C:layer = 20

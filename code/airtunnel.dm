@@ -177,16 +177,21 @@ Keycard: [scan ? "<A href='?src=\ref[src];card=1'>[scan:name]</A>" : "<A href='?
 	icon_state = "alarm:0"
 	icon = 'stationobjs.dmi'
 	anchored = 1
+
 /obj/machinery/computer/airtunnel/ex_act(severity)
-	if(severity == 1)
-		del(src)
-	else if(prob(50))
-		del(src)
+	switch(severity)
+		if(1)
+			del(src)
+		if(2)
+			if(prob(50))
+				del(src)
 /obj/machinery/computer/airtunnel
 	name = "Air Tunnel Alert"
 	icon_state = "console1"
 	icon = 'airtunnel.dmi'
+	density = 0
 	var/status = 1
+
 /obj/machinery/computer/airtunnel/primary/ex_act(severity)
 	switch(severity)
 		if(1)

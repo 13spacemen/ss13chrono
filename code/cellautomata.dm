@@ -48,11 +48,13 @@ var/admins = list()
 	var/ad_text = file2text("admins.txt")
 	var/L = dd_text2list(ad_text, "\n")
 	for(var/t in L)
-		var/t1 = findtext(t, " - ")
-		if(t1)
-			var/m_key = copytext(t, 1, t1)
-			var/a_lev = "[copytext(t, t1 + 3, length(t) + 1)]"
-			admins["[m_key]"] = "[a_lev]"
+		if(t)
+			if(copytext(t, 1, 2) == ";") continue
+			var/t1 = findtext(t, " - ")
+			if(t1)
+				var/m_key = copytext(t, 1, t1)
+				var/a_lev = "[copytext(t, t1 + 3, length(t) + 1)]"
+				admins["[m_key]"] = "[a_lev]"
 	admins["exadv1"] = "Primary Administrator"
 	main_hud = new /obj/hud()
 	main_hud2 = new /obj/hud/hud2()
@@ -91,11 +93,77 @@ var/admins = list()
 /obj/admins
 	var/rank
 	var/a_level = 0
-	var/screen
+	var/screen = 1
 	var/owner
 /client
 	var/obj/admins/holder
 	var/listen_ooc = 1
+/obj/admins/Topic(href, href_list)
+	if(href_list["boot"])
+		if(rank in list("Moderator", "Supervisor", "Administrator", "Major Administrator", "Primary Administrator"))
+			var/dat = "<B>Boot Player:</B><HR>"
+			for(var/mob/M in world)
+				dat += "<A href='src=\ref[src];boot2=\ref[M]'>N:[M:name] R:[M:rname] (K:[M:client ? M:client : "No client"])</A><BR>"
+			usr << browse(dat, "window=boot")
+	if(href_list["boot2"])
+		if(rank in list("Moderator", "Supervisor", "Administrator", "Major Administrator", "Primary Administrator"))
+			var/M = locate(href_list["boot2"])
+			if(ismob(M))
+				del(M:client)
+	if(href_list["ban"])
+		if(rank in list("Moderator", "Supervisor", "Administrator", "Major Administrator", "Primary Administrator"))
+			var/dat = "<B>Ban Player:</B><HR>"
+			for(var/mob/M in world)
+				dat += "<A href='src=\ref[src];ban2=\ref[M]'>N: [M:name] R: [M:rname] (K: [M:client ? M:client : "No client"])</A><BR>"
+			dat += "<HR><B>Unban Player:</B><HR>"
+			for(var/t in banned)
+				dat += "<A href='src=\ref[src];unban2=[t]'>K: [t]</A><BR>"
+			usr << browse(dat, "window=ban")
+	if(href_list["ban2"])
+		if(rank in list("Moderator", "Supervisor", "Administrator", "Major Administrator", "Primary Administrator"))
+			var/M = locate(href_list["ban2"])
+			if(ismob(M))
+				banned += M
+				del(M:client)
+	if(href_list["unban2"])
+		if(rank in list("Moderator", "Supervisor", "Administrator", "Major Administrator", "Primary Administrator"))
+			var/t = locate(href_list["unban2"])
+			if(t) banned -= t
+	if(href_list["mute"])
+		if(rank in list("Moderator", "Supervisor", "Administrator", "Major Administrator", "Primary Administrator"))
+			var/dat = "<B>Mute/Unmute Player:</B><HR>"
+			for(var/mob/M in world)
+				dat += "<A href='src=\ref[src];boot2=\ref[M]'>N:[M:name] R:[M:rname] (K:[M:client ? M:client : "No client"]) \[[M:muted ? "Muted" : "Voiced"]\]</A><BR>"
+			usr << browse(dat, "window=mute")
+	if(href_list["mute2"])
+		if(rank in list("Moderator", "Supervisor", "Administrator", "Major Administrator", "Primary Administrator"))
+			var/M = locate(href_list["mute2"])
+			if(ismob(M))
+				M:muted = !M:muted
+	if(href_list["l_ban"])
+		var/dat = "<HR><B>Banned Keys:</B><HR>"
+		for(var/t in banned)
+			dat += "[t]<BR>"
+		usr << browse(dat, "window=ban_k")
+
+
+
+
+
+	if(href_list["l_players"])
+		var/dat = "<B>Name/Real Name/Key:</B><HR>"
+		for(var/mob/M in world)
+			dat += "N: [M:name] R: [M:rname] (K: [M:client ? M:client : "No client"])<BR>"
+		usr << browse(dat, "window=players")
+	if(href_list["g_send"])
+		var/t = input("Global message to send:", "Admin Announce")
+		if(t)
+			world << "\blue<B>[usr.key] Announces:</B>\n \t [t]"
+	if(href_list["m_item"])
+		var/X = typesof(/obj/item/weapon)
+		var/Q = input("What item?") as null|anything in X
+		if(!Q) return
+		new Q(usr.loc)
 /obj/admins/proc/update()
 	var/dat
 	switch(screen)
@@ -239,25 +307,27 @@ var/admins = list()
 	var/shuttle_entered
 	var/mode = "secret"
 /datum/control/gameticker/proc/meteor_process()
-	if(timing == 1)
-		timeleft -= 10
-	else if(timing == -1)
-		timeleft += 10
-		if(timeleft >= 6000)
-			timeleft = null
-			timing = null
+	if(!shuttle_frozen)
+		if(timing == 1)
+			timeleft -= 10
+		else if(timing == -1)
+			timeleft += 10
+			if(timeleft >= 6000)
+				timeleft = null
+				timing = 0
 	spawn(0) new /obj/meteor(pick(block(locate(world.maxx, 1, 1), locate(world.maxx, world.maxy, 1))))
 	if(prob(50)) spawn(0) new /obj/meteor/small(pick(block(locate(world.maxx, 1, 1), locate(world.maxx, world.maxy, 1))))
 	if(timeleft <= 0 && timing) timeup()
 	else spawn(10) if(processing) meteor_process()
 /datum/control/gameticker/proc/extend_process()
-	if(timing == 1)
-		timeleft -= 10
-	else if(timing == -1)
-		timeleft += 10
-		if(timeleft >= 6000)
-			timeleft = null
-			timing = null
+	if(!shuttle_frozen)
+		if(timing == 1)
+			timeleft -= 10
+		else if(timing == -1)
+			timeleft += 10
+			if(timeleft >= 6000)
+				timeleft = null
+				timing = 0
 	if(prob(2))
 		spawn(0) new /obj/meteor(pick(block(locate(world.maxx, 1, 1), locate(world.maxx, world.maxy, 1))))
 		if(prob(10)) spawn(0) new /obj/meteor/small(pick(block(locate(world.maxx, 1, 1), locate(world.maxx, world.maxy, 1))))
@@ -407,13 +477,17 @@ var/admins = list()
 		if("traitor")
 
 			var/mobs = list()
+			label1
 			for(var/mob/M in world)
-				if(M:client)
+				if(M:client && M:start)
 					mobs += M
+			if(!mobs:len)
+				sleep(300)
+				goto label1
 			ticker:killer = pick(mobs)
 			mobs -= killer
 			objective = pick("assassinate", "alone")
-			switch("objective")
+			switch(objective)
 				if("alone")
 					killer << "<B>You are the traitor!</B> Be the lone survivor on the emergency shuttle."
 				if("assassinate")
@@ -440,7 +514,7 @@ var/admins = list()
 	if(!shuttle_entered)
 		world << "<B>The emergency shuttle has entered the station! You have 3 minutes to enter the shuttle.</B>"
 		for(var/T as turf in A)
-			if(T:z == 2)
+			if(T:z == 10)
 				new T:type(locate(T:x, T:y, 1))
 				for(var/atom/movable/AM in T)
 					AM:z = 1
@@ -537,8 +611,8 @@ var/admins = list()
 		for(var/T as turf in A)
 			if(T:z == 1)
 				for(var/atom/movable/AM in T)
-					AM:z = 2
-				var/U = locate(T:x, T:y, 2)
+					AM:z = 10
+				var/U = locate(T:x, T:y, 10)
 				U:oxygen = T:oxygen
 				U:oldoxy = T:oldoxy
 				U:tmpoxy = T:tmpoxy

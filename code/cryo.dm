@@ -133,18 +133,18 @@
 /obj/machinery/computer/med_data/attack_hand(mob/user)
 	var/dat
 	if(temp)
-		dat = "<PRE>[temp]</PRE><BR><BR><A href='?src=\ref[src];temp=1'>Clear Screen</A>"
+		dat = "<TT>[temp]</TT><BR><BR><A href='?src=\ref[src];temp=1'>Clear Screen</A>"
 	else
 		dat = "Confirm Identity: <A href='?src=\ref[src];scan=1'>[scan ? "[scan:name]" : "----------"]</A><HR>"
 		if(authenticated)
 			switch(screen)
 				if(1)
-					dat += {"<A href='?src=\ref[src];search=1'>Search Records</A>
-<A href='?src=\ref[src];list=1'>List Records</A>
-<A href='?src=\ref[src];new=1'>New Record</A>
-
-<A href='?src=\ref[src];rec_m=1'>Record Maintenance</A>
-<A href='?src=\ref[src];logout=1'>{Log Out}</A>
+					dat += {"<A href='?src=\ref[src];search=1'>Search Records</A><BR>
+<A href='?src=\ref[src];list=1'>List Records</A><BR>
+<A href='?src=\ref[src];new=1'>New Record</A><BR>
+<BR>
+<A href='?src=\ref[src];rec_m=1'>Record Maintenance</A><BR>
+<A href='?src=\ref[src];logout=1'>{Log Out}</A><BR>
 "}
 				if(2)
 					dat += "<B>Record List</B>:<HR>"
@@ -160,40 +160,41 @@
 <A href='?src=\ref[src];main=1'>Back</A>"}
 				if(4)
 					if(istype(active, /datum/data/record) && data_core:medical:Find(active))
-						dat += {"<CENTER><B>Medical Record</B></CENTER>
-Name: <A href='?src=\ref[src];field=name'>[active:fields["name"]]</A> ID: <A href='?src=\ref[src];field=id'>[active:fields["id"]]</A>
-Sex: <A href='?src=\ref[src];field=sex'>[active:fields["sex"]]</A>
-Age: <A href='?src=\ref[src];field=age'>[active:fields["age"]]</A>
-Physical Status: <A href='?src=\ref[src];field=p_stat'>[active:fields["p_stat"]]</A>
-Mental Status: <A href='?src=\ref[src];field=m_stat'>[active:fields["m_stat"]]</A>
-
-<CENTER><B>Medical Data</B></CENTER>
-Blood Type: <A href='?src=\ref[src];field=b_type'>[active:fields["b_type"]]</A>
-
-Minor Disabilities: <A href='?src=\ref[src];field=mi_dis'>[active:fields["mi_dis"]]</A>
-Details: <A href='?src=\ref[src];field=mi_dis_d'>[active:fields["mi_dis_d"]]</A>
-
-Major Disabilities: <A href='?src=\ref[src];field=ma_dis'>[active:fields["ma_dis"]]</A>
-Details: <A href='?src=\ref[src];field=ma_dis_d'>[active:fields["ma_dis_d"]]</A>
-
-Allergies: <A href='?src=\ref[src];field=alg'>[active:fields["alg"]]</A>
-Details: <A href='?src=\ref[src];field=alg_d'>[active:fields["alg_d"]]</A>
-
-Current Diseases: <A href='?src=\ref[src];field=cdi'>[active:fields["cdi"]]</A> (per disease info placed in log/comment section)
-Details: <A href='?src=\ref[src];field=cdi_d'>[active:fields["cdi_d"]]</A>
-
-Important Notes:
-\t<A href='?src=\ref[src];field=notes'>[active:fields["notes"]]</A>
-
-<CENTER><B>Comments/Log</B></CENTER>"}
+						dat += {"<CENTER><B>Medical Record</B></CENTER><BR>
+Name: <A href='?src=\ref[src];field=name'>[active:fields["name"]]</A> ID: <A href='?src=\ref[src];field=id'>[active:fields["id"]]</A><BR>
+Sex: <A href='?src=\ref[src];field=sex'>[active:fields["sex"]]</A><BR>
+Age: <A href='?src=\ref[src];field=age'>[active:fields["age"]]</A><BR>
+Physical Status: <A href='?src=\ref[src];field=p_stat'>[active:fields["p_stat"]]</A><BR>
+Mental Status: <A href='?src=\ref[src];field=m_stat'>[active:fields["m_stat"]]</A><BR>
+<BR>
+<CENTER><B>Medical Data</B></CENTER><BR>
+Blood Type: <A href='?src=\ref[src];field=b_type'>[active:fields["b_type"]]</A><BR>
+<BR>
+Minor Disabilities: <A href='?src=\ref[src];field=mi_dis'>[active:fields["mi_dis"]]</A><BR>
+Details: <A href='?src=\ref[src];field=mi_dis_d'>[active:fields["mi_dis_d"]]</A><BR>
+<BR>
+Major Disabilities: <A href='?src=\ref[src];field=ma_dis'>[active:fields["ma_dis"]]</A><BR>
+Details: <A href='?src=\ref[src];field=ma_dis_d'>[active:fields["ma_dis_d"]]</A><BR>
+<BR>
+Allergies: <A href='?src=\ref[src];field=alg'>[active:fields["alg"]]</A><BR>
+Details: <A href='?src=\ref[src];field=alg_d'>[active:fields["alg_d"]]</A><BR>
+<BR>
+Current Diseases: <A href='?src=\ref[src];field=cdi'>[active:fields["cdi"]]</A> (per disease info placed in log/comment section)<BR>
+Details: <A href='?src=\ref[src];field=cdi_d'>[active:fields["cdi_d"]]</A><BR>
+<BR>
+Important Notes:<BR>
+\t<A href='?src=\ref[src];field=notes'>[active:fields["notes"]]</A><BR>
+<BR>
+<CENTER><B>Comments/Log</B></CENTER><BR>"}
 						var/counter = 1
 						while(active:fields["com_[counter]"])
-							dat += "</PRE>[active:fields["com_[counter]"]]<BR><A href='?src=\ref[src];del_c=[counter]'>Delete Entry</A><BR><PRE><BR>"
+							dat += "[active:fields["com_[counter]"]]<BR><A href='?src=\ref[src];del_c=[counter]'>Delete Entry</A><BR><BR>"
 							counter++
-						dat += {"<A href='?src=\ref[src];add_c=1'>Add Entry</A>
-
-<A href='?src=\ref[src];del_r=1'>Delete Record</A>
-<A href='?src=\ref[src];list=1'>Back</A>"}
+						dat += {"<A href='?src=\ref[src];add_c=1'>Add Entry</A><BR>
+<BR>
+<A href='?src=\ref[src];del_r=1'>Delete Record</A><BR>
+<A href='?src=\ref[src];print_p=1'>Print Record</A><BR>
+<A href='?src=\ref[src];list=1'>Back</A><BR>"}
 					else
 
 
@@ -208,7 +209,7 @@ Important Notes:
 						screen = 2
 		else
 			dat += "<A href='?src=\ref[src];login=1'>{Log In}</A>"
-	user << browse("<HEAD><TITLE>Medical Records</TITLE></HEAD><PRE>[dat]</PRE>", "window=med_rec")
+	user << browse("<HEAD><TITLE>Medical Records</TITLE></HEAD><TT>[dat]</TT>", "window=med_rec")
 /obj/machinery/computer/med_data/Topic(href, href_list)
 	if(!data_core:medical:Find(active)) active = null
 	if(usr.stat || usr.handcuffed) return
@@ -446,12 +447,12 @@ Important Notes:
 
 
 
-					P:info = "<PRE><CENTER><B>Medical Record</B></CENTER>\nName: [active:fields["name"]] ID: <A href='?src=\ref[src];field=id'>[active:fields["id"]]\nSex: [active:fields["sex"]]\nAge: [active:fields["age"]]\nPhysical Status: [active:fields["p_stat"]]\nMental Status: [active:fields["m_stat"]]\n\n<CENTER><B>Medical Data</B></CENTER>\nBlood Type: [active:fields["b_type"]]\n\nMinor Disabilities: <A href='?src=\ref[src];field=mi_dis'>[active:fields["mi_dis"]]\nDetails: [active:fields["mi_dis_d"]]\n\nMajor Disabilities: <A href='?src=\ref[src];field=ma_dis'>[active:fields["ma_dis"]]\nDetails: [active:fields["ma_dis_d"]]\n\nAllergies: [active:fields["alg"]]\nDetails: [active:fields["alg_d"]]\n\nCurrent Diseases: [active:fields["cdi"]] (per disease info placed in log/comment section)\nDetails: [active:fields["cdi_d"]]\n\nImportant Notes:\n\t[active:fields["notes"]]\n\n<CENTER><B>Comments/Log</B></CENTER>"
+					P:info = "<TT><CENTER><B>Medical Record</B></CENTER><BR>\nName: [active:fields["name"]] ID: [active:fields["id"]]<BR>\nSex: [active:fields["sex"]]<BR>\nAge: [active:fields["age"]]<BR>\nPhysical Status: [active:fields["p_stat"]]<BR>\nMental Status: [active:fields["m_stat"]]<BR>\n<BR>\n<CENTER><B>Medical Data</B></CENTER><BR>\nBlood Type: [active:fields["b_type"]]<BR>\n<BR>\nMinor Disabilities: <A href='?src=\ref[src];field=mi_dis'>[active:fields["mi_dis"]]<BR>\nDetails: [active:fields["mi_dis_d"]]<BR>\n<BR>\nMajor Disabilities: <A href='?src=\ref[src];field=ma_dis'>[active:fields["ma_dis"]]<BR>\nDetails: [active:fields["ma_dis_d"]]<BR>\n<BR>\nAllergies: [active:fields["alg"]]<BR>\nDetails: [active:fields["alg_d"]]<BR>\n\nCurrent Diseases: [active:fields["cdi"]] (per disease info placed in log/comment section)<BR>\nDetails: [active:fields["cdi_d"]]<BR>\n<BR>\nImportant Notes:<BR>\n\t[active:fields["notes"]]<BR>\n<BR>\n<CENTER><B>Comments/Log</B></CENTER><BR>"
 					var/counter = 1
 					while(active:fields["com_[counter]"])
-						P:info += "</PRE>[active:fields["com_[counter]"]]<BR><PRE><BR>"
+						P:info += "[active:fields["com_[counter]"]]<BR><BR>"
 						counter++
-					P:info += "</PRE>"
+					P:info += "</TT>"
 					P:name = "Medical Record"
 					printing = null
 	for(var/mob/M in view(1, src))
@@ -660,19 +661,18 @@ Important Notes:
 		var/t2
 		if(status) t2 = "Cooling-[c_used] <A href = '?src=\ref[src];cool=0'>Stop</A>"
 		else t2 = "<A href = '?src=\ref[src];cool=1'>Cool</A> Stopped"
-		var/dat = {"<HTML><HEAD></HEAD><BODY><PRE>
-\t\t<B>Temperature</B>: [temperature]
-\t\t<B>Transfer Status</B>: [transfer ? "Transfering <A href='?src=\ref[src];transfer=0'>Stop</A>" : "<A href='?src=\ref[src];transfer=1'>Transfer</A> Stopped"]
-\t\t   <B>Chemicals Used</B>: [t1]
-\t\t<B>Freezer status</B>: [t2]
-\t\t   <A href='?src=\ref[src];cp=-5'>-</A> <A href='?src=\ref[src];cp=-1'>-</A> [c_used] <A href='?src=\ref[src];cp=1'>+</A> <A href='?src=\ref[src];cp=5'>+</A>
-
-\t[d1]
-
-
-
-\t<A href='?src=\ref[user];mach_close=freezer'>Close</A>
-\t</PRE></BODY></HTML>"}
+		var/dat = {"<HTML><HEAD></HEAD><BODY><TT><BR>
+\t\t<B>Temperature</B>: [temperature]<BR>
+\t\t<B>Transfer Status</B>: [transfer ? "Transfering <A href='?src=\ref[src];transfer=0'>Stop</A>" : "<A href='?src=\ref[src];transfer=1'>Transfer</A> Stopped"]<BR>
+\t\t   <B>Chemicals Used</B>: [t1]<BR>
+\t\t<B>Freezer status</B>: [t2]<BR>
+\t\t   <A href='?src=\ref[src];cp=-5'>-</A> <A href='?src=\ref[src];cp=-1'>-</A> [c_used] <A href='?src=\ref[src];cp=1'>+</A> <A href='?src=\ref[src];cp=5'>+</A><BR>
+<BR>
+\t[d1]<BR>
+<BR>
+<BR>
+\t<A href='?src=\ref[user];mach_close=freezer'>Close</A><BR>
+\t</TT></BODY></HTML>"}
 		user << browse(dat, "window=freezer;size=400x500")
 	else
 		var/d1
@@ -697,19 +697,18 @@ Important Notes:
 		var/t2
 		if(status) t2 = "Cooling-[c_used] <A href = '?src=\ref[src];cool=0'>[stars("Stop")]</A>"
 		else t2 = "<A href = '?src=\ref[src];cool=1'>Cool</A> [stars("Stopped")]"
-		var/dat = {"<HTML><HEAD></HEAD><BODY><PRE>
-\t\t<B>[stars("Temperature")]</B>: [temperature]
-\t\t<B>[stars("Transfer Status")]</B>: [transfer ? "Transfering <A href='?src=\ref[src];transfer=0'>Stop</A>" : "<A href='?src=\ref[src];transfer=1'>Transfer</A> Stopped"]
-\t\t   <B>[stars("Chemicals Used")]</B>: [t1]
-\t\t<B>[stars("Freezer status")]</B>: [t2]
-\t\t   <A href='?src=\ref[src];cp=-5'>-</A> <A href='?src=\ref[src];cp=-1'>-</A> [c_used] <A href='?src=\ref[src];cp=1'>+</A> <A href='?src=\ref[src];cp=5'>+</A>
-
-\t[d1]
-
-
-
+		var/dat = {"<HTML><HEAD></HEAD><BODY><TT><BR>
+\t\t<B>[stars("Temperature")]</B>: [temperature]<BR>
+\t\t<B>[stars("Transfer Status")]</B>: [transfer ? "Transfering <A href='?src=\ref[src];transfer=0'>Stop</A>" : "<A href='?src=\ref[src];transfer=1'>Transfer</A> Stopped"]<BR>
+\t\t   <B>[stars("Chemicals Used")]</B>: [t1]<BR>
+\t\t<B>[stars("Freezer status")]</B>: [t2]<BR>
+\t\t   <A href='?src=\ref[src];cp=-5'>-</A> <A href='?src=\ref[src];cp=-1'>-</A> [c_used] <A href='?src=\ref[src];cp=1'>+</A> <A href='?src=\ref[src];cp=5'>+</A><BR>
+<BR>
+\t[d1]<BR>
+<BR>
+<BR>
 \t<A href='?src=\ref[user];mach_close=freezer'>Close</A>
-\t</PRE></BODY></HTML>"}
+\t</TT></BODY></HTML>"}
 		user << browse(dat, "window=freezer;size=400x500")
 /obj/machinery/freezer/Topic(href, href_list)
 	if(!istype(usr, /mob/human))
@@ -1003,8 +1002,14 @@ Important Notes:
 			M:health += M:oxyloss
 			M:oxyloss = 0
 	M:paralysis -= 4
+	M:weakened -= 4
+	M:stunned -= 4
 	if(M:paralysis <= 1)
 		M:paralysis = 3
+	if(M:weakened <= 1)
+		M:weakened = 3
+	if(M:stunned <= 1)
+		M:stunned = 3
 	if(M:rejuv < 3)
 		M:rejuv = 4
 

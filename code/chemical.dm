@@ -81,13 +81,17 @@
 			M:rejuv += t_r * 3
 			if(M:paralysis)
 				M:paralysis = 3
+			if(M:weakened)
+				M:weakened = 3
+			if(M:stunned)
+				M:stunned = 3
 		if(t_e)
 			M:r_epil += t_e * 60
 		if(t_c)
 			M:r_ch_cou += t_c * 60
 		return amount
 	else return 0
-/obj/substance/chemical/proc/transfer_to(obj/B, t1)
+/obj/substance/chemical/proc/transfer_from(obj/B, t1)
 	var/amount = B:maximum - B:contains()
 	if(amount <= 0) return
 	if(amount > t1) amount = t1
@@ -136,7 +140,7 @@
 	var/maximum = -1
 /obj/substance/gas/proc/tot_gas()
 	return co2 + oxygen + plasma + sl_gas
-/obj/substance/gas/proc/transfer_to(obj/target, amount)
+/obj/substance/gas/proc/transfer_from(obj/target, amount)
 	if(!istype(target, /obj/substance/gas) || !amount) return
 	var/t1 = target:co2 + target:oxygen + target:plasma + target:sl_gas
 	if(!t1) return

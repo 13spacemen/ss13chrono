@@ -78,50 +78,50 @@
 					spawn(5)
 						if(src == A:loc) spawn(0) Entered(A)
 					return 0
-	if(z == 1)
-		if(x <= 2)
-			if(2 >= world.maxz)
-				world.maxz++
-				A:z = 3
-			else
-				A:z = 3
-			A:x = world.maxx - 2
-			A:loc:Entered(A)
-		else
-			spawn(5)
-				if(A && (!A:anchored && A:loc == src))
-					if(step(A, A:last_move))
-					else spawn(0) Entered(A)
-	else
-		if(x <= 2)
-			if(z >= 10)
-				if(world.maxz < 10)
-					world.maxz++
-					A:z++
-				else
-					A:z = 8
-			else
-				A:z++
-			A:x = world.maxx - 2
-			spawn(0) A:loc:Entered(A)
-		else if(x >= world.maxx - 1)
-			if(A:z > 3)
-				A:z--
-			else
-				A:z = 1
-			A:x = 3
-			spawn(0) A:loc:Entered(A)
-		else
-			spawn(5)
-				if(A && (!A:anchored && A:loc == src))
-					if(step(A, A:last_move))
-					else spawn(0) Entered(A)
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+	if(x <= 2)
+		if(z >= 10)
+			if(world.maxz < 10)
+				world.maxz++
+				A:z++
+			else
+				A:z = 9
+		else
+			A:z++
+		A:x = world.maxx - 2
+		spawn(0) if(A && A:loc) A:loc:Entered(A)
+	else if(x >= world.maxx - 1)
+		if(A:z > 3)
+			A:z--
+		else
+			A:z = 1
+		A:x = 3
+		spawn(0) if(A && A:loc) A:loc:Entered(A)
+	else
+		spawn(5)
+			if(A && (!A:anchored && A:loc == src))
+				if(step(A, A:last_move))
+				else spawn(0) Entered(A)
 
 
 
 
 /obj/machinery/computer
+	density = 1
 	anchored = 1
 	anchored = 1
 /obj/machinery/door/poddoor
@@ -213,7 +213,7 @@
 	ticker:timing = 1
 /obj/machinery/computer/communications/verb/cancel_call()
 	set src in oview(1)
-	if(!ticker || (ticker:shuttle_entered || ticker:timing == 0))
+	if(!ticker || (ticker:shuttle_entered || (ticker:timing == 0 || ticker:timeleft < 300)))
 		return
 	world << "\blue<B>Alert: The shuttle is going back!</B>"
 	ticker:timing = -1
@@ -254,30 +254,30 @@
 			var/d1 = "[authenticated ? "Click to modify" : "Please log in to modify records."]<BR>"
 			for(var/t in data_core:manifest)
 				d1 += "[t] - <A href='?src=\ref[src];job=[t]'>[data_core:manifest["[t]"]]</A><BR>"
-			dat = {"<HTML><HEAD></HEAD><BODY><PRE>[d2]
-
-<B>Crew Manifest:</B>
-[d1]<A href='?src=\ref[src];add=1'>\[Add Entry\]</A>
-
-<A href='?src=\ref[src];print=1'>Print</A>
-
-<A href='?src=\ref[src];mode=0'>Access ID modification console.</A>
-</PRE></BODY></HTML>"}
+			dat = {"<HTML><HEAD></HEAD><BODY><TT>[d2]<BR>
+<BR>
+<B>Crew Manifest:</B><BR>
+[d1]<A href='?src=\ref[src];add=1'>\[Add Entry\]</A><BR>
+<BR>
+<A href='?src=\ref[src];print=1'>Print</A><BR>
+<BR>
+<A href='?src=\ref[src];mode=0'>Access ID modification console.</A><BR>
+</TT></BODY></HTML>"}
 		else
 			var/d2 = {"[stars("Confirm Identity:")] <A href='?src=\ref[src];scan=1'>[scan ? "[scan:name]" : "----------"]</A>
 [authenticated ? "You are logged in!" : "<A href='?src=\ref[src];auth=1'>{Log in}</A>"]"}
 			var/d1 = "[authenticated ? "[stars("Click to modify")]" : "[stars("Please log in to modify records.")]"]<BR>"
 			for(var/t in data_core:manifest)
 				d1 += "[stars("[t]")] - <A href='?src=\ref[src];job=[t]'>[stars("[data_core:manifest["[t]"]]")]</A><BR>"
-			dat = {"<HTML><HEAD></HEAD><BODY><PRE>[d2]
-
-<B>[stars("Crew Manifest:")]</B>
-[d1]<A href='?src=\ref[src];add=1'>\[[stars("Add Entry")]\]</A>
-
-<A href='?src=\ref[src];print=1'>[stars("Print")]</A>
-
-<A href='?src=\ref[src];mode=0'>[stars("Access ID modification console.")]</A>
-</PRE></BODY></HTML>"}
+			dat = {"<HTML><HEAD></HEAD><BODY><TT>[d2]<BR>
+<BR>
+<B>[stars("Crew Manifest:")]</B><BR>
+[d1]<A href='?src=\ref[src];add=1'>\[[stars("Add Entry")]\]</A><BR>
+<BR>
+<A href='?src=\ref[src];print=1'>[stars("Print")]</A><BR>
+<BR>
+<A href='?src=\ref[src];mode=0'>[stars("Access ID modification console.")]</A><BR>
+</TT></BODY></HTML>"}
 	else
 		var/d1 = "<A href='?src=\ref[src];auth=1'>{Log in}</A>"
 		if(authenticated && modify)
@@ -345,14 +345,14 @@
 					if(counter >= 4)
 						assign += "<BR>"
 						counter = 1
-				d1 = {"[modify:name] :
-General Access Level: [vo]
-Laboratory Access: [vl]
-Reactor/Engine Access: [ve]
-Main Systems Access: [va]
-Registered: <A href='?src=\ref[src];reg=1'>[modify:registered ? "[modify:registered]" : "{None: Click to modify}"]</A>
-Assignment: [modify:assignment ? "[modify:assignment]" : "None"]
-[assign]"}
+				d1 = {"[modify:name] :<BR>
+General Access Level: [vo]<BR>
+Laboratory Access: [vl]<BR>
+Reactor/Engine Access: [ve]<BR>
+Main Systems Access: [va]<BR>
+Registered: <A href='?src=\ref[src];reg=1'>[modify:registered ? "[modify:registered]" : "{None: Click to modify}"]</A><BR>
+Assignment: [modify:assignment ? "[modify:assignment]" : "None"]<BR>
+[assign]<BR>"}
 			else
 				var/counter = 1
 				for(var/t in L)
@@ -361,36 +361,36 @@ Assignment: [modify:assignment ? "[modify:assignment]" : "None"]
 					if(counter >= 4)
 						assign += "<BR>"
 						counter = 1
-				d1 = {"[stars("modify.name")] :
-[stars("General Access Level:")] [vo]
-[stars("Laboratory Access:")] [vl]
-[stars("Reactor/Engine Access:")] [ve]
-[stars("Main Systems Access:")] [va]
-[stars("Registered:")] <A href='?src=\ref[src];reg=1'>[modify:registered ? "[stars(modify:registered)]" : "[stars("{None: Click to modify}")]"]</A>
-[stars("Assignment:")] [modify:assignment ? "[stars(modify:assignment)]" : "None"]
-[assign]"}
+				d1 = {"[stars("modify.name")] :<BR>
+[stars("General Access Level:")] [vo]<BR>
+[stars("Laboratory Access:")] [vl]<BR>
+[stars("Reactor/Engine Access:")] [ve]<BR>
+[stars("Main Systems Access:")] [va]<BR>
+[stars("Registered:")] <A href='?src=\ref[src];reg=1'>[modify:registered ? "[stars(modify:registered)]" : "[stars("{None: Click to modify}")]"]</A><BR>
+[stars("Assignment:")] [modify:assignment ? "[stars(modify:assignment)]" : "None"]<BR>
+[assign]<BR>"}
 		if(istype(user, /mob/human))
-			dat = {"<PRE><B>Identification Card Modifier</B>
-<I>Please Insert the cards into the slots</I>
-Target: <A href='?src=\ref[src];modify=1'>[modify ? "[modify:name]" : "----------"]</A>
-Confirm Identity: <A href='?src=\ref[src];scan=1'>[scan ? "[scan:name]" : "----------"]</A>
------------------
-[d1]
-
-
-<A href='?src=\ref[src];mode=1'>Access Crew Manifest</A>
-</PRE>"}
+			dat = {"<TT><B>Identification Card Modifier</B><BR>
+<I>Please Insert the cards into the slots</I><BR>
+Target: <A href='?src=\ref[src];modify=1'>[modify ? "[modify:name]" : "----------"]</A><BR>
+Confirm Identity: <A href='?src=\ref[src];scan=1'>[scan ? "[scan:name]" : "----------"]</A><BR>
+-----------------<BR>
+[d1]<BR>
+<BR>
+<BR>
+<A href='?src=\ref[src];mode=1'>Access Crew Manifest</A><BR>
+</TT>"}
 		else
-			dat = {"<PRE><B>[stars("Identification Card Modifier")]</B>
-<I>[stars("Please Insert the cards into the slots")]</I>
-[stars("Target:")] <A href='?src=\ref[src];modify=1'>[modify ? "[stars(modify:name)]" : "----------"]</A>
-[stars("Confirm Identity:")] <A href='?src=\ref[src];scan=1'>[scan ? "[stars(scan:name)]" : "----------"]</A>
------------------
-[d1]
-
-
-<A href='?src=\ref[src];mode=1'>[stars("Access Crew Manifest")]</A>
-</PRE>"}
+			dat = {"<TT><B>[stars("Identification Card Modifier")]</B><BR>
+<I>[stars("Please Insert the cards into the slots")]</I><BR>
+[stars("Target:")] <A href='?src=\ref[src];modify=1'>[modify ? "[stars(modify:name)]" : "----------"]</A><BR>
+[stars("Confirm Identity:")] <A href='?src=\ref[src];scan=1'>[scan ? "[stars(scan:name)]" : "----------"]</A><BR>
+-----------------<BR>
+[d1]<BR>
+<BR>
+<BR>
+<A href='?src=\ref[src];mode=1'>[stars("Access Crew Manifest")]</A><BR>
+</TT>"}
 	user << browse(dat, "window=id_com;size=400x500")
 /obj/machinery/computer/card/Topic(href, href_list)
 	if(!istype(usr, /mob/human))
@@ -507,7 +507,6 @@ Confirm Identity: <A href='?src=\ref[src];scan=1'>[scan ? "[scan:name]" : "-----
 	for(var/job in list("Research Assistant", "Staff Assistant", "Medical Assistant", "Technical Assistant", "Engineer", "Research Technician", "Medical Doctor", "Captain", "Security Officer", "Medical Researcher", "Toxin Researcher", "Head of Research", "Head of Personnel", "Station Technician", "Atmospheric Technician"))
 		HTML += "<a href=\"byond://?src=\ref[src];occ=1;trg=[t];job=[job]\">[job]</a><br>"
 	HTML += "<a href=\"byond://?src=\ref[src];occ=1;trg=[t];job=Unassigned\">Unassigned</a><br>"
-
 	HTML += "<br>"
 	HTML += "<a href=\"byond://?src=\ref[src];occ=1;trg=[t];delete=1\">\[Delete\]</a>"
 	HTML += "</center></tt>"
@@ -538,7 +537,7 @@ Confirm Identity: <A href='?src=\ref[src];scan=1'>[scan ? "[scan:name]" : "-----
 	name = "Pod Launch Control"
 	var/id = 1
 	var/connected
-	var/poddoor
+
 	var/timing = 0
 	icon = 'escapepod.dmi'
 	density = 1
@@ -566,19 +565,19 @@ Confirm Identity: <A href='?src=\ref[src];scan=1'>[scan ? "[scan:name]" : "-----
 
 
 
-
 /obj/machinery/computer/pod/proc/alarm()
 	if(!src.connected)
 		view() << "Cannot locate mass driver connector. Cancelling firing sequence!"
 		return
-	if(!poddoor)
-		view() << "Cannot locate outer door interface. Altering firing sequence"
-		return
-	if(poddoor) poddoor:openpod()
+	for(var/obj/machinery/door/poddoor/M in world)
+		if(M:id == id)
+			spawn(0) M:openpod()
 	sleep(20)
 	connected:drive()
 	sleep(50)
-	if(poddoor) poddoor:closepod()
+	for(var/obj/machinery/door/poddoor/M in world)
+		if(M:id == id)
+			spawn(0) M:closepod()
 /obj/machinery/computer/pod/New()
 	..()
 	spawn(5)
@@ -586,14 +585,10 @@ Confirm Identity: <A href='?src=\ref[src];scan=1'>[scan ? "[scan:name]" : "-----
 			if(M:id == id)
 				connected = M
 				break
-		for(var/obj/machinery/door/poddoor/M in world)
-			if(M:id == id)
-				poddoor = M
-				break
 /obj/machinery/computer/pod/attack_hand(mob/user)
 	if(!istype(user, /mob/human))
 		return
-	var/dat = "<HTML><BODY><PRE><B>Mass Driver Controls</B>"
+	var/dat = "<HTML><BODY><TT><B>Mass Driver Controls</B>"
 	user:machine = src
 	var/d2
 	if(timing) d2 = "<A href='?src=\ref[src];time=0'>Stop Time Launch</A>"
@@ -612,11 +607,11 @@ Time Left: [minute ? "[minute]:" : null][second] <A href='?src=\ref[src];tp=-30'
 			else
 				temp += "<A href = '?src=\ref[src];power=[t]'>[t]</A> "
 		dat += {"<HR>
-Power Level: [temp]
-<A href = '?src=\ref[src];alarm=1'>Firing Sequence</A>
-<A href = '?src=\ref[src];drive=1'>Test Fire Driver</A>
-<A href = '?src=\ref[src];door=1'>Toggle Outer Door</A>"}
-	dat += "<BR><BR><A href='?src=\ref[user];mach_close=computer'>Close</A></PRE></BODY></HTML>"
+Power Level: [temp]<BR>
+<A href = '?src=\ref[src];alarm=1'>Firing Sequence</A><BR>
+<A href = '?src=\ref[src];drive=1'>Test Fire Driver</A><BR>
+<A href = '?src=\ref[src];door=1'>Toggle Outer Door</A><BR>"}
+	dat += "<BR><BR><A href='?src=\ref[user];mach_close=computer'>Close</A></TT></BODY></HTML>"
 	user << browse(dat, "window=computer;size=400x500")
 /obj/machinery/computer/pod/process()
 	if(timing)
@@ -649,12 +644,11 @@ Power Level: [temp]
 			time += tp
 			time = min(max(round(time), 0), 120)
 		else if(href_list["door"])
-			if(!poddoor)
-				view() << "Cannot locate outer door interface."
-				return
-			if(poddoor:density)
-				poddoor:openpod()
-			else poddoor:closepod()
+			for(var/obj/machinery/door/poddoor/M in world)
+				if(M:id == id)
+					if(M:density)
+						spawn(0) M:openpod()
+					else spawn(0) M:closepod()
 		for(var/mob/M in view(1, src))
 			if(M:client && M:machine == src) attack_hand(M)
 /obj/machinery/pod
@@ -698,13 +692,13 @@ Power Level: [temp]
 /obj/machinery/pod/process()
 	if(speed)
 		if(speed <= 10)
-			var/t1 = speed
+			var/t1 = 10 - speed
 			while(t1 > 0)
 				step(src, dir)
 				sleep(1)
 				t1--
 		else
-			var/t1 = speed
+			var/t1 = round(speed / 5)
 			while(t1 > 0)
 				step(src, dir)
 				t1--
@@ -796,13 +790,13 @@ Power Level: [temp]
 /obj/machinery/recon/process()
 	if(speed)
 		if(speed <= 10)
-			var/t1 = speed
+			var/t1 = 10 - speed
 			while(t1 > 0)
 				step(src, dir)
 				sleep(1)
 				t1--
 		else
-			var/t1 = speed
+			var/t1 = round(speed / 5)
 			while(t1 > 0)
 				step(src, dir)
 				t1--
@@ -895,7 +889,7 @@ Power Level: [temp]
 		else if(direction & 8)
 			dir = turn(dir, 90)
 		if(direction & 16)
-			speed = 20
+			speed = 30
 		else
 			speed = min(speed, 10)
 

@@ -31,7 +31,7 @@
 	var/amount = C:gas:maximum - (C:gas:oxygen + C:gas:co2 + C:gas:plasma)
 	if(t_gas:co2 + t_gas:plasma + t_gas:oxygen < amount)
 		amount = t_gas:co2 + t_gas:plasma + t_gas:oxygen
-	C:gas:transfer_to(t_gas, amount)
+	C:gas:transfer_from(t_gas, amount)
 /obj/machinery/mass_driver
 	var/power = 1
 	icon_state = "mass_driver"
@@ -201,6 +201,8 @@
 	capacity = 10
 /obj/machinery/atmoalter
 	var/obj/substance/gas/gas
+/obj/machinery/atmoalter/siphs/var/alterable = 1
+/obj/machinery/atmoalter/siphs/var/f_time = 1
 /obj/machinery/atmoalter/siphs/New()
 	..()
 	gas = new /obj/substance/gas(src)
@@ -293,6 +295,8 @@
 		else if(locate(/obj/machinery/connector) in loc)
 			anchored = 1
 			c_status = 3
+	else if(istype(W, /obj/item/weapon/wrench))
+		alterable = !alterable
 
 
 
@@ -320,7 +324,7 @@
 					var/t = t_per
 					if(t_per > t2)
 						t = t2
-					holding:gas:transfer_to(gas, t)
+					holding:gas:transfer_from(gas, t)
 				else if(T)
 					var/t1 = gas:tot_gas()
 					var/t2 = t1
@@ -335,7 +339,7 @@
 					var/t = t_per
 					if(t_per > t2)
 						t = t2
-					gas:transfer_to(holding:gas, t)
+					gas:transfer_from(holding:gas, t)
 				else if(T)
 					var/t1 = gas:tot_gas()
 					var/t2 = gas:maximum - t1
@@ -344,18 +348,21 @@
 						t = t2
 					gas:turf_take(T, t)
 			if(4)
-				if(T && T:firelevel < 100)
+				if(T)
+					if(T:firelevel > 100)
+						f_time = world.time + 400
+					else if(world.time > f_time)
 
 
-					gas:extract_toxs(T)
-					var/contain = gas:tot_gas()
-					if(contain > 100000)
-						gas:turf_add(T, 100000 - contain)
+						gas:extract_toxs(T)
+						var/contain = gas:tot_gas()
+						if(contain > 100000)
+							gas:turf_add(T, 100000 - contain)
 	if(c_status == 1)
 		var/C = locate(/obj/machinery/connector) in loc
 		if(C)
 			var/obj/substance/gas/G = new /obj/substance/gas()
-			G:transfer_to(gas, c_per)
+			G:transfer_from(gas, c_per)
 			spawn(0) C:receive_gas(G, null)
 		else c_status = 0
 	for(var/mob/M in view(1, src))
@@ -372,6 +379,8 @@
 		else if(locate(/obj/machinery/connector) in loc)
 			anchored = 1
 			c_status = 3
+	else if(istype(W, /obj/item/weapon/wrench))
+		alterable = !alterable
 
 
 
@@ -448,7 +457,7 @@
 					var/t = t_per
 					if(t_per > t2)
 						t = t2
-					holding:gas:transfer_to(gas, t)
+					holding:gas:transfer_from(gas, t)
 				else if(T)
 					var/t1 = gas:tot_gas()
 					var/t2 = t1
@@ -463,7 +472,7 @@
 					var/t = t_per
 					if(t_per > t2)
 						t = t2
-					gas:transfer_to(holding:gas, t)
+					gas:transfer_from(holding:gas, t)
 				else if(T)
 					var/t1 = gas:tot_gas()
 					var/t2 = gas:maximum - t1
@@ -472,24 +481,27 @@
 						t = t2
 					gas:turf_take(T, t)
 			if(4)
-				if(T && T:firelevel < 100)
-					var/difference = 1000 - T:oxygen
-					if(difference > 0)
-						var/t1 = gas:tot_gas()
-						if(difference > t1)
-							difference = t1
-						gas:turf_add(T, difference)
-					else
-						var/t1 = gas:tot_gas()
-						var/t2 = gas:maximum - t1
-						if(-difference > t2)
-							difference = -t2
-						gas:turf_take(T, -difference)
+				if(T)
+					if(T:firelevel > 100)
+						f_time = world.time + 300
+					else if(world.time > f_time)
+						var/difference = 1000 - T:oxygen
+						if(difference > 0)
+							var/t1 = gas:tot_gas()
+							if(difference > t1)
+								difference = t1
+							gas:turf_add(T, difference)
+						else
+							var/t1 = gas:tot_gas()
+							var/t2 = gas:maximum - t1
+							if(-difference > t2)
+								difference = -t2
+							gas:turf_take(T, -difference)
 	if(c_status == 1)
 		var/C = locate(/obj/machinery/connector) in loc
 		if(C)
 			var/obj/substance/gas/G = new /obj/substance/gas()
-			G:transfer_to(gas, c_per)
+			G:transfer_from(gas, c_per)
 			spawn(0) C:receive_gas(G, null)
 		else c_status = 0
 	for(var/mob/M in view(1, src))
@@ -519,21 +531,23 @@
 	var/at
 	if(t_status == 4)
 		at = "Automatic On <A href='?src=\ref[src];t=3'>Stop</A>"
-	var/dat = {"<PRE><B>Canister Valves</B>
-\t<FONT color = 'blue'><B>Contains/Capacity</B> [gas:tot_gas()] / [maximum]</FONT>
-\tUpper Valve Status: [t_status == 4 ? "[at]" : "[tt]"] [holding ? "<BR>(<A href='?src=\ref[src];tank=1'>Tank ([holding:gas:tot_gas()]</A>)" : null]
-\t\t<A href='?src=\ref[src];tp=-50'>-</A> <A href='?src=\ref[src];tp=-5'>-</A> <A href='?src=\ref[src];tp=-1'>-</A> [t_per] <A href='?src=\ref[src];tp=1'>+</A> <A href='?src=\ref[src];tp=5'>+</A> <A href='?src=\ref[src];tp=50'>+</A>
-\tPipe Valve Status: [ct]
-\t\t<A href='?src=\ref[src];cp=-50'>-</A> <A href='?src=\ref[src];cp=-5'>-</A> <A href='?src=\ref[src];cp=-1'>-</A> [c_per] <A href='?src=\ref[src];cp=1'>+</A> <A href='?src=\ref[src];cp=5'>+</A> <A href='?src=\ref[src];cp=50'>+</A>
+	var/dat = {"<TT><B>Canister Valves</B> [!alterable ? "<B>Valves are locked. Unlock with wrench!</B>" : "You can lock this interface with a wrench."]<BR>
+\t<FONT color = 'blue'><B>Contains/Capacity</B> [gas:tot_gas()] / [maximum]</FONT><BR>
+\tUpper Valve Status: [t_status == 4 ? "[at]" : "[tt]"] [holding ? "<BR>(<A href='?src=\ref[src];tank=1'>Tank ([holding:gas:tot_gas()]</A>)" : null]<BR>
+\t\t<A href='?src=\ref[src];tp=-50'>-</A> <A href='?src=\ref[src];tp=-5'>-</A> <A href='?src=\ref[src];tp=-1'>-</A> [t_per] <A href='?src=\ref[src];tp=1'>+</A> <A href='?src=\ref[src];tp=5'>+</A> <A href='?src=\ref[src];tp=50'>+</A><BR>
+\tPipe Valve Status: [ct]<BR>
+\t\t<A href='?src=\ref[src];cp=-50'>-</A> <A href='?src=\ref[src];cp=-5'>-</A> <A href='?src=\ref[src];cp=-1'>-</A> [c_per] <A href='?src=\ref[src];cp=1'>+</A> <A href='?src=\ref[src];cp=5'>+</A> <A href='?src=\ref[src];cp=50'>+</A><BR>
+<BR>
 
-<A href='?src=\ref[user];mach_close=siphon'>Close</A>
-\t</PRE>"}
+<A href='?src=\ref[user];mach_close=siphon'>Close</A><BR>
+\t</TT>"}
 	user << browse(dat, "window=siphon;size=600x300")
 
 
 
 /obj/machinery/atmoalter/siphs/Topic(href, href_list)
 	if(usr.stat) return
+	if(!alterable) return
 	if(get_dist(src, usr) <= 1 && istype(loc, /turf))
 		usr.machine = src
 		if(href_list["c"])
@@ -557,6 +571,7 @@
 					t_status = 3
 				if(4)
 					t_status = 4
+					f_time = 1
 		else if(href_list["tp"])
 			var/tp = text2num(href_list["tp"])
 			t_per += tp
@@ -590,3 +605,5 @@
 		else if(locate(/obj/machinery/connector) in loc)
 			anchored = 1
 			c_status = 3
+	else if(istype(W, /obj/item/weapon/wrench))
+		alterable = !alterable

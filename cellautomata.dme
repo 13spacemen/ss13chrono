@@ -4,6 +4,10 @@
 #define FILE_DIR .
 #define FILE_DIR "algorithm"
 #define FILE_DIR "code"
+#define FILE_DIR "dir1"
+#define FILE_DIR "dir2"
+#define FILE_DIR "dir3"
+#define FILE_DIR "dir4"
 #define FILE_DIR "rsc"
 // END_FILE_DIR
 // BEGIN_PREFERENCES

@@ -141,6 +141,7 @@
 	flick("paper_binb", src)
 	for(var/atom/movable/A in src)
 		A:burn(fi_amount)
+	update()
 /obj/item/weapon/paper_bin/MouseDrop(mob/user)
 	if(user == usr && (!usr.handcuffed && (!usr.stat && (usr.contents:Find(src) || get_dist(src, usr) <= 1))))
 		spawn(0) attack_hand(usr, usr.hand, 1)
@@ -180,7 +181,7 @@
 		usr << "There are [n] papers in the bin."
 /obj/screen/screen2
 	icon = 'screen.dmi'
-/obj/table/icon_state = "Table2"
+/obj/table/icon_state = "alone"
 /obj/table/ex_act(severity)
 	switch(severity)
 		if(1)
@@ -202,7 +203,7 @@
 				if(!M:blinded)
 					M << "The monkey hides under the table!"
 /obj/table/CheckPass(O as mob|obj, turf/target)
-	if(O:flags & 2) return 1
+	if(O:flags & 2 || istype(O, /obj/meteor)) return 1
 	else return 0
 /obj/table/MouseDrop_T(obj/O, mob/user)
 	if(!istype(O, /obj/item/weapon) || user:equipped() != O) return
@@ -216,16 +217,16 @@
 		return
 	user:drop_item()
 	if(W:loc != loc) step(W, get_dir(W, src))
+
+
 /obj/table
 	icon = 'table.dmi'
 	density = 1
 	anchored = 1
 /obj/rack
 	icon_state = "rack"
-/obj/table/meteorhit(obj/O)
-	if(O:icon_state == "flaming")
-		icon_state = "Table2broken"
-		density = 0
+
+
 
 
 /obj/rack/ex_act(severity)
@@ -299,8 +300,9 @@
 	if(W == src && usr.stat == 0)
 		spawn(0) W:attack_self(usr)
 		return
+	if(!usr.canmove || usr.stat != 0) return
 	if(!usr.contents:Find(src) && ((!isturf(src) && (!isturf(loc) && (loc && !isturf(loc:loc))) || !isturf(usr.loc)) && (loc != usr.loc && (!istype(src, /obj/screen) && !usr.contents:Find(loc))))) return
-	var/t5 = usr.stat == 0 && get_dist(src, usr) <= 1
+	var/t5 = get_dist(src, usr) <= 1 || loc == usr
 	if((t5 || W && W:flags & 16) && !istype(src, /obj/screen))
 
 
@@ -404,6 +406,26 @@
 			if(prob(50)) del(src)
 		if(3)
 			if(prob(5)) del(src)
+/obj/d_girders
+	icon_state = "d_girders"
+	name = "Displaced girders"
+	icon = 'stationobjs.dmi'
+	density = 1
+	anchored = 0
+	weight = 500
+/obj/d_girders/attackby(obj/W, mob/user)
+	if(istype(W, /obj/item/weapon/sheet/metal))
+		if(W:amount < 1)
+			del(W)
+			return
+		new /obj/machinery/door/false_wall(loc)
+		W:amount--
+		if(W:amount < 1) del(W)
+		user << "\blue Keep in mind when you open it that it MAY be difficult to sldie at first so keep trying."
+		del(src)
+	else if(istype(W, /obj/item/weapon/screwdriver))
+		new /obj/item/weapon/sheet/metal(loc)
+		del(src)
 
 /obj/machinery/recharger
 	icon_state = "recharger0"
@@ -430,11 +452,11 @@
 		charging = G
 		return
 
-/obj/effects/water
-	icon_state = "extinguish"
-	icon = 'water.dmi'
-	flags = 2
-	var/amount = 50
+
+
+
+
+
 /obj/effects/water/proc/Life()
 	if(amount > 45)
 		var/obj/effects/water/W = new /obj/effects/water(loc)
@@ -467,6 +489,162 @@
 	if(istype(T, /turf)) T:firelevel = 0
 /obj/item
 	var/w_class = 3
+/obj/item/weapon/game_kit
+	s_istate = "sheet-metal"
+	name = "Gaming Kit"
+	icon_state = "game_kit"
+	var/selected
+	var/board_stat
+	w_class = 5
+	var/data = ""
+/obj/effects/water
+	icon_state = "extinguish"
+	icon = 'water.dmi'
+	flags = 2
+	var/amount = 50
+
+
+
+
+/obj/item/weapon/game_kit/New()
+	board_stat = "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB"
+	selected = "CR"
+/obj/item/weapon/game_kit/MouseDrop(mob/user)
+	if(user == usr && (!usr.handcuffed && (!usr.stat && (usr.contents:Find(src) || get_dist(src, usr) <= 1))))
+		spawn(0) attack_hand(usr, usr.hand, 1)
+/obj/item/weapon/game_kit
+	var/internet = 1
+/obj/item/weapon/game_kit/proc/update()
+	if(!internet)
+		var/dat = "<CENTER><B>Game Board</B></CENTER><BR><a href='?src=\
+\ref[src];mode=hia'>[selected ? "Selected: [selected]" : "Nothing Selected"]</a> <a href='?src=\ref[src];mode=remove'>remove</a><HR><table width= 256  border= 0  height= 256  cellspacing= 0  cellpadding= 0 >"
+		for(var/counter = 1, counter <= 8, counter++)
+			dat += {"<tr>
+\t<td><a href='?src=\ref[src];s_board=1 [counter]'><img src='board_[copytext(board_stat, ((counter - 1) * 8 + 1) * 2 - 1, ((counter - 1) * 8 + 1) * 2 + 1)][(counter + 1) % 2 ? "W" : "B"].png' width= 32 height= 32 ></td>
+\t<td><a href='?src=\ref[src];s_board=2 [counter]'><img src='board_[copytext(board_stat, ((counter - 1) * 8 + 2) * 2 - 1, ((counter - 1) * 8 + 2) * 2 + 1)][(counter + 2) % 2 ? "W" : "B"].png' width= 32 height= 32 ></td>
+\t<td><a href='?src=\ref[src];s_board=3 [counter]'><img src='board_[copytext(board_stat, ((counter - 1) * 8 + 3) * 2 - 1, ((counter - 1) * 8 + 3) * 2 + 1)][(counter + 3) % 2 ? "W" : "B"].png' width= 32 height= 32 ></td>
+\t<td><a href='?src=\ref[src];s_board=4 [counter]'><img src='board_[copytext(board_stat, ((counter - 1) * 8 + 4) * 2 - 1, ((counter - 1) * 8 + 4) * 2 + 1)][(counter + 4) % 2 ? "W" : "B"].png' width= 32 height= 32 ></td>
+\t<td><a href='?src=\ref[src];s_board=5 [counter]'><img src='board_[copytext(board_stat, ((counter - 1) * 8 + 5) * 2 - 1, ((counter - 1) * 8 + 5) * 2 + 1)][(counter + 5) % 2 ? "W" : "B"].png' width= 32 height= 32 ></td>
+\t<td><a href='?src=\ref[src];s_board=6 [counter]'><img src='board_[copytext(board_stat, ((counter - 1) * 8 + 6) * 2 - 1, ((counter - 1) * 8 + 6) * 2 + 1)][(counter + 6) % 2 ? "W" : "B"].png' width= 32 height= 32 ></td>
+\t<td><a href='?src=\ref[src];s_board=7 [counter]'><img src='board_[copytext(board_stat, ((counter - 1) * 8 + 7) * 2 - 1, ((counter - 1) * 8 + 7) * 2 + 1)][(counter + 7) % 2 ? "W" : "B"].png' width= 32 height= 32 ></td>
+\t<td><a href='?src=\ref[src];s_board=8 [counter]'><img src='board_[copytext(board_stat, ((counter - 1) * 8 + 8) * 2 - 1, ((counter - 1) * 8 + 8) * 2 + 1)][(counter + 8) % 2 ? "W" : "B"].png' width= 32 height= 32 ></td>
+\t</tr>"}
+		dat += "</table><HR><B>Chips:</B> "
+		dat += "<a href='?src=\ref[src];s_piece=CB'><img src='board_CB.png' width= 32 height= 32 ></A>"
+		dat += "<a href='?src=\ref[src];s_piece=CR'><img src='board_CR.png' width= 32 height= 32 ></A>"
+		dat += "<HR><B>Chess pieces:</B><BR>"
+		dat += "<a href='?src=\ref[src];s_piece=WP'><img src='board_WP.png'></A>"
+		dat += "<a href='?src=\ref[src];s_piece=WK'><img src='board_WK.png'></A>"
+		dat += "<a href='?src=\ref[src];s_piece=WQ'><img src='board_WQ.png'></A>"
+		dat += "<a href='?src=\ref[src];s_piece=WI'><img src='board_WI.png'></A>"
+		dat += "<a href='?src=\ref[src];s_piece=WN'><img src='board_WN.png'></A>"
+		dat += "<a href='?src=\ref[src];s_piece=WR'><img src='board_WR.png'></A><BR>"
+		dat += "<a href='?src=\ref[src];s_piece=BP'><img src='board_BP.png'></A>"
+		dat += "<a href='?src=\ref[src];s_piece=BK'><img src='board_BK.png'></A>"
+		dat += "<a href='?src=\ref[src];s_piece=BQ'><img src='board_BQ.png'></A>"
+		dat += "<a href='?src=\ref[src];s_piece=BI'><img src='board_BI.png'></A>"
+		dat += "<a href='?src=\ref[src];s_piece=BN'><img src='board_BN.png'></A>"
+		dat += "<a href='?src=\ref[src];s_piece=BR'><img src='board_BR.png'></A><HR>"
+		dat += "<a href='?src=\ref[src];sw_pic=1'>Using cache for pictures</A>"
+		data = dat
+	else
+		var/dat = "<CENTER><B>Game Board</B></CENTER><BR><a href='?src=\
+\ref[src];mode=hia'>[selected ? "Selected: [selected]" : "Nothing Selected"]</a> <a href='?src=\ref[src];mode=remove'>remove</a><HR><table width= 256  border= 0  height= 256  cellspacing= 0  cellpadding= 0 >"
+		for(var/counter = 1, counter <= 8, counter++)
+			dat += {"<tr>
+\t<td><a href='?src=\ref[src];s_board=1 [counter]'><img src='http://www.jozefboer.nl/ss13/cache/board_[copytext(board_stat, ((counter - 1) * 8 + 1) * 2 - 1, ((counter - 1) * 8 + 1) * 2 + 1)][(counter + 1) % 2 ? "W" : "B"].png' width= 32 height= 32 ></td>
+\t<td><a href='?src=\ref[src];s_board=2 [counter]'><img src='http://www.jozefboer.nl/ss13/cache/board_[copytext(board_stat, ((counter - 1) * 8 + 2) * 2 - 1, ((counter - 1) * 8 + 2) * 2 + 1)][(counter + 2) % 2 ? "W" : "B"].png' width= 32 height= 32 ></td>
+\t<td><a href='?src=\ref[src];s_board=3 [counter]'><img src='http://www.jozefboer.nl/ss13/cache/board_[copytext(board_stat, ((counter - 1) * 8 + 3) * 2 - 1, ((counter - 1) * 8 + 3) * 2 + 1)][(counter + 3) % 2 ? "W" : "B"].png' width= 32 height= 32 ></td>
+\t<td><a href='?src=\ref[src];s_board=4 [counter]'><img src='http://www.jozefboer.nl/ss13/cache/board_[copytext(board_stat, ((counter - 1) * 8 + 4) * 2 - 1, ((counter - 1) * 8 + 4) * 2 + 1)][(counter + 4) % 2 ? "W" : "B"].png' width= 32 height= 32 ></td>
+\t<td><a href='?src=\ref[src];s_board=5 [counter]'><img src='http://www.jozefboer.nl/ss13/cache/board_[copytext(board_stat, ((counter - 1) * 8 + 5) * 2 - 1, ((counter - 1) * 8 + 5) * 2 + 1)][(counter + 5) % 2 ? "W" : "B"].png' width= 32 height= 32 ></td>
+\t<td><a href='?src=\ref[src];s_board=6 [counter]'><img src='http://www.jozefboer.nl/ss13/cache/board_[copytext(board_stat, ((counter - 1) * 8 + 6) * 2 - 1, ((counter - 1) * 8 + 6) * 2 + 1)][(counter + 6) % 2 ? "W" : "B"].png' width= 32 height= 32 ></td>
+\t<td><a href='?src=\ref[src];s_board=7 [counter]'><img src='http://www.jozefboer.nl/ss13/cache/board_[copytext(board_stat, ((counter - 1) * 8 + 7) * 2 - 1, ((counter - 1) * 8 + 7) * 2 + 1)][(counter + 7) % 2 ? "W" : "B"].png' width= 32 height= 32 ></td>
+\t<td><a href='?src=\ref[src];s_board=8 [counter]'><img src='http://www.jozefboer.nl/ss13/cache/board_[copytext(board_stat, ((counter - 1) * 8 + 8) * 2 - 1, ((counter - 1) * 8 + 8) * 2 + 1)][(counter + 8) % 2 ? "W" : "B"].png' width= 32 height= 32 ></td>
+\t</tr>"}
+		dat += "</table><HR><B>Chips:</B> "
+		dat += "<a href='?src=\ref[src];s_piece=CB'><img src='http://www.jozefboer.nl/ss13/cache/board_CB.png' width= 32 height= 32 ></A>"
+		dat += "<a href='?src=\ref[src];s_piece=CR'><img src='http://www.jozefboer.nl/ss13/cache/board_CR.png' width= 32 height= 32 ></A>"
+		dat += "<HR><B>Chess pieces:</B><BR>"
+		dat += "<a href='?src=\ref[src];s_piece=WP'><img src='http://www.jozefboer.nl/ss13/cache/board_WP.png'></A>"
+		dat += "<a href='?src=\ref[src];s_piece=WK'><img src='http://www.jozefboer.nl/ss13/cache/board_WK.png'></A>"
+		dat += "<a href='?src=\ref[src];s_piece=WQ'><img src='http://www.jozefboer.nl/ss13/cache/board_WQ.png'></A>"
+		dat += "<a href='?src=\ref[src];s_piece=WI'><img src='http://www.jozefboer.nl/ss13/cache/board_WI.png'></A>"
+		dat += "<a href='?src=\ref[src];s_piece=WN'><img src='http://www.jozefboer.nl/ss13/cache/board_WN.png'></A>"
+		dat += "<a href='?src=\ref[src];s_piece=WR'><img src='http://www.jozefboer.nl/ss13/cache/board_WR.png'></A><BR>"
+		dat += "<a href='?src=\ref[src];s_piece=BP'><img src='http://www.jozefboer.nl/ss13/cache/board_BP.png'></A>"
+		dat += "<a href='?src=\ref[src];s_piece=BK'><img src='http://www.jozefboer.nl/ss13/cache/board_BK.png'></A>"
+		dat += "<a href='?src=\ref[src];s_piece=BQ'><img src='http://www.jozefboer.nl/ss13/cache/board_BQ.png'></A>"
+		dat += "<a href='?src=\ref[src];s_piece=BI'><img src='http://www.jozefboer.nl/ss13/cache/board_BI.png'></A>"
+		dat += "<a href='?src=\ref[src];s_piece=BN'><img src='http://www.jozefboer.nl/ss13/cache/board_BN.png'></A>"
+		dat += "<a href='?src=\ref[src];s_piece=BR'><img src='http://www.jozefboer.nl/ss13/cache/board_BR.png'></A><HR>"
+		dat += "<a href='?src=\ref[src];sw_pic=1'>Using Internet for pictures</A>"
+		data = dat
+
+/obj/item/weapon/game_kit/attack_hand(mob/user, unused, flag)
+	if(flag) return ..()
+	else
+		user:machine = src
+		if(!data) update()
+		user << browse(data, "window=game_kit")
+		return
+/obj/item/weapon/game_kit/Topic(href, href_list)
+	if(usr.stat || usr.handcuffed) return
+	if(usr.contents:Find(src) || get_dist(src, usr) <= 1 && istype(loc, /turf))
+		if(href_list["s_piece"])
+			selected = href_list["s_piece"]
+		else if(href_list["mode"])
+			if(href_list["mode"] == "remove")
+				selected = "remove"
+			else selected = null
+		else if(href_list["sw_pic"])
+			internet = !internet
+		else if(href_list["s_board"])
+			if(!selected)
+				selected = href_list["s_board"]
+			else
+				var/tx
+				var/ty
+				tx = text2num(copytext(href_list["s_board"], 1, 2))
+				ty = text2num(copytext(href_list["s_board"], 3, 4))
+				if(copytext(selected, 2, 3) == " " && length(selected) == 3)
+					var/sx = text2num(copytext(selected, 1, 2))
+					var/sy = text2num(copytext(selected, 3, 4))
+					var/place = ((sy - 1) * 8 + sx) * 2 - 1
+					selected = copytext(board_stat, place, place + 2)
+					if(place == 1)
+						board_stat = "BB[copytext(board_stat, 3, 129)]"
+					else if(place == 127)
+						board_stat = "[copytext(board_stat, 1, 127)]BB"
+					else if(place)
+						board_stat = "[copytext(board_stat, 1, place)]BB[copytext(board_stat, place + 2, 129)]"
+					place = ((ty - 1) * 8 + tx) * 2 - 1
+					if(place == 1)
+						board_stat = "[selected][copytext(board_stat, 3, 129)]"
+					else if(place == 127)
+						board_stat = "[copytext(board_stat, 1, 127)][selected]"
+					else if(place)
+						board_stat = "[copytext(board_stat, 1, place)][selected][copytext(board_stat, place + 2, 129)]"
+					selected = null
+				else if(selected == "remove")
+					var/place = ((ty - 1) * 8 + tx) * 2 - 1
+					if(place == 1)
+						board_stat = "BB[copytext(board_stat, 3, 129)]"
+					else if(place == 127)
+						board_stat = "[copytext(board_stat, 1, 127)]BB"
+					else if(place)
+						board_stat = "[copytext(board_stat, 1, place)]BB[copytext(board_stat, place + 2, 129)]"
+				else if(length(selected) == 2)
+					var/place = ((ty - 1) * 8 + tx) * 2 - 1
+					if(place == 1)
+						board_stat = "[selected][copytext(board_stat, 3, 129)]"
+					else if(place == 127)
+						board_stat = "[copytext(board_stat, 1, 127)][selected]"
+					else if(place)
+						board_stat = "[copytext(board_stat, 1, place)][selected][copytext(board_stat, place + 2, 129)]"
+
+		update()
+		for(var/mob/M in view(1, src))
+			if(M:client && M:machine == src) attack_hand(M)
 /obj/item/weapon/ex_act(severity)
 	switch(severity)
 		if(1)
@@ -492,7 +670,7 @@
 
 
 /obj/item/weapon/bedsheet/ex_act(severity)
-	if(severity == 2) del(src)
+	if(severity <= 2) del(src)
 
 /obj/item/weapon/gift
 	icon_state = "gift"
@@ -563,20 +741,46 @@
 				M:r_hand = W
 			W:layer = 20
 			del(src)
+
 /obj/item/weapon/bedsheet
 	icon_state = "sheet"
 	s_istate = "w_suit"
 /obj/item/weapon/gift
 	weight = 1e+07
 /obj/item/weapon/flash{w_class = 1; flags = 66; icon_state = "flash"; s_istate = "electronic"}
+/obj/item/weapon/flash{var/l_time = 1; var/shots = 5}
 /obj/item/weapon/flash/attack(mob/M, mob/user)
-	attack_self(user)
-/obj/item/weapon/flash/attack_self(mob/user)
+	if(shots > 0)
+		var/safety = null
+		if(istype(M, /mob/human))
+			var/H = M
+			if(istype(H:glasses, /obj/item/weapon/clothing/glasses/sunglasses)) safety = 1
+		if(!safety)
+			M:weakened = 10
+			if(M:client)
+				if(!safety) flick("flash", M:flash)
+		view(user) << "\red[user] blinds [M] with the flash!"
+	attack_self(user, 1)
+/obj/item/weapon/flash/attack_self(mob/user, flag)
+	if(world.time + 600 > l_time)
+		shots = 5
+	if(shots < 1)
+		user << "\red*click* *click*"
+		return
 	if(!istype(user, /mob/human))
 		user << "\red You don't have the dexterity to do this!"
 		return
-	for(var/mob/M in oview())
-		if(M:client) flick("flash", M:flash)
+	l_time = world.time
+	shots--
+	flick("flash2", src)
+	if(!flag)
+		for(var/mob/M in oview(3))
+			if(M:client)
+				var/safety = null
+				if(istype(M, /mob/human))
+					var/H = M
+					if(istype(H:glasses, /obj/item/weapon/clothing/glasses/sunglasses)) safety = 1
+				if(!safety) flick("flash", M:flash)
 /obj/item/weapon/locator
 	icon_state = "locator"
 
@@ -689,8 +893,12 @@
 			M << "\red The helmet protects you from being hit hard in the head!"
 			return
 		var/time = rand(10, 120)
-		if(M:paralysis < time)
-			M:paralysis = time
+		if(prob(90))
+			if(M:paralysis < time)
+				M:paralysis = time
+		else
+			if(M:weakened < time)
+				M:weakened = time
 		M:stat = 1
 		for(var/mob/O in view(M))
 			if(O:client && !O:blinded)
@@ -734,8 +942,12 @@
 	var/time
 	if(prob(10)) time = rand(10, 120)
 	else time = 10
-	if(M:paralysis < time)
-		M:paralysis = time
+	if(prob(20))
+		if(M:paralysis < time)
+			M:paralysis = time
+	else
+		if(M:weakened < time)
+			M:weakened = time
 	M:stat = 1
 	for(var/mob/O in view(M))
 		if(O:client && !O:blinded)
@@ -758,6 +970,8 @@
 	M:bruteloss = 0
 	M:oxyloss = 0
 	M:paralysis = 5
+	M:stunned = 15
+	M:weakened = 10
 	amount--
 	if(amount <= 0) del(src)
 /obj/item/weapon/pill/examine()
@@ -1035,7 +1249,7 @@
 	..()
 	usr << "There are [amount] metal sheet\s on the stack."
 /obj/item/weapon/sheet/metal/attack_self(mob/user)
-	var/t1 = "<HTML><HEAD></HEAD><PRE>Amount Left: [amount] <BR>"
+	var/t1 = "<HTML><HEAD></HEAD><TT>Amount Left: [amount] <BR>"
 	var/counter = 1
 	var/L = list()
 	L["rods"] = "metal rods (makes 2)"
@@ -1055,7 +1269,7 @@
 		if(counter > 4)
 			counter = 1
 			t1 += "<BR>"
-	t1 += "</PRE></HTML>"
+	t1 += "</TT></HTML>"
 	user << browse(t1, "window=met_sheet")
 /obj/item/weapon/sheet/metal/Topic(href, href_list)
 	if(usr.handcuffed || (usr.stat || usr.equipped() != src))
@@ -1272,7 +1486,7 @@
 	if(pen)
 		dat += "<A href='?src=\ref[src];pen=1'>Remove Pen</A><BR><HR>"
 	for(var/obj/item/weapon/paper/P in src)
-		dat += "<A href='?src=\ref[src];read=\ref[P]'>[P:name]</A>  <A href='?src=\ref[src];remove=\ref[P]'>Remove</A><BR>"
+		dat += "<A href='?src=\ref[src];read=\ref[P]'>[P:name]</A> <A href='?src=\ref[src];write=\ref[P]'>Write</A> <A href='?src=\ref[src];remove=\ref[P]'>Remove</A><BR>"
 	user << browse(dat, "window=clipboard")
 /obj/item/weapon/clipboard/Topic(href, href_list)
 	if(usr.stat || usr.handcuffed) return
@@ -1305,13 +1519,22 @@
 					P:loc = usr
 					P:layer = 20
 					usr.UpdateClothing()
+		if(href_list["write"])
+			var/P = locate(href_list["write"])
+			if(P && P:loc == src)
+				if(istype(usr.r_hand, /obj/item/weapon/pen))
+					P:attackby(usr.r_hand, usr)
+				else if(istype(usr.l_hand, /obj/item/weapon/pen))
+					P:attackby(usr.l_hand, usr)
+				else if(istype(pen, /obj/item/weapon/pen))
+					P:attackby(pen, usr)
 		if(href_list["read"])
-			var/P = locate(href_list["read"])
+			var/obj/item/weapon/paper/P = locate(href_list["read"])
 			if(P && P:loc == src)
 				if(!istype(usr, /mob/human))
-					usr << browse("<HTML><HEAD><TITLE>[P:name]</TITLE></HEAD><BODY><PRE>[stars(P:info)]</PRE></BODY></HTML>", "window=[P:name]")
+					usr << browse("<HTML><HEAD><TITLE>[P:name]</TITLE></HEAD><BODY><TT>[stars(P:info)]</TT></BODY></HTML>", "window=[P:name]")
 				else
-					usr << browse("<HTML><HEAD><TITLE>[P:name]</TITLE></HEAD><BODY><PRE>[P:info]</PRE></BODY></HTML>", "window=[P:name]")
+					usr << browse("<HTML><HEAD><TITLE>[P:name]</TITLE></HEAD><BODY><TT>[P:info]</TT></BODY></HTML>", "window=[P:name]")
 		if(ismob(loc))
 			var/M = loc
 			if(M:machine == src)
@@ -1404,8 +1627,9 @@
 	if(istype(P, /obj/item/weapon/pen))
 		var/t = input(user, "What text do you wish to add?", "[name]") as message
 		if(user:equipped() != P) return
-		if(get_dist(src, usr) > 1 && loc != user) return
+		if(get_dist(src, usr) > 1 && (loc != user && !(istype(loc, /obj/item/weapon/clipboard) && loc:loc != user))) return
 		t = html_encode(t)
+		t = dd_replacetext(t, "\n", "<BR>")
 		t = dd_replacetext(t, "\[b\]", "<B>")
 		t = dd_replacetext(t, "\[/b\]", "</B>")
 		t = dd_replacetext(t, "\[i\]", "<I>")
@@ -1415,13 +1639,21 @@
 		t = dd_replacetext(t, "\[sign\]", "<font face=vivaldi>[user:rname]</font>")
 		t = "<font face=calligrapher>[t]</font>"
 		info += t
+	else if(istype(P, /obj/item/weapon/weldingtool))
+		var/W = P
+		if(W:welding && W:weldfuel > 0)
+			oview(user) << "[user] burns the paper with the welding tool!"
+			spawn(0) burn(5000)
+	else if(istype(P, /obj/item/weapon/igniter))
+		oview(user) << "[user] burns the paper with the igniter!"
+		spawn(0) burn(5000)
 /obj/item/weapon/paper/examine()
 	set src in view()
 	..()
 	if(!istype(usr, /mob/human))
-		usr << browse("<HTML><HEAD><TITLE>[name]</TITLE></HEAD><BODY><PRE>[stars(info)]</PRE></BODY></HTML>", "window=[name]")
+		usr << browse("<HTML><HEAD><TITLE>[name]</TITLE></HEAD><BODY><TT>[stars(info)]</TT></BODY></HTML>", "window=[name]")
 	else
-		usr << browse("<HTML><HEAD><TITLE>[name]</TITLE></HEAD><BODY><PRE>[info]</PRE></BODY></HTML>", "window=[name]")
+		usr << browse("<HTML><HEAD><TITLE>[name]</TITLE></HEAD><BODY><TT>[info]</TT></BODY></HTML>", "window=[name]")
 /obj/item/weapon/paper/jobs
 	name = "paper- 'Job Information'"
 	info = {"Information on all formal jobs that can be assigned on Space Station 13 can be found on this document.
@@ -1932,8 +2164,12 @@ ENG: Engine"}
 			M << "\red The helmet protects you from being hit hard in the head!"
 			return
 		var/time = rand(10, 120)
-		if(M:paralysis < time)
-			M:paralysis = time
+		if(prob(90))
+			if(M:paralysis < time)
+				M:paralysis = time
+		else
+			if(M:stunned < time)
+				M:stunned = time
 		M:stat = 1
 		for(var/mob/O in view(M))
 			if(O:client && !O:blinded)
@@ -2060,6 +2296,40 @@ ENG: Engine"}
 	s_istate = "electropack"
 	name = "Electropack"
 	var/code = 2; var/on = 0
+	var/e_pads = 0
+/obj/item/weapon/radio/electropack/examine()
+	set src in view()
+	..()
+	if(get_dist(src, usr) <= 1 || loc == usr)
+		if(e_pads) usr << "\blue The electric pads are exposed!"
+/obj/item/weapon/radio/electropack/attackby(obj/W, mob/user)
+	if(istype(W, /obj/item/weapon/screwdriver))
+		e_pads = !e_pads
+		if(e_pads) user << "\blue The electric pads have been exposed!"
+		else
+			user << "\blue The electric pads have been reinserted!"
+	else if(istype(W, /obj/item/weapon/clothing/head/helmet))
+		var/A = new /obj/item/weapon/assembly/shock_kit(user)
+		W:loc = A
+		A:part1 = W
+
+		W:layer = initial(W:layer)
+		if(user:client) user:client:screen -= W
+
+		if(user:r_hand == W)
+			user:u_equip(W)
+			user:r_hand = A
+		else
+			user:u_equip(W)
+			user:l_hand = A
+		W:master = A
+		master = A
+		layer = initial(layer)
+		user:u_equip(src)
+		if(user:client) user:client:screen -= src
+		loc = A
+		A:part2 = src
+		A:layer = 20
 /obj/item/weapon/radio/electropack/Topic(href, href_list)
 	if(usr.stat) return
 	if(istype(usr, /mob/human) && usr.contents:Find(src) || (usr.contents:Find(master) || get_dist(src, usr) <= 1 && istype(loc, /turf)))
@@ -2071,11 +2341,18 @@ ENG: Engine"}
 		else if(href_list["power"])
 			on = !on
 			icon_state = "electropack[on]"
-		if(istype(loc, /mob))
-			attack_self(loc)
+		if(!master)
+			if(istype(loc, /mob))
+				attack_self(loc)
+			else
+				for(var/mob/M in view(1, src))
+					if(M:client) attack_self(M)
 		else
-			for(var/mob/M in view(1, src))
-				if(M:client) attack_self(M)
+			if(istype(master:loc, /mob))
+				attack_self(master:loc)
+			else
+				for(var/mob/M in view(1, master))
+					if(M:client) attack_self(M)
 	else
 		usr << browse(null, "window=radio")
 		return
@@ -2087,18 +2364,20 @@ ENG: Engine"}
 	if(ismob(loc) && on)
 		var/M = loc
 		M << "\red<B>You feel a sharp shock!</B>"
-		if(M:paralysis < 10) M:paralysis = 10
+		if(M:weakened < 10) M:weakened = 10
+	if(master && wires & 1)
+		master:r_signal(1)
 /obj/item/weapon/radio/electropack/attack_self(mob/user, flag1)
 	if(!istype(user, /mob/human)) return
 	user:machine = src
-	var/dat = {"<PRE><A href='?src=\ref[src];power=1'>[on ? "Turn Off" : "Turn On"]</A>
-<B>Frequency/Code</B> for electropack:
-[freq != 1 ? "<A href='?src=\ref[src];freq=1'>1</A>" : "1"] [code != 1 ? "<A href='?src=\ref[src];code=1'>1</A>" : "1"]
-[freq != 2 ? "<A href='?src=\ref[src];freq=2'>2</A>" : "2"] [code != 2 ? "<A href='?src=\ref[src];code=2'>2</A>" : "2"]
-[freq != 3 ? "<A href='?src=\ref[src];freq=3'>3</A>" : "3"] [code != 3 ? "<A href='?src=\ref[src];code=3'>3</A>" : "3"]
-[freq != 4 ? "<A href='?src=\ref[src];freq=4'>4</A>" : "4"] [code != 4 ? "<A href='?src=\ref[src];code=4'>4</A>" : "4"]
-[freq != 5 ? "<A href='?src=\ref[src];freq=5'>5</A>" : "5"] [code != 5 ? "<A href='?src=\ref[src];code=5'>5</A>" : "5"]
-</PRE>"}
+	var/dat = {"<TT><A href='?src=\ref[src];power=1'>[on ? "Turn Off" : "Turn On"]</A><BR>
+<B>Frequency/Code</B> for electropack:<BR>
+[freq != 1 ? "<A href='?src=\ref[src];freq=1'>1</A>" : "1"] [code != 1 ? "<A href='?src=\ref[src];code=1'>1</A>" : "1"]<BR>
+[freq != 2 ? "<A href='?src=\ref[src];freq=2'>2</A>" : "2"] [code != 2 ? "<A href='?src=\ref[src];code=2'>2</A>" : "2"]<BR>
+[freq != 3 ? "<A href='?src=\ref[src];freq=3'>3</A>" : "3"] [code != 3 ? "<A href='?src=\ref[src];code=3'>3</A>" : "3"]<BR>
+[freq != 4 ? "<A href='?src=\ref[src];freq=4'>4</A>" : "4"] [code != 4 ? "<A href='?src=\ref[src];code=4'>4</A>" : "4"]<BR>
+[freq != 5 ? "<A href='?src=\ref[src];freq=5'>5</A>" : "5"] [code != 5 ? "<A href='?src=\ref[src];code=5'>5</A>" : "5"]<BR>
+</TT>"}
 	user << browse(dat, "window=radio")
 /obj/item/weapon/igniter/flags = 66
 /obj/item/weapon/radio/proc/accept_rad(obj/R, message)
@@ -2146,7 +2425,7 @@ ENG: Engine"}
 /obj/item/weapon/radio/beacon/text = "B"
 /obj/item/weapon/radio/beacon/verb/alter_signal(t as text)
 	set src in usr
-	if(!usr.paralysis && !usr.handcuffed)
+	if(usr.canmove && !usr.handcuffed)
 		code = t
 	if(!code) code = "beacon"
 
@@ -2172,22 +2451,22 @@ ENG: Engine"}
 	user:machine = src
 	var/t1
 	if(b_stat && !flag1)
-		t1 = {"-------
-Green Wire: [wires & 4 ? "<A href='?src=\ref[src];wires=4'>Cut Wire</A>" : "<A href='?src=\ref[src];wires=4'>Mend Wire</A>"]
-Red Wire:   [wires & 2 ? "<A href='?src=\ref[src];wires=2'>Cut Wire</A>" : "<A href='?src=\ref[src];wires=2'>Mend Wire</A>"]
-Blue Wire:  [wires & 1 ? "<A href='?src=\ref[src];wires=1'>Cut Wire</A>" : "<A href='?src=\ref[src];wires=1'>Mend Wire</A>"]
+		t1 = {"-------<BR>
+Green Wire: [wires & 4 ? "<A href='?src=\ref[src];wires=4'>Cut Wire</A>" : "<A href='?src=\ref[src];wires=4'>Mend Wire</A>"]<BR>
+Red Wire:   [wires & 2 ? "<A href='?src=\ref[src];wires=2'>Cut Wire</A>" : "<A href='?src=\ref[src];wires=2'>Mend Wire</A>"]<BR>
+Blue Wire:  [wires & 1 ? "<A href='?src=\ref[src];wires=1'>Cut Wire</A>" : "<A href='?src=\ref[src];wires=1'>Mend Wire</A>"]<BR>
 "}
 	else
 		t1 = "-------"
-	var/dat = {"<PRE>Speaker: [listening ? "<A href='?src=\ref[src];listen=0'>Engaged</A>" : "<A href='?src=\ref[src];listen=1'>Disengaged</A>"]
-<A href='?src=\ref[src];send=1'>Send Signal</A>
-<B>Frequency/Code</B> for signaler:
-[freq != 1 ? "<A href='?src=\ref[src];freq=1'>1</A>" : "1"] [code != 1 ? "<A href='?src=\ref[src];code=1'>1</A>" : "1"]
-[freq != 2 ? "<A href='?src=\ref[src];freq=2'>2</A>" : "2"] [code != 2 ? "<A href='?src=\ref[src];code=2'>2</A>" : "2"]
-[freq != 3 ? "<A href='?src=\ref[src];freq=3'>3</A>" : "3"] [code != 3 ? "<A href='?src=\ref[src];code=3'>3</A>" : "3"]
-[freq != 4 ? "<A href='?src=\ref[src];freq=4'>4</A>" : "4"] [code != 4 ? "<A href='?src=\ref[src];code=4'>4</A>" : "4"]
-[freq != 5 ? "<A href='?src=\ref[src];freq=5'>5</A>" : "5"] [code != 5 ? "<A href='?src=\ref[src];code=5'>5</A>" : "5"]
-[t1]</PRE>"}
+	var/dat = {"<TT>Speaker: [listening ? "<A href='?src=\ref[src];listen=0'>Engaged</A>" : "<A href='?src=\ref[src];listen=1'>Disengaged</A>"]<BR>
+<A href='?src=\ref[src];send=1'>Send Signal</A><BR>
+<B>Frequency/Code</B> for signaler:<BR>
+[freq != 1 ? "<A href='?src=\ref[src];freq=1'>1</A>" : "1"] [code != 1 ? "<A href='?src=\ref[src];code=1'>1</A>" : "1"]<BR>
+[freq != 2 ? "<A href='?src=\ref[src];freq=2'>2</A>" : "2"] [code != 2 ? "<A href='?src=\ref[src];code=2'>2</A>" : "2"]<BR>
+[freq != 3 ? "<A href='?src=\ref[src];freq=3'>3</A>" : "3"] [code != 3 ? "<A href='?src=\ref[src];code=3'>3</A>" : "3"]<BR>
+[freq != 4 ? "<A href='?src=\ref[src];freq=4'>4</A>" : "4"] [code != 4 ? "<A href='?src=\ref[src];code=4'>4</A>" : "4"]<BR>
+[freq != 5 ? "<A href='?src=\ref[src];freq=5'>5</A>" : "5"] [code != 5 ? "<A href='?src=\ref[src];code=5'>5</A>" : "5"]<BR>
+[t1]</TT>"}
 	user << browse(dat, "window=radio")
 /obj/item/weapon/radio/signaler/hear_talk() return
 /obj/item/weapon/radio/signaler/sendm() return
@@ -2277,23 +2556,23 @@ Blue Wire:  [wires & 1 ? "<A href='?src=\ref[src];wires=1'>Cut Wire</A>" : "<A h
 	user:machine = src
 	var/t1
 	if(b_stat)
-		t1 = {"-------
-Green Wire: [wires & 4 ? "<A href='?src=\ref[src];wires=4'>Cut Wire</A>" : "<A href='?src=\ref[src];wires=4'>Mend Wire</A>"]
-Red Wire:   [wires & 2 ? "<A href='?src=\ref[src];wires=2'>Cut Wire</A>" : "<A href='?src=\ref[src];wires=2'>Mend Wire</A>"]
-Blue Wire:  [wires & 1 ? "<A href='?src=\ref[src];wires=1'>Cut Wire</A>" : "<A href='?src=\ref[src];wires=1'>Mend Wire</A>"]
+		t1 = {"-------<BR>
+Green Wire: [wires & 4 ? "<A href='?src=\ref[src];wires=4'>Cut Wire</A>" : "<A href='?src=\ref[src];wires=4'>Mend Wire</A>"]<BR>
+Red Wire:   [wires & 2 ? "<A href='?src=\ref[src];wires=2'>Cut Wire</A>" : "<A href='?src=\ref[src];wires=2'>Mend Wire</A>"]<BR>
+Blue Wire:  [wires & 1 ? "<A href='?src=\ref[src];wires=1'>Cut Wire</A>" : "<A href='?src=\ref[src];wires=1'>Mend Wire</A>"]<BR>
 "}
 	else
 		t1 = "-------"
-	var/dat = {"<PRE>Microphone: [broadcasting ? "<A href='?src=\ref[src];talk=0'>Engaged</A>" : "<A href='?src=\ref[src];talk=1'>Disengaged</A>"]
-Speaker: [listening ? "<A href='?src=\ref[src];listen=0'>Engaged</A>" : "<A href='?src=\ref[src];listen=1'>Disengaged</A>"]
-<B>Frequency</B> for radio:
-[freq != 0 ? "<A href='?src=\ref[src];freq=0'>rotate</A>" : "rotating"]
-[freq != 1 ? "<A href='?src=\ref[src];freq=1'>1</A>" : "1"]
-[freq != 2 ? "<A href='?src=\ref[src];freq=2'>2</A>" : "2"]
-[freq != 3 ? "<A href='?src=\ref[src];freq=3'>3</A>" : "3"]
-[freq != 4 ? "<A href='?src=\ref[src];freq=4'>4</A>" : "4"]
-[freq != 5 ? "<A href='?src=\ref[src];freq=5'>PA</A>" : "PA"]
-[t1]</PRE>"}
+	var/dat = {"<TT>Microphone: [broadcasting ? "<A href='?src=\ref[src];talk=0'>Engaged</A>" : "<A href='?src=\ref[src];talk=1'>Disengaged</A>"]<BR>
+Speaker: [listening ? "<A href='?src=\ref[src];listen=0'>Engaged</A>" : "<A href='?src=\ref[src];listen=1'>Disengaged</A>"]<BR>
+<B>Frequency</B> for radio:<BR>
+[freq != 0 ? "<A href='?src=\ref[src];freq=0'>rotate</A>" : "rotating"]<BR>
+[freq != 1 ? "<A href='?src=\ref[src];freq=1'>1</A>" : "1"]<BR>
+[freq != 2 ? "<A href='?src=\ref[src];freq=2'>2</A>" : "2"]<BR>
+[freq != 3 ? "<A href='?src=\ref[src];freq=3'>3</A>" : "3"]<BR>
+[freq != 4 ? "<A href='?src=\ref[src];freq=4'>4</A>" : "4"]<BR>
+[freq != 5 ? "<A href='?src=\ref[src];freq=5'>PA</A>" : "PA"]<BR>
+[t1]</TT>"}
 	user << browse(dat, "window=radio")
 
 /obj/item/weapon/radio{var/broadcasting; var/listening = 1}
@@ -2479,8 +2758,12 @@ Speaker: [listening ? "<A href='?src=\ref[src];listen=0'>Engaged</A>" : "<A href
 			M << "\red The helmet protects you from being hit hard in the head!"
 			return
 		var/time = rand(10, 120)
-		if(M:paralysis < time)
-			M:paralysis = time
+		if(prob(90))
+			if(M:paralysis < time)
+				M:paralysis = time
+		else
+			if(M:stunned < time)
+				M:stunned = time
 		M:stat = 1
 		for(var/mob/O in view(M))
 			if(O:client && !O:blinded)
@@ -2503,8 +2786,12 @@ Speaker: [listening ? "<A href='?src=\ref[src];listen=0'>Engaged</A>" : "<A href
 			M << "\red The helmet protects you from being hit hard in the head!"
 			return
 		var/time = rand(10, 120)
-		if(M:paralysis < time)
-			M:paralysis = time
+		if(prob(90))
+			if(M:paralysis < time)
+				M:paralysis = time
+		else
+			if(M:stunned < time)
+				M:stunned = time
 		M:stat = 1
 		for(var/mob/O in view(M))
 			if(O:client && !O:blinded)
@@ -2725,15 +3012,15 @@ Speaker: [listening ? "<A href='?src=\ref[src];listen=0'>Engaged</A>" : "<A href
 	..()
 /obj/item/weapon/bottle/attackby(obj/item/weapon/syringe/B, mob/user)
 	if(istype(B, /obj/item/weapon/bottle))
-		var/t1 = B:chem:transfer_to(chem, chem:maximum)
+		var/t1 = B:chem:transfer_from(chem, chem:maximum)
 		if(t1) user << "\blue You pour [t1] unit\s into the bottle. The bottle now contains [chem:contains()] units."
 	if(!istype(B, /obj/item/weapon/syringe)) return
 	if(B:mode == "inject")
-		var/mob/t1 = B:chem:transfer_to(chem, 5)
+		var/obj/t1 = B:chem:transfer_from(chem, 5)
 		B:update_is()
 		if(t1) user << "\blue You inject [t1] unit\s into the bottle. The syringe contains [B:chem:contains()] units."
 	else
-		var/t1 = chem:transfer_to(B:chem, 5)
+		var/t1 = chem:transfer_from(B:chem, 5)
 		B:update_is()
 		if(t1) user << "\blue You draw [t1] unit\s from the bottle. The syringe contains [B:chem:contains()] units."
 /obj/item/weapon/ointment/w_class = 1
@@ -2812,8 +3099,12 @@ Speaker: [listening ? "<A href='?src=\ref[src];listen=0'>Engaged</A>" : "<A href
 			M << "\red The helmet protects you from being hit hard in the head!"
 			return
 		var/time = rand(10, 120)
-		if(M:paralysis < time)
-			M:paralysis = time
+		if(prob(90))
+			if(M:paralysis < time)
+				M:paralysis = time
+		else
+			if(M:stunned < time)
+				M:stunned = time
 		M:stat = 1
 		for(var/mob/O in view(M))
 			if(O:client && !O:blinded)

@@ -315,6 +315,14 @@
 
 
 
+
+
+
+
+
+
+
+
 /proc/add_zero(t, u)
 	while(length(t) < u)
 		t = "0[t]"
@@ -424,10 +432,11 @@
 
 
 
-var/world_message = "Medical Record system is in.\nYou can also save and load your most used setup so you can quickly start playing.\nPens/Clipboards actually work. Attack the clipboard with itself for the most options.\nPaper bins can store a very large amount of paper.\nThe morgue units work very simply. Use a pen to change the label!"
+var/world_message = "\nVersion 40.70 - This version contains a slight remodellnig of the rooms as well as\nbug fixes.\n\nVersion 40.66 - Experiment with assemblies!\n\nVersion 40.5 Changes:\n\nFlashes have a slightly more offensive use when aimed at someone at CLOSE range. I mean close range.\nDue to this they have a slight ammo thing.\nSo give them to staff assistants security guards... You already got your tasers.\n\nNo air in shuttle fixed, dead men breathing, and dead men DNA fixed."
 /atom
 	var/level = 2
 	var/flags
+
 /atom/proc/burn(fi_amount)
 /atom/movable/layer = 3
 

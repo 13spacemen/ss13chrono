@@ -12,6 +12,7 @@
 	anchored = 0
 /obj/effects/sparks/ion_trails
 	icon_state = "ion_trails"
+	anchored = 1
 /obj/effects/sparks
 	icon_state = "sparks"
 /obj/effects/sparks/proc/Life()

@@ -35,6 +35,13 @@
 	icon_state = "begin"
 	icon = 'stationobjs.dmi'
 	anchored = 1
+/turf/station/command/wall
+	name = "wall"
+	icon_state = "Wall2"
+	icon = 'Icons.dmi'
+	opacity = 1
+	density = 1
+	updatecell = 0
 /obj/begin/verb/ready()
 	set src in usr.loc
 	if(!istype(usr, /mob/human) || usr.start)
@@ -115,6 +122,8 @@
 			M:primary:uni_identity = "[M:primary:uni_identity][t2]"
 		M:primary:spec_identity = "5BDFE293BA5500F9FFFD500AAFFE"
 		M:primary:struc_enzyme = "CDE375C9A6C25A7DBDA50EC05AC6CEB63"
+
+
 
 
 
@@ -212,7 +221,7 @@
 	var/M = usr
 	var/start_loc = list()
 	if(M:key in list("Thief jack", "Link43130", "Hutchy2k1", "Easty", "Exadv1"))
-		start_loc["Supply Station"] = locate(36, 67, 10)
+		start_loc["Supply Station"] = locate(77, 40, 10)
 
 	lbl1
 	var/A = locate(/area/sleep_area)

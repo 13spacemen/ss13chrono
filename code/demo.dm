@@ -1,5 +1,16 @@
 
 
+/atom/movable/overlay
+	var/atom/master
+	anchored = 1
+/atom/movable/overlay/attackby(a, b)
+	if(master)
+		return master:attackby(a, b)
+/atom/movable/overlay/attack_hand(a, b, c)
+	if(master)
+		return master:attack_hand(a, b, c)
+/atom/movable/overlay/New()
+	for(var/x in verbs) verbs -= x
 /atom/proc/meteorhit(obj/meteor)
 	return
 /atom/proc/allow_drop() return 1
@@ -182,7 +193,8 @@ var/shuttles = list()
 	if(A) A:meteorhit(src)
 	if(--hits <= 0) del(src)
 /obj/meteor/ex_act(severity)
-	del(src)
+	if(severity < 4)
+		del(src)
 /obj/secloset/desc = "An immobile card-locked storage container. Works by position ... not access levels"
 /obj/secloset/name = "Security closet"
 /obj/meteor
@@ -223,6 +235,7 @@ var/shuttles = list()
 	new /obj/item/weapon/clothing/shoes/brown(src)
 	new /obj/item/weapon/clothing/suit/armor(src)
 	new /obj/item/weapon/clothing/head/helmet(src)
+	new /obj/item/weapon/clothing/glasses/sunglasses(src)
 /obj/secloset/highsec
 	allowed = "Captain,Head of Personnel,Head of Research"
 	name = "Experimental Technology"
@@ -235,6 +248,7 @@ var/shuttles = list()
 	new /obj/item/weapon/storage/id_kit(src)
 	new /obj/item/weapon/clothing/under/green(src)
 	new /obj/item/weapon/clothing/shoes/brown(src)
+	new /obj/item/weapon/clothing/glasses/sunglasses(src)
 /obj/secloset/animal
 	name = "Animal Control"
 	allowed = null
@@ -857,12 +871,79 @@ var/shuttles = list()
 	icon_state = "bed"
 	anchored = 1
 /obj/stool/bed/attackby(obj/W, mob/user)
+/atom/movable/layer = 3
+
+
+/obj/stool/chair/attackby(obj/W, mob/user)
+	..()
+	if(istype(W, /obj/item/weapon/assembly/shock_kit))
+		var/E = new /obj/stool/chair/e_chair(loc)
+		E:dir = dir
+		E:part1 = W
+		W:loc = E
+		W:master = E
+		user:u_equip(W)
+		W:layer = initial(W:layer)
+		del(src)
+/obj/stool/chair/e_chair
+	icon_state = "e_chair0"
+	var/atom/movable/overlay/overl
+	name = "electrified chair"
+	var/on = 0
+/obj/stool/chair/e_chair/New()
+	overl = new /atom/movable/overlay(loc)
+	overl:icon = 'Icons.dmi'
+	overl:icon_state = "e_chairo0"
+	overl:layer = 5
+	overl:name = "electrified chair"
+	overl:master = src
+/obj/stool
+	icon = 'Icons.dmi'
+/obj/stool/chair/e_chair/Del()
+	del(overl)
+	..()
+
 /obj/stool/chair
 	icon_state = "chair"
+	var/status = 0
 	anchored = 1
+/obj/stool/chair/e_chair/attackby(obj/W, mob/user)
+	if(istype(W, /obj/item/weapon/wrench))
+		var/C = new /obj/stool/chair(loc)
+		C:dir = dir
+		part1:loc = loc
+		part1:master = null
+		part1 = null
+		del(src)
+/obj/stool/chair/e_chair/verb/toggle_power()
+	set src in oview(1)
+	if(usr.stat || (usr.handcuffed || (!usr.canmove || usr.lying))) return
+	on = !on
+	icon_state = "e_chair[on]"
+	overl:icon_state = "e_chairo[on]"
+/obj/stool/chair/e_chair{var/part1; var/last_time = 1}
+/obj/stool/chair/e_chair/proc/shock()
+	if(!on) return
+	if(last_time + 50 > world.time) return
+	last_time = world.time
+	flick("e_chairs", src)
+	flick("e_chairos", overl)
+	for(var/mob/M in src.loc)
+		var/d = min(120, M:health + 120)
+		M:fireloss += d
+		M:health -= d
+		M:stunned = 600
+		M << "\red<B>You feel a deep shock curse through your body!</B>"
+	for(var/mob/M in view(src))
+		if(!M:blinded)
+			M << "\red The electric chair went off!"
+		else
+			M << "\red You hear a deep sharp shock."
+
 /obj/stool/chair/ex_act(severity)
-	for(var/mob/M in loc)
-		M:buckled = null
+	if(severity < 4)
+		for(var/mob/M in loc)
+			M:buckled = null
 	switch(severity)
 		if(1)
 			del(src)
@@ -940,8 +1021,10 @@ var/shuttles = list()
 	var/a_filter = 0
 	var/fb_filter = 0
 	var/h_filter = 0
+	var/s_fire = 0
 /obj/item/weapon/clothing/head/helmet
 	icon_state = "helmet"
+	s_istate = "helmet"
 /obj/item/weapon/clothing/head/wig
 /obj/item/weapon/clothing/head/bio_hood
 	icon_state = "bio_hood"
@@ -956,11 +1039,13 @@ var/shuttles = list()
 			flick("[t]", src)
 			spawn(14)
 				del(src)
-/obj/item/weapon/clothing/head/sp_hood
-	icon_state = "sp_hood"
+/obj/item/weapon/clothing/head/s_helmet
+	icon_state = "s_helmet"
 	flags = 6
-/obj/item/weapon/clothing/head/sp_hood/burn(fi_amount)
-	if(fi_amount > 50000)
+	s_istate = "s_helmet"
+	s_fire = 56250
+/obj/item/weapon/clothing/head/s_helmet/burn(fi_amount)
+	if(fi_amount > 75000)
 		spawn(0)
 			var/t = icon_state
 			icon_state = ""
@@ -1013,6 +1098,11 @@ var/shuttles = list()
 	name = "Optical Meson Scanner"
 	icon_state = "m_glasses"
 	s_istate = "glasses"
+/obj/item/weapon/clothing/glasses/sunglasses
+	name = "Sunglasses"
+	icon_state = "s_glasses"
+	s_istate = "s_glasses"
+	desc = "Strangely ancient technology used to help provide rudimentary eye cover. Enhanced shielding blocks many flashes."
 /obj/item/weapon/clothing/glasses/regular
 	s_istate = "glasses"
 	name = "Prescription Glasses"
@@ -1126,18 +1216,19 @@ var/shuttles = list()
 	s_istate = "fire_suit"
 	icon_state = "firesuit"
 	flags = 10
+	s_fire = 75000
 /obj/item/weapon/tank
 	var/maximum
 	var/obj/substance/gas/gas
 	var/i_used = 200
-	icon = 'turfs2.dmi'
 	flags = 67
 	weight = 25
 	force = 5
 	throwforce = 10
 	throwspeed = 4
+
 /obj/item/weapon/clothing/suit/firesuit/burn(fi_amount)
-	if(fi_amount > 50000)
+	if(fi_amount > 75000)
 		spawn(0)
 			var/t = icon_state
 			icon_state = ""
@@ -1148,6 +1239,7 @@ var/shuttles = list()
 /obj/item/weapon/clothing/suit/armor
 	icon_state = "armor"
 	s_istate = "armor"
+	s_fire = 18750
 /obj/item/weapon/clothing/suit/robot_suit
 	fb_filter = 9
 	a_filter = 9
@@ -1155,6 +1247,7 @@ var/shuttles = list()
 	icon_state = "ro_suit"
 	s_istate = "ro_suit"
 	flags = 10
+	s_fire = 18750
 /obj/item/weapon/clothing/suit/bio_suit
 	fb_filter = 9
 	a_filter = 9
@@ -1175,11 +1268,12 @@ var/shuttles = list()
 	fb_filter = 6
 	h_filter = 6
 	a_filter = 4
-	icon_state = "sp_suit"
-	s_istate = "sp_suit"
+	icon_state = "s_suit"
+	s_istate = "s_suit"
 	flags = 10
+	s_fire = 67500
 /obj/item/weapon/clothing/suit/sp_suit/burn(fi_amount)
-	if(fi_amount > 50000)
+	if(fi_amount > 75000)
 		spawn(0)
 			var/t = icon_state
 			icon_state = ""
@@ -1215,9 +1309,10 @@ var/shuttles = list()
 	fb_filter = 5
 	a_filter = 6
 	s_istate = "gas_mask"
+	s_fire = 75000
 	icon_state = "mask"
 /obj/item/weapon/clothing/mask/gasmask/burn(fi_amount)
-	if(fi_amount > 50000)
+	if(fi_amount > 75000)
 		spawn(0)
 			var/t = icon_state
 			icon_state = ""
@@ -1282,13 +1377,13 @@ var/shuttles = list()
 
 /obj/item/weapon/tank/attack_self(mob/user)
 	user:machine = src
-	var/dat = {"<PRE><B>Tank</B>
-<FONT color = 'blue'><B>Contains/Capacity</B> [gas:tot_gas()] / [maximum]</FONT>
-Interals Valve: <A href='?src=\ref[src];stat=1'>[loc == user && user:internal == src ? "Stop" : "Restore"] Gas Flow</A>
-\t<A href='?src=\ref[src];cp=-50'>-</A> <A href='?src=\ref[src];cp=-5'>-</A> <A href='?src=\ref[src];cp=-1'>-</A> [i_used] <A href='?src=\ref[src];cp=1'>+</A> <A href='?src=\ref[src];cp=5'>+</A> <A href='?src=\ref[src];cp=50'>+</A>
-
+	var/dat = {"<TT><B>Tank</B><BR>
+<FONT color = 'blue'><B>Contains/Capacity</B> [gas:tot_gas()] / [maximum]</FONT><BR>
+Interals Valve: <A href='?src=\ref[src];stat=1'>[loc == user && user:internal == src ? "Stop" : "Restore"] Gas Flow</A><BR>
+\t<A href='?src=\ref[src];cp=-50'>-</A> <A href='?src=\ref[src];cp=-5'>-</A> <A href='?src=\ref[src];cp=-1'>-</A> [i_used] <A href='?src=\ref[src];cp=1'>+</A> <A href='?src=\ref[src];cp=5'>+</A> <A href='?src=\ref[src];cp=50'>+</A><BR>
+<BR>
 <A href='?src=\ref[user];mach_close=tank'>Close</A>
-</PRE>"}
+</TT>"}
 	user << browse(dat, "window=tank;size=600x300")
 
 
@@ -1349,10 +1444,19 @@ Interals Valve: <A href='?src=\ref[src];stat=1'>[loc == user && user:internal ==
 		M:t_oxygen = 1
 /obj/item/weapon/tank/attack(mob/M, mob/user)
 	..()
-	if(prob(60) && M:stat < 2)
+	if(prob(30) && M:stat < 2)
+		var/H = M
+		if(istype(H, /mob/human) && (istype(H, /obj/item/weapon/clothing/head/helmet) && prob(80)))
+			M << "\red The helmet protects you from being hit hard in the head!"
+			return
 		var/time = rand(10, 120)
-		if(M:paralysis < time)
-			M:paralysis = time
+		if(prob(90))
+			if(M:paralysis < time)
+				M:paralysis = time
+		else
+			if(M:stunned < time)
+				M:stunned = time
+
 		M:stat = 1
 		for(var/mob/O in view(M))
 			if(O:client && !O:blinded)
@@ -1379,6 +1483,35 @@ Interals Valve: <A href='?src=\ref[src];stat=1'>[loc == user && user:internal ==
 /obj/item/weapon/tank/oxygentank/New()
 	..()
 	gas:oxygen = maximum
+/obj/item/weapon/tank/jetpack
+	maximum = 60000
+	w_class = 4
+	icon_state = "jetpack0"
+	s_istate = "jetpack"
+	var/on = 0
+/obj/item/weapon/tank/jetpack/New()
+	..()
+	gas:oxygen = maximum
+
+/obj/item/weapon/tank/jetpack/verb/toggle()
+	on = !on
+	icon_state = "jetpack[on]"
+/obj/item/weapon/tank/jetpack/proc/allow_thrust(num, mob/user)
+	if(!on) return 0
+	if(num < 1 || gas:tot_gas() < num) return 0
+	var/obj/substance/gas/G = new /obj/substance/gas()
+	G:transfer_from(gas, num)
+	if(G:oxygen >= 100) return 1
+	if(G:plasma > 10)
+		if(user)
+			var/d = G:plasma / 2
+			d = min(abs(user:health + 100), d, 25)
+			user:fireloss += d
+			user:health -= d
+		return G:oxygen >= 75 ? 0.5 : 0
+	else if(G:oxygen >= 75) return 0.5
+	else return 0
+	del(G)
 /obj/item/weapon/tank/anesthetic
 	icon_state = "an_tank"
 	maximum = 30000
@@ -1390,8 +1523,34 @@ Interals Valve: <A href='?src=\ref[src];stat=1'>[loc == user && user:internal ==
 	icon_state = "plasma"
 	maximum = 17500
 /obj/item/weapon/tank/plasmatank/proc/ignite()
-	if(gas:plasma < 17500 || gas:temperature < 500) return
-	var/T = loc
+	if(gas:plasma < 17500 || gas:temperature < 500)
+	else
+		var/turf/T = get_turf(loc)
+		T:poison += gas:plasma
+		T:firelevel = T:poison
+		T:res_vars()
+		if(gas:temperature > 450 && gas:plasma == 17500)
+			var/sw = locate(max(T:x - 4, 1), max(T:y - 4, 1), T:z)
+			var/ne = locate(min(T:x + 4, world.maxx), min(T:y + 4, world.maxy), T:z)
+			for(var/turf/U as turf in block(sw, ne))
+				var/zone = 4
+				if(U:y <= T:y + 1 && (U:y >= T:y - 1 && (U:x <= T:x + 2 && U:x >= T:x - 2))) zone = 3
+				if(U:y <= T:y + 1 && (U:y >= T:y - 1 && (U:x <= T:x + 1 && U:x >= T:x - 1))) zone = 2
+				for(var/atom/A in U)
+					A:ex_act(zone)
+				U:ex_act(zone)
+		else if(gas:temperature > 300 && gas:plasma == 17500)
+			var/sw = locate(max(T:x - 4, 1), max(T:y - 4, 1), T:z)
+			var/ne = locate(min(T:x + 4, world.maxx), min(T:y + 4, world.maxy), T:z)
+			for(var/turf/U as turf in block(sw, ne))
+				var/zone = 4
+				if(U:y <= T:y + 2 && (U:y >= T:y - 2 && (U:x <= T:x + 2 && U:x >= T:x - 2))) zone = 3
+				for(var/atom/A in U)
+					A:ex_act(zone)
+				U:ex_act(zone)
+		del(master)
+		del(src)
+	var/turf/T = loc
 	while(!istype(T, /turf)) T = T:loc
 	master:loc = null
 	for(var/mob/M in range(T))
@@ -1412,17 +1571,13 @@ Interals Valve: <A href='?src=\ref[src];stat=1'>[loc == user && user:internal ==
 	var/u_max = m_range * 4
 	var/sw = locate(max(T:x - u_max, 1), max(T:y - u_max, 1), T:z)
 	var/ne = locate(min(T:x + u_max, world.maxx), min(T:y + u_max, world.maxy), T:z)
-	for(var/U as turf in block(sw, ne))
+	for(var/turf/U as turf in block(sw, ne))
 		var/zone = 4
 		if(U:y <= T:y + max && (U:y >= T:y - max && (U:x <= T:x + max && U:x >= T:x - max))) zone = 3
 		if(U:y <= T:y + med && (U:y >= T:y - med && (U:x <= T:x + med && U:x >= T:x - med))) zone = 2
 		if(U:y <= T:y + min && (U:y >= T:y - min && (U:x <= T:x + min && U:x >= T:x - min))) zone = 1
-		if(zone == 4)
-			for(var/mob/A in U)
-				flick("flash", A:flash)
-		else
-			for(var/atom/A in U)
-				A:ex_act(zone)
+		for(var/atom/A in U)
+			A:ex_act(zone)
 		U:ex_act(zone)
 
 
@@ -1433,6 +1588,7 @@ Interals Valve: <A href='?src=\ref[src];stat=1'>[loc == user && user:internal ==
 
 
 	del(master)
+	del(src)
 /obj/item/weapon/tank/plasmatank/attackby(obj/W, mob/user)
 	if(istype(W, /obj/item/weapon/assembly/rad_ignite))
 		var/S = W
@@ -1534,11 +1690,11 @@ Interals Valve: <A href='?src=\ref[src];stat=1'>[loc == user && user:internal ==
 		else d2 = "<A href='?src=\ref[src];time=1'>Initiate Time Lock</A>"
 		var/second = time % 60
 		var/minute = (time - second) / 60
-		var/dat = {"<HTML><HEAD></HEAD><BODY><PRE><B>Fire alarm</B> [d1]
+		var/dat = {"<HTML><HEAD></HEAD><BODY><TT><B>Fire alarm</B> [d1]
 <HR>
-Timer System: [d2]
+Timer System: [d2]<BR>
 Time Left: [minute ? "[minute]:" : null][second] <A href='?src=\ref[src];tp=-30'>-</A> <A href='?src=\ref[src];tp=-1'>-</A> <A href='?src=\ref[src];tp=1'>+</A> <A href='?src=\ref[src];tp=30'>+</A>
-</PRE></BODY></HTML>"}
+</TT></BODY></HTML>"}
 		user << browse(dat, "window=firealarm")
 	else
 		A = A:loc
@@ -1548,11 +1704,11 @@ Time Left: [minute ? "[minute]:" : null][second] <A href='?src=\ref[src];tp=-30'
 		else d2 = "<A href='?src=\ref[src];time=1'>[stars("Initiate Time Lock")]</A>"
 		var/second = time % 60
 		var/minute = (time - second) / 60
-		var/dat = {"<HTML><HEAD></HEAD><BODY><PRE><B>[stars("Fire alarm")]</B> [d1]
+		var/dat = {"<HTML><HEAD></HEAD><BODY><TT><B>[stars("Fire alarm")]</B> [d1]
 <HR>
-Timer System: [d2]
+Timer System: [d2]<BR>
 Time Left: [minute ? "[minute]:" : null][second] <A href='?src=\ref[src];tp=-30'>-</A> <A href='?src=\ref[src];tp=-1'>-</A> <A href='?src=\ref[src];tp=1'>+</A> <A href='?src=\ref[src];tp=30'>+</A>
-</PRE></BODY></HTML>"}
+</TT></BODY></HTML>"}
 		user << browse(dat, "window=firealarm")
 /obj/machinery/firealarm/Topic(href, href_list)
 	if(usr.stat) return
@@ -1664,6 +1820,24 @@ Time Left: [minute ? "[minute]:" : null][second] <A href='?src=\ref[src];tp=-30'
 	return CheckPass(attacker, target)
 /obj/machinery/door/window/attack_from(mob/attacker, target as mob|obj|turf|area)
 	return CheckExit(attacker, target)
+/obj/machinery/door/false_wall
+	name = "wall"
+	icon = 'Doorf.dmi'
+/obj/machinery/door/false_wall/New()
+	verbs -= /atom/movable/verb/pull
+/obj/machinery/door/false_wall/examine()
+	usr << "It looks like a regular wall"
+/obj/machinery/door/false_wall/attack_hand(mob/user)
+	if(density)
+		if(prob(25)) open()
+		else user << "\blue You push the wall but nothing happens!"
+	else close()
+/obj/machinery/door/false_wall/attackby(obj/S, mob/user)
+	if(istype(S, /obj/item/weapon/screwdriver))
+		new /obj/item/weapon/sheet/metal(src)
+		new /obj/d_girders(src)
+		del(src)
+	else ..()
 /obj/machinery/door/airlock
 	var/blocked
 	var/powered = 1
@@ -1682,12 +1856,12 @@ Time Left: [minute ? "[minute]:" : null][second] <A href='?src=\ref[src];tp=-30'
 		user:machine = src
 		lbl1
 		var/t1 = {"<B>Access Panel</B><br>
-Orange Wire: [wires & 256 ? "<A href='?src=\ref[src];wires=256'>Cut Wire</A>" : "<A href='?src=\ref[src];wires=4'>Mend Wire</A>"]<br>
-Dark Red Wire:   [wires & 128 ? "<A href='?src=\ref[src];wires=128'>Cut Wire</A>" : "<A href='?src=\ref[src];wires=2'>Mend Wire</A>"]<br>
-White Wire:  [wires & 64 ? "<A href='?src=\ref[src];wires=64'>Cut Wire</A>" : "<A href='?src=\ref[src];wires=1'>Mend Wire</A>"]<br>
-Yellow Wire: [wires & 32 ? "<A href='?src=\ref[src];wires=32'>Cut Wire</A>" : "<A href='?src=\ref[src];wires=4'>Mend Wire</A>"]<br>
-Red Wire:   [wires & 16 ? "<A href='?src=\ref[src];wires=16'>Cut Wire</A>" : "<A href='?src=\ref[src];wires=2'>Mend Wire</A>"]<br>
-Blue Wire:  [wires & 8 ? "<A href='?src=\ref[src];wires=8'>Cut Wire</A>" : "<A href='?src=\ref[src];wires=1'>Mend Wire</A>"]<br>
+Orange Wire: [wires & 256 ? "<A href='?src=\ref[src];wires=256'>Cut Wire</A>" : "<A href='?src=\ref[src];wires=256'>Mend Wire</A>"]<br>
+Dark Red Wire:   [wires & 128 ? "<A href='?src=\ref[src];wires=128'>Cut Wire</A>" : "<A href='?src=\ref[src];wires=128'>Mend Wire</A>"]<br>
+White Wire:  [wires & 64 ? "<A href='?src=\ref[src];wires=64'>Cut Wire</A>" : "<A href='?src=\ref[src];wires=64'>Mend Wire</A>"]<br>
+Yellow Wire: [wires & 32 ? "<A href='?src=\ref[src];wires=32'>Cut Wire</A>" : "<A href='?src=\ref[src];wires=32'>Mend Wire</A>"]<br>
+Red Wire:   [wires & 16 ? "<A href='?src=\ref[src];wires=16'>Cut Wire</A>" : "<A href='?src=\ref[src];wires=16'>Mend Wire</A>"]<br>
+Blue Wire:  [wires & 8 ? "<A href='?src=\ref[src];wires=8'>Cut Wire</A>" : "<A href='?src=\ref[src];wires=8'>Mend Wire</A>"]<br>
 Green Wire: [wires & 4 ? "<A href='?src=\ref[src];wires=4'>Cut Wire</A>" : "<A href='?src=\ref[src];wires=4'>Mend Wire</A>"]<br>
 Grey Wire:   [wires & 2 ? "<A href='?src=\ref[src];wires=2'>Cut Wire</A>" : "<A href='?src=\ref[src];wires=2'>Mend Wire</A>"]<br>
 Black Wire:  [wires & 1 ? "<A href='?src=\ref[src];wires=1'>Cut Wire</A>" : "<A href='?src=\ref[src];wires=1'>Mend Wire</A>"]<br>
@@ -2032,11 +2206,13 @@ Black Wire:  [wires & 1 ? "<A href='?src=\ref[src];wires=1'>Cut Wire</A>" : "<A 
 	density = 1
 	weight = 25
 	anchored = 1
+/turf/station/wall/var/state = 2
+/turf/station/wall/examine()
+	usr << "It looks like a regular wall."
 /turf/station/wall
 	icon = 'wall.dmi'
 	opacity = 1
 	density = 1
-	var/state = 2
 	updatecell = 0
 /turf/station/wall/ex_act(severity)
 	switch(severity)
@@ -2060,7 +2236,7 @@ Black Wire:  [wires & 1 ? "<A href='?src=\ref[src];wires=1'>Cut Wire</A>" : "<A 
 				new /obj/item/weapon/sheet/metal(F)
 				new /obj/item/weapon/sheet/metal(F)
 		if(3)
-			if(prob(50))
+			if(prob(25))
 				opacity = 0
 				updatecell = 1
 				intact = 0
@@ -2072,6 +2248,8 @@ Black Wire:  [wires & 1 ? "<A href='?src=\ref[src];wires=1'>Cut Wire</A>" : "<A 
 	if(state == 1)
 		icon_state = "girder"
 	else icon_state = ""
+/turf/station/wall/attack_hand(mob/user)
+	user << "\blue You push the wall but nothing happens!"
 /turf/station/wall/attackby(obj/W, mob/user)
 	if(!istype(user, /mob/human))
 		user << "\red You don't have the dexterity to do this!"
@@ -2087,6 +2265,18 @@ Black Wire:  [wires & 1 ? "<A href='?src=\ref[src];wires=1'>Cut Wire</A>" : "<A 
 			var/F = new /turf/station/floor(locate(x, y, z))
 			F:oxygen = 1000
 			new /obj/item/weapon/sheet/metal(F)
+			new /obj/item/weapon/sheet/metal(F)
+	else if(istype(W, /obj/item/weapon/screwdriver) && state == 1)
+		var/T = user:loc
+		if(!istype(T, /turf)) return
+		user << "\blue Now dislodging girders."
+		sleep(100)
+		if(!istype(src, /turf/station/wall)) return
+		if(user:loc == T && (state == 1 && user:equipped() == W))
+			state = 0
+			var/F = new /turf/station/floor(locate(x, y, z))
+			F:oxygen = 1000
+			new /obj/d_girders(F)
 			new /obj/item/weapon/sheet/metal(F)
 	else if(istype(W, /obj/item/weapon/weldingtool) && state == 2)
 		var/T = user:loc
@@ -2153,10 +2343,11 @@ Black Wire:  [wires & 1 ? "<A href='?src=\ref[src];wires=1'>Cut Wire</A>" : "<A 
 /turf/station/floor/attackby(obj/C, mob/user)
 	if(istype(C, /obj/item/weapon/crowbar))
 		if(health > 100)
+			health = 100
 			burnt = 1
 			intact = 0
-			health = 100
 			new /obj/item/weapon/tile(src)
+			icon_state = "Floor[burnt ? "1" : ""]"
 	else if(istype(C, /obj/item/weapon/tile))
 		if(health <= 100)
 			intact = 1
@@ -2213,10 +2404,10 @@ Black Wire:  [wires & 1 ? "<A href='?src=\ref[src];wires=1'>Cut Wire</A>" : "<A 
 	del(src)
 /obj/dispenser/attack_hand(mob/user)
 	user:machine = src
-	var/dat = {"<PRE><B>Loaded Tank Dispensing Unit</B>
-<FONT color = 'blue'><B>Oxygen</B>: [o2tanks]</FONT> [o2tanks ? "<A href='?src=\ref[src];oxygen=1'>Dispense</A>" : "empty"]
-<FONT color = 'orange'><B>Plasma</B>: [pltanks]</FONT> [pltanks ? "<A href='?src=\ref[src];plasma=1'>Dispense</A>" : "empty"]
-</PRE>"}
+	var/dat = {"<TT><B>Loaded Tank Dispensing Unit</B><BR>
+<FONT color = 'blue'><B>Oxygen</B>: [o2tanks]</FONT> [o2tanks ? "<A href='?src=\ref[src];oxygen=1'>Dispense</A>" : "empty"]<BR>
+<FONT color = 'orange'><B>Plasma</B>: [pltanks]</FONT> [pltanks ? "<A href='?src=\ref[src];plasma=1'>Dispense</A>" : "empty"]<BR>
+</TT>"}
 	user << browse(dat, "window=dispenser")
 /obj/dispenser/Topic(href, href_list)
 	if(usr.stat) return

@@ -39,7 +39,7 @@
 				var/t = t_per
 				if(t_per > t2)
 					t = t2
-				holding:gas:transfer_to(gas, t)
+				holding:gas:transfer_from(gas, t)
 			else
 				t_status = 3
 		if(2)
@@ -49,14 +49,14 @@
 				var/t = t_per
 				if(t_per > t2)
 					t = t2
-				gas:transfer_to(holding:gas, t)
+				gas:transfer_from(holding:gas, t)
 			else
 				t_status = 3
 	if(c_status == 1)
 		var/C = locate(/obj/machinery/connector) in loc
 		if(C)
 			var/obj/substance/gas/G = new /obj/substance/gas()
-			G:transfer_to(gas, c_per)
+			G:transfer_from(gas, c_per)
 			spawn(0) C:receive_gas(G, null)
 		else c_status = 0
 	for(var/mob/M in view(1, src))
@@ -90,17 +90,17 @@
 		if(3)
 			ct = "<A href='?src=\ref[src];c=1'>Release</A> <A href='?src=\ref[src];c=2'>Accept</A> Stopped"
 		else ct = "Disconnected"
-	var/dat = {"<PRE><B>Canister Valves</B>
-<FONT color = 'blue'><B>Contains/Capacity</B> [gas:tot_gas()] / [maximum]</FONT>
-Upper Valve Status: [tt][holding ? "<BR><A href='?src=\ref[src];tank=1'>Tank ([holding:gas:tot_gas()]</A>)" : null]
-\t<A href='?src=\ref[src];tp=-50'>-</A> <A href='?src=\ref[src];tp=-5'>-</A> <A href='?src=\ref[src];tp=-1'>-</A> [t_per] <A href='?src=\ref[src];tp=1'>+</A> <A href='?src=\ref[src];tp=5'>+</A> <A href='?src=\ref[src];tp=50'>+</A>
-Heater Status: [ht] - [gas:tot_gas() ? gas:temperature : 60]
-\tTrg Tmp: <A href='?src=\ref[src];ht=-50'>-</A> <A href='?src=\ref[src];ht=-5'>-</A> <A href='?src=\ref[src];ht=-1'>-</A> [h_tar] <A href='?src=\ref[src];ht=1'>+</A> <A href='?src=\ref[src];ht=5'>+</A> <A href='?src=\ref[src];ht=50'>+</A>
-Pipe Valve Status: [ct]
-\t<A href='?src=\ref[src];cp=-50'>-</A> <A href='?src=\ref[src];cp=-5'>-</A> <A href='?src=\ref[src];cp=-1'>-</A> [c_per] <A href='?src=\ref[src];cp=1'>+</A> <A href='?src=\ref[src];cp=5'>+</A> <A href='?src=\ref[src];cp=50'>+</A>
-
-<A href='?src=\ref[user];mach_close=canister'>Close</A>
-</PRE>"}
+	var/dat = {"<TT><B>Canister Valves</B><BR>
+<FONT color = 'blue'><B>Contains/Capacity</B> [gas:tot_gas()] / [maximum]</FONT><BR>
+Upper Valve Status: [tt][holding ? "<BR><A href='?src=\ref[src];tank=1'>Tank ([holding:gas:tot_gas()]</A>)" : null]<BR>
+\t<A href='?src=\ref[src];tp=-50'>-</A> <A href='?src=\ref[src];tp=-5'>-</A> <A href='?src=\ref[src];tp=-1'>-</A> [t_per] <A href='?src=\ref[src];tp=1'>+</A> <A href='?src=\ref[src];tp=5'>+</A> <A href='?src=\ref[src];tp=50'>+</A><BR>
+Heater Status: [ht] - [gas:tot_gas() ? gas:temperature : 60]<BR>
+\tTrg Tmp: <A href='?src=\ref[src];ht=-50'>-</A> <A href='?src=\ref[src];ht=-5'>-</A> <A href='?src=\ref[src];ht=-1'>-</A> [h_tar] <A href='?src=\ref[src];ht=1'>+</A> <A href='?src=\ref[src];ht=5'>+</A> <A href='?src=\ref[src];ht=50'>+</A><BR>
+Pipe Valve Status: [ct]<BR>
+\t<A href='?src=\ref[src];cp=-50'>-</A> <A href='?src=\ref[src];cp=-5'>-</A> <A href='?src=\ref[src];cp=-1'>-</A> [c_per] <A href='?src=\ref[src];cp=1'>+</A> <A href='?src=\ref[src];cp=5'>+</A> <A href='?src=\ref[src];cp=50'>+</A><BR>
+<BR>
+<A href='?src=\ref[user];mach_close=canister'>Close</A><BR>
+</TT>"}
 	user << browse(dat, "window=canister;size=600x300")
 
 
@@ -202,7 +202,7 @@ Pipe Valve Status: [ct]
 				var/t = t_per
 				if(t_per > t2)
 					t = t2
-				holding:gas:transfer_to(gas, t)
+				holding:gas:transfer_from(gas, t)
 			else if(T)
 				var/t1 = gas:tot_gas()
 				var/t2 = t1
@@ -217,14 +217,14 @@ Pipe Valve Status: [ct]
 				var/t = t_per
 				if(t_per > t2)
 					t = t2
-				gas:transfer_to(holding:gas, t)
+				gas:transfer_from(holding:gas, t)
 			else
 				t_status = 3
 	if(c_status == 1)
 		var/C = locate(/obj/machinery/connector) in loc
 		if(C)
 			var/obj/substance/gas/G = new /obj/substance/gas()
-			G:transfer_to(gas, c_per)
+			G:transfer_from(gas, c_per)
 			spawn(0) C:receive_gas(G, null)
 		else c_status = 0
 	for(var/mob/M in view(1, src))
@@ -264,16 +264,16 @@ Pipe Valve Status: [ct]
 		if(3)
 			ct = "<A href='?src=\ref[src];c=1'>Release</A> <A href='?src=\ref[src];c=2'>Accept</A> Stopped"
 		else ct = "Disconnected"
-	var/dat = {"<PRE><B>Canister Valves</B>
-<FONT color = 'blue'><B>Contains/Capacity</B> [gas:tot_gas()] / [maximum]</FONT>
-Upper Valve Status: [tt]
-\t[holding ? "<A href='?src=\ref[src];tank=1'>Tank ([holding:gas:tot_gas()]</A>)" : null]
-\t<A href='?src=\ref[src];tp=-50'>-</A> <A href='?src=\ref[src];tp=-5'>-</A> <A href='?src=\ref[src];tp=-1'>-</A> [t_per] <A href='?src=\ref[src];tp=1'>+</A> <A href='?src=\ref[src];tp=5'>+</A> <A href='?src=\ref[src];tp=50'>+</A>
-Pipe Valve Status: [ct]
-\t<A href='?src=\ref[src];cp=-50'>-</A> <A href='?src=\ref[src];cp=-5'>-</A> <A href='?src=\ref[src];cp=-1'>-</A> [c_per] <A href='?src=\ref[src];cp=1'>+</A> <A href='?src=\ref[src];cp=5'>+</A> <A href='?src=\ref[src];cp=50'>+</A>
-
-<A href='?src=\ref[user];mach_close=canister'>Close</A>
-</PRE>"}
+	var/dat = {"<TT><B>Canister Valves</B><BR>
+<FONT color = 'blue'><B>Contains/Capacity</B> [gas:tot_gas()] / [maximum]</FONT><BR>
+Upper Valve Status: [tt]<BR>
+\t[holding ? "<A href='?src=\ref[src];tank=1'>Tank ([holding:gas:tot_gas()]</A>)" : null]<BR>
+\t<A href='?src=\ref[src];tp=-50'>-</A> <A href='?src=\ref[src];tp=-5'>-</A> <A href='?src=\ref[src];tp=-1'>-</A> [t_per] <A href='?src=\ref[src];tp=1'>+</A> <A href='?src=\ref[src];tp=5'>+</A> <A href='?src=\ref[src];tp=50'>+</A><BR>
+Pipe Valve Status: [ct]<BR>
+\t<A href='?src=\ref[src];cp=-50'>-</A> <A href='?src=\ref[src];cp=-5'>-</A> <A href='?src=\ref[src];cp=-1'>-</A> [c_per] <A href='?src=\ref[src];cp=1'>+</A> <A href='?src=\ref[src];cp=5'>+</A> <A href='?src=\ref[src];cp=50'>+</A><BR>
+<BR>
+<A href='?src=\ref[user];mach_close=canister'>Close</A><BR>
+</TT>"}
 	user << browse(dat, "window=canister;size=600x300")
 
 

@@ -168,10 +168,10 @@
 
 /obj/item/weapon/infra_sensor/attack_self(mob/user)
 	user:machine = src
-	var/dat = {"<PRE><B>Infrared Sensor</B>
+	var/dat = {"<TT><B>Infrared Sensor</B>
 <B>Passive Emitter</B>: [passive ? "<A href='?src=\ref[src];passive=0'>On</A>" : "<A href='?src=\ref[src];passive=1'>Off</A>"]
 <B>Active Emitter</B>: <A href='?src=\ref[src];active=0'>Burst Fire</A>
-</PRE>"}
+</TT>"}
 	user << browse(dat, "window=infra_sensor")
 /obj/item/weapon/infra_sensor/Topic(href, href_list)
 	if(usr.stat) return
@@ -260,10 +260,10 @@
 
 /obj/item/weapon/infra/attack_self(mob/user)
 	user:machine = src
-	var/dat = {"<PRE><B>Infrared Laser</B>
+	var/dat = {"<TT><B>Infrared Laser</B>
 <B>Status</B>: [state ? "<A href='?src=\ref[src];state=0'>On</A>" : "<A href='?src=\ref[src];state=1'>Off</A>"]
 <B>Visibility</B>: [visible ? "<A href='?src=\ref[src];visible=0'>Visible</A>" : "<A href='?src=\ref[src];visible=1'>Invisible</A>"]
-</PRE>"}
+</TT>"}
 	user << browse(dat, "window=infra")
 /obj/item/weapon/infra/Topic(href, href_list)
 	if(usr.stat) return
@@ -376,10 +376,10 @@
 	user:machine = src
 	var/second = time % 60
 	var/minute = (time - second) / 60
-	var/dat = {"<PRE><B>Timing Unit</B>
+	var/dat = {"<TT><B>Timing Unit</B>
 [timing ? "<A href='?src=\ref[src];time=0'>Timing</A>" : "<A href='?src=\ref[src];time=1'>Not Timing</A>"] [minute]:[second]
 <A href='?src=\ref[src];tp=-30'>-</A> <A href='?src=\ref[src];tp=-1'>-</A> <A href='?src=\ref[src];tp=1'>+</A> <A href='?src=\ref[src];tp=30'>+</A>
-</PRE>"}
+</TT>"}
 	user << browse(dat, "window=timer")
 /obj/item/weapon/timer/Topic(href, href_list)
 	if(usr.stat) return
@@ -416,6 +416,42 @@
 /obj/item/weapon/assembly
 	s_istate = "assembly"
 	w_class = 3
+
+/obj/item/weapon/assembly/shock_kit/Del()
+	del(part1)
+	del(part2)
+	..()
+/obj/item/weapon/assembly/shock_kit
+	desc = "Emits a very strong pulse when triggered."; desc = null; name = "Shock Kit"
+	icon_state = "shock_kit"
+	var/part1
+	var/part2
+	var/status = 0
+/obj/item/weapon/assembly/shock_kit/attackby(obj/W, mob/user)
+	if(istype(W, /obj/item/weapon/wrench) && !status)
+		var/T = loc
+		if(ismob(T)) T = T:loc
+		part1:loc = T
+		part2:loc = T
+		part1:master = null
+		part2:master = null
+		part1 = null
+		part2 = null
+		del(src)
+	if(!istype(W, /obj/item/weapon/screwdriver)) return
+	status = !status
+	if(status)
+		user << "\blue The shock pack is now secured!"
+	else user << "\blue The shock pack is now unsecured!"
+/obj/item/weapon/assembly/shock_kit/attack_self(mob/user)
+	part1:attack_self(user, status)
+	part2:attack_self(user, status)
+/obj/item/weapon/assembly/shock_kit/r_signal(n, source)
+	if(istype(loc, /obj/stool/chair/e_chair))
+		var/C = loc
+		C:shock()
+/obj/item/weapon/assembly/shock_kit/w_class = 5
+/obj/item/weapon/assembly/shock_kit/flags = 66
 /obj/item/weapon/assembly/rad_time/Del()
 	del(part1)
 	del(part2)
