@@ -533,9 +533,9 @@
 	var/dat = {"<TT><B>Canister Valves</B> [!alterable ? "<B>Valves are locked. Unlock with wrench!</B>" : "You can lock this interface with a wrench."]<BR>
 \t<FONT color = 'blue'><B>Contains/Capacity</B> [num2text(gas:tot_gas(), 10)] / [num2text(maximum, 10)]</FONT><BR>
 \tUpper Valve Status: [t_status == 4 ? "[at]" : "[tt]"] [holding ? "<BR>(<A href='?src=\ref[src];tank=1'>Tank ([holding:gas:tot_gas()]</A>)" : null]<BR>
-\t\t<A href='?src=\ref[src];tp=-10000'>-</A> <A href='?src=\ref[src];tp=-1000'>-</A> <A href='?src=\ref[src];tp=-100'>-</A> <A href='?src=\ref[src];tp=-1'>-</A> [t_per] <A href='?src=\ref[src];tp=1'>+</A> <A href='?src=\ref[src];tp=100'>+</A> <A href='?src=\ref[src];tp=1000'>+</A> <A href='?src=\ref[src];tp=10000'>+</A><BR>
+\t\t<A href='?src=\ref[src];tp=-[num2text(1000000, 7)]'>M</A> <A href='?src=\ref[src];tp=-10000'>-</A> <A href='?src=\ref[src];tp=-1000'>-</A> <A href='?src=\ref[src];tp=-100'>-</A> <A href='?src=\ref[src];tp=-1'>-</A> [t_per] <A href='?src=\ref[src];tp=1'>+</A> <A href='?src=\ref[src];tp=100'>+</A> <A href='?src=\ref[src];tp=1000'>+</A> <A href='?src=\ref[src];tp=10000'>+</A> <A href='?src=\ref[src];tp=[num2text(1000000, 7)]'>M</A><BR>
 \tPipe Valve Status: [ct]<BR>
-\t\t<A href='?src=\ref[src];cp=-10000'>-</A> <A href='?src=\ref[src];cp=-1000'>-</A> <A href='?src=\ref[src];cp=-100'>-</A> <A href='?src=\ref[src];cp=-1'>-</A> [c_per] <A href='?src=\ref[src];cp=1'>+</A> <A href='?src=\ref[src];cp=100'>+</A> <A href='?src=\ref[src];cp=1000'>+</A> <A href='?src=\ref[src];cp=10000'>+</A><BR>
+\t\t<A href='?src=\ref[src];cp=-[num2text(1000000, 7)]'>M</A> <A href='?src=\ref[src];cp=-10000'>-</A> <A href='?src=\ref[src];cp=-1000'>-</A> <A href='?src=\ref[src];cp=-100'>-</A> <A href='?src=\ref[src];cp=-1'>-</A> [c_per] <A href='?src=\ref[src];cp=1'>+</A> <A href='?src=\ref[src];cp=100'>+</A> <A href='?src=\ref[src];cp=1000'>+</A> <A href='?src=\ref[src];cp=10000'>+</A> <A href='?src=\ref[src];cp=[num2text(1000000, 7)]'>M</A><BR>
 <BR>
 
 <A href='?src=\ref[user];mach_close=siphon'>Close</A><BR>

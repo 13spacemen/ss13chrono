@@ -1,5 +1,56 @@
 var/world_message = "Welcome to SS13!"
+var/savefile_ver = "3"
 var/changes = {"<FONT color='blue'><B>Changes</B></FONT>
+When making bug reports make sure on post title to inclue version name!!!
+
+<B>Version 40.87(1)</B>
+	Admin System
+		Most major functions are complete.
+		<B>The reassigning and appointing functions do not work yet.</B>
+		Fixed major bug.
+	If you grabbing someone you can only walk.
+	Pretty sure dense corpses bug fixed.
+
+<B>Version 40.86</B>
+	Grabbing system- enhanced pulling
+	Make a passive grab (friendly like to rescue someone) by setting intent to grab and attacking them.
+	You can the upgrade that to an active aggressive grab which limis their movment/hand usage.
+	You can upgrade again to a headlock which allows you to ...
+		single click disamrs them and makes them lsoe their breath
+		double click tsart strangling them
+		as an added plus they work as a somewhat useful shield
+	Grabbed people can form chain and move as blobs...
+	Experiment and have fun...
+		This is beta so post plenty of bug reports and ANY reasonable suggesitons you have!!!
+
+<B>Version 40.85(1)(2)(3)</B>
+	Heaters heat 50% faster.
+		Can siphon/release like normal now...
+	Canisters/Heaters/Siphons
+		Have M s at the +/- ends which go to 0 and maximum
+	Fingerprints no longer show the UI
+		but instead use a hashing function first.
+		it actually works now
+	DNA Machines now change hair color, eye color, and gender
+	Bombs can deafen you.
+	New item slot: ears
+		New item: earmuffs- block damage from flashbangs/bombs but prevent all hearing.
+			Will have more uses in the future as a safety device
+	Escape pods will push you in the opposite direction negating the getting stuck problem
+	Fire Extinguishers vastly improved with a new spray model
+		should produce a more realistic and less laggy effect!
+		Don't forget to remove the pin before use.
+		You need 2 seconds between bursts
+	Late-joiners don't get any access levels
+	Numerous bug fixess
+	<B>Attn. Server Hosts: Delete all savefiles if you experience hexadecimal errors.</B>
+		Implemented inernal savefile vesion to prevent other types of errors.
+			it should repair the hex errors BUT it's not failsafe!
+<B>Version 40.85</B>
+	You can build a floor turf a new way by attacking the space turf
+		(no more can't build under immobile object problem!)
+	Numerous bug fixes
+
 <B>Version 40.84 (0)(1)(2)(3)(4)(5)(6)(7)(8)(9)</B>
 	Updated the air system
 		Thanks to Puzzlemaker who provided the troves of numbers involved!
@@ -162,6 +213,7 @@ Due to this they have a slight ammo thing.
 So give them to staff assistants security guards... You already got your tasers.
 
 No air in shuttle fixed, dead men breathing, and dead men DNA fixed."}
+
 var/list/bombers = list()
 
 

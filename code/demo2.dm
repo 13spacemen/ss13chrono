@@ -27,7 +27,7 @@
 	if(h_status)
 		var/t1 = gas:tot_gas()
 		if(t1 > 0 && gas:temperature < h_tar)
-			var/increase = 1000000 / t1
+			var/increase = 1500000 / t1
 			var/n_temp = gas:temperature + increase
 			gas:temperature = min(n_temp, h_tar)
 	switch(t_status)
@@ -94,11 +94,12 @@
 	var/dat = {"<TT><B>Canister Valves</B><BR>
 <FONT color = 'blue'><B>Contains/Capacity</B> [gas:tot_gas()] / [maximum]</FONT><BR>
 Upper Valve Status: [tt][holding ? "<BR><A href='?src=\ref[src];tank=1'>Tank ([holding:gas:tot_gas()]</A>)" : null]<BR>
-\t<A href='?src=\ref[src];tp=-50'>-</A> <A href='?src=\ref[src];tp=-5'>-</A> <A href='?src=\ref[src];tp=-1'>-</A> [t_per] <A href='?src=\ref[src];tp=1'>+</A> <A href='?src=\ref[src];tp=5'>+</A> <A href='?src=\ref[src];tp=50'>+</A><BR>
+\t<A href='?src=\ref[src];tp=-[num2text(1000000, 7)]'>M</A> <A href='?src=\ref[src];tp=-10000'>-</A> <A href='?src=\ref[src];tp=-1000'>-</A> <A href='?src=\ref[src];tp=-100'>-</A> <A href='?src=\ref[src];tp=-1'>-</A> [t_per] <A href='?src=\ref[src];tp=1'>+</A> <A href='?src=\ref[src];tp=100'>+</A> <A href='?src=\ref[src];tp=1000'>+</A> <A href='?src=\ref[src];tp=10000'>+</A> <A href='?src=\ref[src];tp=[num2text(1000000, 7)]'>M</A><BR>
 Heater Status: [ht] - [gas:tot_gas() ? gas:temperature : 20]<BR>
 \tTrg Tmp: <A href='?src=\ref[src];ht=-50'>-</A> <A href='?src=\ref[src];ht=-5'>-</A> <A href='?src=\ref[src];ht=-1'>-</A> [h_tar] <A href='?src=\ref[src];ht=1'>+</A> <A href='?src=\ref[src];ht=5'>+</A> <A href='?src=\ref[src];ht=50'>+</A><BR>
+<BR>
 Pipe Valve Status: [ct]<BR>
-\t<A href='?src=\ref[src];cp=-50'>-</A> <A href='?src=\ref[src];cp=-5'>-</A> <A href='?src=\ref[src];cp=-1'>-</A> [c_per] <A href='?src=\ref[src];cp=1'>+</A> <A href='?src=\ref[src];cp=5'>+</A> <A href='?src=\ref[src];cp=50'>+</A><BR>
+\t<A href='?src=\ref[src];cp=-[num2text(1000000, 7)]'>M</A> <A href='?src=\ref[src];cp=-10000'>-</A> <A href='?src=\ref[src];cp=-1000'>-</A> <A href='?src=\ref[src];cp=-100'>-</A> <A href='?src=\ref[src];cp=-1'>-</A> [c_per] <A href='?src=\ref[src];cp=1'>+</A> <A href='?src=\ref[src];cp=100'>+</A> <A href='?src=\ref[src];cp=1000'>+</A> <A href='?src=\ref[src];cp=10000'>+</A> <A href='?src=\ref[src];cp=[num2text(1000000, 7)]'>M</A><BR>
 <BR>
 <A href='?src=\ref[user];mach_close=canister'>Close</A><BR>
 </TT>"}
@@ -136,11 +137,11 @@ Pipe Valve Status: [ct]<BR>
 		else if(href_list["tp"])
 			var/tp = text2num(href_list["tp"])
 			t_per += tp
-			t_per = min(max(round(t_per), 0), 1000)
+			t_per = min(max(round(t_per), 0), 1000000)
 		else if(href_list["cp"])
 			var/cp = text2num(href_list["cp"])
 			c_per += cp
-			c_per = min(max(round(c_per), 0), 1000)
+			c_per = min(max(round(c_per), 0), 1000000)
 		else if(href_list["ht"])
 			var/cp = text2num(href_list["ht"])
 			h_tar += cp
@@ -272,9 +273,9 @@ Pipe Valve Status: [ct]<BR>
 <FONT color = 'blue'><B>Contains/Capacity</B> [num2text(gas:tot_gas(), 20)] / [num2text(maximum, 20)]</FONT><BR>
 Upper Valve Status: [tt]<BR>
 \t[holding ? "<A href='?src=\ref[src];tank=1'>Tank ([holding:gas:tot_gas()]</A>)" : null]<BR>
-\t<A href='?src=\ref[src];tp=-10000'>-</A> <A href='?src=\ref[src];tp=-1000'>-</A> <A href='?src=\ref[src];tp=-100'>-</A> <A href='?src=\ref[src];tp=-1'>-</A> [t_per] <A href='?src=\ref[src];tp=1'>+</A> <A href='?src=\ref[src];tp=100'>+</A> <A href='?src=\ref[src];tp=1000'>+</A> <A href='?src=\ref[src];tp=10000'>+</A><BR>
+\t<A href='?src=\ref[src];tp=-[num2text(1000000, 7)]'>M</A> <A href='?src=\ref[src];tp=-10000'>-</A> <A href='?src=\ref[src];tp=-1000'>-</A> <A href='?src=\ref[src];tp=-100'>-</A> <A href='?src=\ref[src];tp=-1'>-</A> [t_per] <A href='?src=\ref[src];tp=1'>+</A> <A href='?src=\ref[src];tp=100'>+</A> <A href='?src=\ref[src];tp=1000'>+</A> <A href='?src=\ref[src];tp=10000'>+</A> <A href='?src=\ref[src];tp=[num2text(1000000, 7)]'>M</A><BR>
 Pipe Valve Status: [ct]<BR>
-\t<A href='?src=\ref[src];cp=-10000'>-</A> <A href='?src=\ref[src];cp=-1000'>-</A> <A href='?src=\ref[src];cp=-100'>-</A> <A href='?src=\ref[src];cp=-1'>-</A> [c_per] <A href='?src=\ref[src];cp=1'>+</A> <A href='?src=\ref[src];cp=100'>+</A> <A href='?src=\ref[src];cp=1000'>+</A> <A href='?src=\ref[src];cp=10000'>+</A><BR>
+\t<A href='?src=\ref[src];cp=-[num2text(1000000, 7)]'>M</A> <A href='?src=\ref[src];cp=-10000'>-</A> <A href='?src=\ref[src];cp=-1000'>-</A> <A href='?src=\ref[src];cp=-100'>-</A> <A href='?src=\ref[src];cp=-1'>-</A> [c_per] <A href='?src=\ref[src];cp=1'>+</A> <A href='?src=\ref[src];cp=100'>+</A> <A href='?src=\ref[src];cp=1000'>+</A> <A href='?src=\ref[src];cp=10000'>+</A> <A href='?src=\ref[src];cp=[num2text(1000000, 7)]'>M</A><BR>
 <BR>
 <A href='?src=\ref[user];mach_close=canister'>Close</A><BR>
 </TT>"}

@@ -13,10 +13,8 @@
 	del(src)
 /obj/screen/close
 	var/obj/item/weapon/storage/master
-/obj/screen/close/attack_paw(mob/user)
-	return attack_hand(user)
-/obj/screen/close/attack_hand(mob/user)
-	master:close(user)
+/obj/screen/close/DblClick()
+	if(master) master:close(usr)
 /obj/screen/storage
 	var/master
 /obj/screen/storage/attackby(W, mob/user)
@@ -199,8 +197,8 @@
 		usr << "There is one paper in the bin."
 	else
 		usr << "There are [n] papers in the bin."
-/obj/screen/screen2
-	icon = 'screen.dmi'
+
+
 /obj/table/icon_state = "alone"
 /obj/table/ex_act(severity)
 	switch(severity)
@@ -295,10 +293,21 @@
 		if(S:active)
 			shielded = 1
 			break
+	if(locate(/obj/item/weapon/grab) in src)
+		var/safe
+		if(istype(l_hand, /obj/item/weapon/grab))
+			var/G = l_hand
+			if(G:state == 3 && get_dir(src, user) == dir)
+				safe = G:affecting
+		if(istype(r_hand, /obj/item/weapon/grab))
+			var/G = r_hand
+			if(G:state == 3 && get_dir(src, user) == dir)
+				safe = G:affecting
+		if(safe)
+			return safe:attackby(W, user)
 	if(!shielded || !W:flags & 32)
 		spawn(0)
 			W:attack(src, user)
-
 
 /atom/proc/attack_hand(mob/user)
 /atom/proc/attack_paw(mob/user)
@@ -315,7 +324,7 @@
 		for(var/mob/O in view(src))
 			if(O:client && !O:blinded)
 				O << "\red[src] has been scanned by [user] with the [W]"
-	else
+	else if(!istype(W, /obj/item/weapon/grab))
 		for(var/mob/O in view(src))
 			if(O:client && !O:blinded)
 				O << "\red<B>[src] has been hit by [user] with [W]</B>"
@@ -531,28 +540,12 @@
 	icon = 'stationobjs.dmi'
 	density = 1
 	anchored = 1
-/obj/effects/water/proc/Life()
-	if(amount > 45)
-		var/obj/effects/water/W = new /obj/effects/water(loc)
-		W:amount = amount - 1
-		W:dir = dir
-		spawn(0) W:Life()
-	amount--
-	if(amount <= 0)
-		sleep(50)
-		del(src)
-	var/T = get_step(src, turn(dir, pick(90, 0, 0, -90)))
-	if(T && T:density)
-		dir = turn(dir, pick(-90, 90))
-	else
-		step_to(src, T)
-		T = loc
-		if(istype(T, /turf)) T:firelevel = 0
-	spawn(3) Life()
 /obj/effects/water/New()
 	..()
 	var/T = loc
 	if(istype(T, /turf)) T:firelevel = 0
+	spawn(70)
+		del(src)
 /obj/effects/water/Del()
 	var/T = loc
 	if(istype(T, /turf)) T:firelevel = 0
@@ -561,6 +554,7 @@
 	..()
 	var/T = loc
 	if(istype(T, /turf)) T:firelevel = 0
+	if(--life < 1) del(src)
 
 
 
@@ -571,13 +565,13 @@
 	if(M:gloves)
 		return 0
 	if(!fingerprints)
-		fingerprints = "[M:primary:uni_identity]"
+		fingerprints = "[md5(M:primary:uni_identity)]"
 	else
 		var/L = params2list(fingerprints)
-		L -= M:primary:uni_identity
+		L -= md5(M:primary:uni_identity)
 		while(L:len >= 3)
 			L -= L[1]
-		L += M:primary:uni_identity
+		L += md5(M:primary:uni_identity)
 		fingerprints = list2params(L)
 /obj/item
 	var/w_class = 3
@@ -591,9 +585,9 @@
 	var/data = ""
 /obj/effects/water
 	icon_state = "extinguish"
+	var/life = 15
 	icon = 'water.dmi'
 	flags = 2
-	var/amount = 50
 
 
 
@@ -960,8 +954,15 @@
 			M:ear_deaf += 30
 			if(M == loc)
 				M:eye_stat += 10
-				M:ear_deaf += 60
-				if(prob(60)) M:ear_damage += 15
+				if(prob(60))
+					if(istype(M, /mob/human))
+						var/H = M
+						if(!istype(H:ears, /obj/item/weapon/clothing/ears/earmuffs))
+							M:ear_damage += 15
+							M:ear_deaf += 60
+					else
+						M:ear_damage += 15
+						M:ear_deaf += 60
 		else if(get_dist(M, T) <= 5)
 			flick("e_flash", M:flash)
 			if(!istype(M, /mob/human))
@@ -1315,7 +1316,7 @@
 
 /obj/item/weapon/pill_canister/epilepsy
 	name = "Pill Canister- 'Epilepsy Remedy'"
-	desc = "<B>Chronic Cough Syndrome Remedy</B>\nAdminister as required to surpress excessive coughs.\nAdminister only once every 15 minutes. Active for 20 at most.\n<B>WARNING</B>: Neurodepressant! Rebalances chemcial alignment!\n<B>Warning</B>: May cause drowsyness.\nIf drowsyness persists for over 5 minutes contact medical professional."
+	desc = "<B>Epilepsy Remedy</B>\nAdminister as required to surpress excessive coughs.\nAdminister only once every 15 minutes. Active for 20 at most.\n<B>WARNING</B>: Neurodepressant! Rebalances chemcial alignment!\n<B>Warning</B>: May cause drowsyness.\nIf drowsyness persists for over 5 minutes contact medical professional."
 /obj/item/weapon/pill_canister/epilepsy/New()
 	..()
 	spawn(2)
@@ -2251,24 +2252,66 @@
 /obj/item/weapon/extinguisher
 	name = "Fire Extinguisher"
 	var/waterleft = 20
-	icon_state = "fire_extinguisher"
+	flags = 274
 	w_class = 2
 	force = 17
+	var/last_use = 1
+	icon_state = "fire_extinguisher0"
+	s_istate = "fire_extinguisher"
+	desc = "The safety is on."
 /obj/item/weapon/extinguisher/examine()
 	set src in usr
 	usr << "\icon[src] [name] contains [waterleft] units of water left!"
-/obj/item/weapon/extinguisher/afterattack(obj/O, mob/user)
-	if(user:stat) return
-	spawn(0) attack_self(user)
+	..()
+/obj/item/weapon/extinguisher/afterattack(atom/target, mob/user, flag)
+	if(icon_state == "fire_extinguisher1")
+		if(waterleft < 1) return
+		if(world.time < last_use + 20) return
+		last_use = world.time
+		if(istype(target, /area)) return
+		var/cur_loc = get_turf(user)
+		var/turf/tar_loc = isturf(target) ? target : get_turf(target)
+		if(get_dist(tar_loc, cur_loc) > 1)
+			var/mob/close = list()
+			var/mob/far = list()
+			for(var/T as turf in oview(2, tar_loc))
+				if(get_dist(T, tar_loc) <= 1)
+					close += T
+				else
+					far += T
+			close += tar_loc
+			for(var/t = 1, t <= 14, t++)
+				var/W = new /obj/effects/water(cur_loc)
+				if(rand(1, 3) != 1)
+					walk_towards(W, pick(close))
+				else
+					walk_towards(W, pick(far))
+				sleep(1)
+			waterleft--
+			last_use = world.time
+		else if(cur_loc == tar_loc)
+			new /obj/effects/water(cur_loc)
+			waterleft -= 0.25
+			last_use = 1
+		else
+			var/mob/possible = list()
+			for(var/T as turf in oview(1, tar_loc))
+				possible += T
+			possible += tar_loc
+			for(var/t = 1, t <= 7, t++)
+				var/W = new /obj/effects/water(cur_loc)
+				walk_towards(W, pick(possible))
+				sleep(1)
+			waterleft -= 0.5
+			last_use = world.time
+	else return ..()
 /obj/item/weapon/extinguisher/attack_self(mob/user)
-	if(user:stat) return
-	if(waterleft > 0)
-		var/obj/effects/water/O = new /obj/effects/water(user:loc)
-		O:dir = user:dir
-		spawn(0) O:Life()
-		waterleft--
-	else user << "It's empty!"
-	add_fingerprint(user)
+	if(icon_state == "fire_extinguisher0")
+		icon_state = "fire_extinguisher1"
+		desc = "The safety is off."
+	else
+		icon_state = "fire_extinguisher0"
+		desc = "The safety is on."
 
 /obj/item/weapon/pen
 	icon_state = "pen"
@@ -2288,6 +2331,21 @@
 	color = t1
 	icon_state = "paint_[t1]"
 	add_fingerprint(user)
+/obj/item/weapon/camera
+	icon_state = "camera"
+	s_istate = "wrench"
+	w_class = 2
+	var/last_pic = 1
+/obj/item/weapon/camera/attack_self(mob/user)
+	if(last_pic > world.time) return
+	last_pic = world.time + 30
+	var/turf/T = get_turf(src)
+	var/P = new /obj/item/weapon/paper/photograph(src)
+	P:photo_id = createphoto(T:z, 32, 32, list(/obj/screen), T:x - 5, T:x + 5, T:y - 5, T:y + 5, T)
+	if(isnum(P:photo_id))
+		P:loc = user:loc
+	else
+		del(P)
 /obj/item/weapon/paper
 	icon_state = "paper"
 	name = "Paper"
@@ -2302,6 +2360,34 @@
 		flick("[t]", src)
 		spawn(14)
 			del(src)
+/obj/item/weapon/paper/photograph
+	s_istate = "paper"
+	name = "photo"
+	icon_state = "photo"
+	var/photo_id = 0
+/obj/item/weapon/paper/photograph/New()
+	..()
+	pixel_y = 0
+	pixel_x = 0
+/obj/item/weapon/paper/photograph/attack_self(mob/user)
+	var/n_name = input(user, "What would you like to label the photo?", "Paper Labelling") as text
+	n_name = copytext(n_name, 1, 32)
+	if(loc == user && user:stat == 0)
+		name = "photo[n_name ? "- '[n_name]'" : null]"
+	add_fingerprint(user)
+/obj/item/weapon/paper/photograph/examine()
+	set src in view()
+	..()
+	usr << browse("<body bgcolor=black text=white><p align=center><font size=5 face='Verdana'>Please wait... <p><center>Loading photo ...</center></font><br>This could take 5 minutes depending on prechached files and transfer rates. The other (usually blank) popup will show 'notes' written on the pic</body>", "window=photo,size=\
+\
+[min(world.maxx * 16 + 50, 630)]x[min(world.maxy * 16 + 150, 450)]")
+	for(var/obj/photoshot/two/X in photos) usr << browse_rsc(X:photo, "[X:imgstring].dmi")
+	if(photo_id > photoid) return 0
+	var/filename = "photos/[photo_id].tmp"
+	if(fexists(filename))
+		spawn(20)
+			usr << browse(file(filename), "window=photo;size=500x500")
+	else usr << "The photo is blank!"
 /obj/item/weapon/paper/flag
 	icon_state = "flag_neutral"
 	s_istate = "paper"
@@ -2761,11 +2847,11 @@ ENG: Engine"}
 		amount--
 		var/obj/item/weapon/f_card/F = new /obj/item/weapon/f_card(user:loc)
 		F:amount = 1
-		F:fingerprints = M:primary:uni_identity
+		F:fingerprints = md5(M:primary:uni_identity)
 		F:icon_state = "f_print_card1"
 		F:name = "FPrintC- '[M:name]'"
 		user << "\blue Done printing."
-	user << "\blue[M]'s Fingerprints: [M:primary:uni_identity]"
+	user << "\blue[M]'s Fingerprints: [md5(M:primary:uni_identity)]"
 /obj/item/weapon/f_print_scanner/afterattack(A as mob|obj|turf|area, mob/user)
 	add_fingerprint(user)
 	if(!A:fingerprints)
@@ -3023,11 +3109,14 @@ This device was created by Nanotrasen Labs a member of the Expert Advisor Corpor
 		if(!istype(over_object, /obj/screen))
 			return ..()
 		if(!M:restrained() && (!M:stat && M:back == src))
-			M:u_equip(src)
 			if(over_object:name == "r_hand")
-				if(!M:r_hand) M:r_hand = src
+				if(!M:r_hand)
+					M:u_equip(src)
+					M:r_hand = src
 			else if(over_object:name == "l_hand")
-				if(!M:l_hand) M:l_hand = src
+				if(!M:l_hand)
+					M:u_equip(src)
+					M:l_hand = src
 			M:UpdateClothing()
 			add_fingerprint(usr)
 /obj/item/weapon/storage/backpack
@@ -3195,6 +3284,13 @@ This device was created by Nanotrasen Labs a member of the Expert Advisor Corpor
 		F:add_fingerprint(user)
 		if(amount < 1) del(src)
 	else ..()
+/obj/item/weapon/tile/proc/build(turf/S)
+	var/A = S:loc
+	var/W = new /turf/station/floor(locate(S:x, S:y, S:z))
+	if(istype(A, /area))
+		A:contents -= W
+		A:contents += W
+	W:oxygen = 0
 /obj/item/weapon/tile/attack_self(mob/user)
 	if(usr.stat) return
 	var/T = user:loc
@@ -3207,13 +3303,7 @@ This device was created by Nanotrasen Labs a member of the Expert Advisor Corpor
 			user << "You cannot build on or repair this turf!"
 			return
 		else
-			var/W = new /turf/station/floor(locate(S:x, S:y, S:z))
-			for(var/atom/movable/A in src)
-				A:loc = W
-			var/A = W:loc
-			if(istype(A, /area))
-				A:contents += W
-			W:oxygen = 0
+			build(S)
 			amount--
 	if(amount < 1)
 		user:u_equip(src)

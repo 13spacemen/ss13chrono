@@ -70,7 +70,7 @@
 	flags = 2
 	var/current
 /obj/beam/a_laser/Bump(A as mob|obj|turf|area)
-	A:las_act()
+	A:las_act(null, src)
 	del(src)
 /obj/beam/a_laser/proc/process()
 	if(!current || loc == current)

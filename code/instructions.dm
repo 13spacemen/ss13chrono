@@ -67,6 +67,11 @@
 /turf/station/command/wall/other
 	icon = 'wall.dmi'
 	icon_state = "r_wall"
+
+
+
+
+
 /obj/begin/verb/ready()
 	set src in usr.loc
 	if(!istype(usr, /mob/human) || usr.start)
@@ -96,28 +101,28 @@
 			if("Research Assistant")
 				I:assignment = "Research Assistant"
 				I:registered = M:rname
-				I:access_level = 1
-				I:lab_access = 1
+				I:access_level = 0
+				I:lab_access = 0
 				I:engine_access = 0
 				I:air_access = 0
 			if("Technical Assistant")
 				I:assignment = "Technical Assistant"
 				I:registered = M:rname
-				I:access_level = 1
+				I:access_level = 0
 				I:lab_access = 0
 				I:engine_access = 0
-				I:air_access = 1
+				I:air_access = 0
 			if("Medical Assistant")
 				I:assignment = "Medical Assistant"
 				I:registered = M:rname
-				I:access_level = 1
-				I:lab_access = 1
+				I:access_level = 0
+				I:lab_access = 0
 				I:engine_access = 0
 				I:air_access = 0
 			if("Staff Assistant")
 				I:assignment = "Staff Assistant"
 				I:registered = M:rname
-				I:access_level = 2
+				I:access_level = 0
 				I:lab_access = 0
 				I:engine_access = 0
 				I:air_access = 0
@@ -129,27 +134,29 @@
 /obj/begin/proc/get_dna_ready(mob/user)
 	var/M = user
 	if(!M:primary)
-
-		M:s_tone = rand(1, 100)
+		M:r_hair = M:nr_hair
+		M:b_hair = M:nb_hair
+		M:g_hair = M:ng_hair
+		M:ns_tone = rand(1, 100)
+		M:s_tone = M:ns_tone
 
 		var/t1 = rand(1000, 1500)
 		dna_ident += t1
 		if(dna_ident > 65536)
 			dna_ident = rand(1, 1500)
 		M:primary = new /obj/dna(null)
-		M:primary:uni_identity = "[num2hex(dna_ident)]"
-		while(length(M:primary:uni_identity) < 4)
-			M:primary:uni_identity = "0[M:primary:uni_identity]"
+		M:primary:uni_identity = "[add_zero(num2hex(dna_ident), 4)]"
 
 
 
 
 
-		var/t2 = add_zero(num2hex(M:r_hair), 2)
+
+		var/t2 = add_zero(num2hex(M:nr_hair), 2)
 		M:primary:uni_identity = "[M:primary:uni_identity][t2]"
-		t2 = add_zero(num2hex(M:g_hair), 2)
+		t2 = add_zero(num2hex(M:ng_hair), 2)
 		M:primary:uni_identity = "[M:primary:uni_identity][t2]"
-		t2 = add_zero(num2hex(M:b_hair), 2)
+		t2 = add_zero(num2hex(M:nb_hair), 2)
 		M:primary:uni_identity = "[M:primary:uni_identity][t2]"
 
 		t2 = add_zero(num2hex(M:r_eyes), 2)
@@ -161,40 +168,6 @@
 
 		t2 = add_zero(num2hex(M:s_tone), 2)
 		M:primary:uni_identity = "[M:primary:uni_identity][t2]"
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 		t2 = M:gender == "male" ? "[num2hex(rand(1, 124))]" : "[num2hex(rand(127, 250))]"
 		if(length(t2) < 2)
 			M:primary:uni_identity = "[M:primary:uni_identity]0[t2]"
@@ -257,6 +230,9 @@
 		M:primary:n_chromo = 28
 /obj/begin/verb/enter()
 	set src in usr.loc
+	if(!enter_allowed)
+		usr << "\blue There is an administrative lock on entering the game!"
+		return
 	if(!usr.start || !istype(usr, /mob/human))
 		usr << "\blue<B>You aren't ready! Use the ready verb on this pad to set up your character!</B>"
 		return
@@ -323,6 +299,10 @@
 	var/g_hair = 0
 	var/b_hair = 0
 	var/h_style = "Short Hair (M)"
+	var/nr_hair = 0
+	var/ng_hair = 0
+	var/nb_hair = 0
+	var/ns_tone = 10
 	var/r_eyes = 0
 	var/g_eyes = 0
 	var/b_eyes = 0

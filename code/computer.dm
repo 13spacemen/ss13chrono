@@ -21,7 +21,7 @@
 				G:fields["sex"] = "Female"
 			else G:fields["sex"] = "Male"
 			G:fields["age"] = "[H:age]"
-			G:fields["fingerprint"] = "[H:primary:uni_identity]"
+			G:fields["fingerprint"] = "[md5(H:primary:uni_identity)]"
 			G:fields["p_stat"] = "Active"
 			G:fields["m_stat"] = "Stable"
 			M:fields["b_type"] = "[H:b_type]"
@@ -62,6 +62,14 @@
 		M:pulling = t
 	else
 		step(user:pulling, get_dir(user:pulling:loc, src))
+/turf/space/attackby(obj/T, mob/user)
+	if(istype(T, /obj/item/weapon/tile))
+		T:build(src)
+		T:amount--
+		add_fingerprint(user)
+	if(T:amount < 1)
+		user:u_equip(src)
+		del(src)
 
 
 
@@ -187,17 +195,20 @@
 		T:updatecell = 0
 	sleep(15)
 	operating = 0
-
 /obj/machinery/computer/security
 	icon_state = "sec_computer"
 	var/current
+	var/last_pic = 1
 	icon = 'stationobjs.dmi'
 	density = 1
 /obj/machinery/computer/security/attack_paw(mob/user)
 	return attack_hand(user)
+
 /obj/machinery/computer/security/attack_hand(mob/user)
 	var/L = list()
 	user:machine = src
+	if(istype(current, /obj/machinery/camera))
+		L["*Take Photo*"] = "*Take Photo*"
 	for(var/obj/machinery/camera/C in world)
 		L["[C:c_tag][C:status ? null : " (Deactivated)"]"] = C
 	L["Cancel"] = "Cancel"
@@ -205,7 +216,20 @@
 	var/C = L[t]
 	if(get_dist(user, src) > 1 || (user:machine != src || (user:blinded || (!user:canmove || !C:status))))
 		return 0
-	if(t != "Cancel")
+	if(t == "*Take Photo*")
+		if(last_pic > world.time)
+			spawn(0) attack_hand(user)
+			return
+		last_pic = world.time + 30
+		var/turf/T = get_turf(current)
+		var/P = new /obj/item/weapon/paper/photograph(src)
+		P:photo_id = createphoto(T:z, 32, 32, list(/obj/screen), T:x - 5, T:x + 5, T:y - 5, T:y + 5, T)
+		if(isnum(P:photo_id))
+			P:loc = loc
+		else
+			del(P)
+		spawn(0) attack_hand(user)
+	else if(t != "Cancel")
 		current = C
 		spawn(0) attack_hand(user)
 	else
@@ -742,6 +766,7 @@ Power Level: [temp]<BR>
 	if(M:client)
 		M:client:eye = M:client:mob
 		M:client:perspective = MOB_PERSPECTIVE
+	step(M, turn(dir, 180))
 /obj/machinery/pod/verb/board()
 	set src in oview(1)
 	if(usr.stat) return
@@ -780,6 +805,7 @@ Power Level: [temp]<BR>
 			if(M:client)
 				M:client:perspective = MOB_PERSPECTIVE
 				M:client:eye = M
+		step(A, turn(dir, 180))
 
 /obj/machinery/recon/process()
 	if(speed)

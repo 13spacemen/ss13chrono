@@ -132,7 +132,7 @@ var/reg_dna = list()
 	if(!func)
 		temp = "No function loaded into memory core!"
 		status = null
-	var/M
+	var/mob/M
 	if(connected && connected:occupant)
 		M = connected:occupant
 	if(status == "load")
@@ -682,7 +682,6 @@ var/reg_dna = list()
 	set src in oview(1)
 	add_fingerprint(usr)
 	if(occupant && occupant:primary)
-		if(occupant:stat == 2) return
 		switch(occupant:primary:spec_identity)
 			if("5BDFE293BA5500F9FFFD500AAFFE")
 				if(!istype(occupant, /mob/human))
@@ -730,47 +729,97 @@ var/reg_dna = list()
 					occupant = O
 					occupant << "Done!"
 		if(istype(occupant, /mob/human))
-			if(reg_dna["[occupant:primary:uni_identity]"])
-				occupant:rname = reg_dna["[occupant:primary:uni_identity]"]
+			var/H = occupant
+			if(reg_dna["[H:primary:uni_identity]"])
+				H:rname = reg_dna["[H:primary:uni_identity]"]
 			else
 				if(findname("Unknown"))
 					var/counter = 1
 					while(findname("Unknown #[counter]"))
 						counter++
-					occupant:rname = "Unknown #[counter]"
+					H:rname = "Unknown #[counter]"
 				else
-					occupant:rname = "Unknown"
-				reg_dna["[occupant:primary:uni_identity]"] = occupant:rname
-			occupant << "\red<B>Your name is now [occupant:rname].</B>"
-			var/speak = length(occupant:primary:struc_enzyme) >= 25 ? hex2num(copytext(occupant:primary:struc_enzyme, 22, 25)) : 9999
-			var/ears = length(occupant:primary:struc_enzyme) >= 10 ? hex2num(copytext(occupant:primary:struc_enzyme, 7, 10)) : 9999
-			var/vision = length(occupant:primary:struc_enzyme) >= 16 ? hex2num(copytext(occupant:primary:struc_enzyme, 13, 16)) : 1
-			var/mental1 = length(occupant:primary:struc_enzyme) >= 31 ? hex2num(copytext(occupant:primary:struc_enzyme, 28, 31)) : 1
-			var/mental2 = length(occupant:primary:struc_enzyme) >= 28 ? hex2num(copytext(occupant:primary:struc_enzyme, 25, 28)) : 1
-			var/speak2 = length(occupant:primary:struc_enzyme) >= 22 ? hex2num(copytext(occupant:primary:struc_enzyme, 19, 22)) : 1
-			occupant:sdisabilities = 0
-			occupant:disabilities = 0
+					H:rname = "Unknown"
+				reg_dna["[H:primary:uni_identity]"] = H:rname
+			H << "\red<B>Your name is now [H:rname].</B>"
+			var/speak = length(H:primary:struc_enzyme) >= 25 ? hex2num(copytext(H:primary:struc_enzyme, 22, 25)) : 9999
+			var/ears = length(H:primary:struc_enzyme) >= 10 ? hex2num(copytext(H:primary:struc_enzyme, 7, 10)) : 9999
+			var/vision = length(H:primary:struc_enzyme) >= 16 ? hex2num(copytext(H:primary:struc_enzyme, 13, 16)) : 1
+			var/mental1 = length(H:primary:struc_enzyme) >= 31 ? hex2num(copytext(H:primary:struc_enzyme, 28, 31)) : 1
+			var/mental2 = length(H:primary:struc_enzyme) >= 28 ? hex2num(copytext(H:primary:struc_enzyme, 25, 28)) : 1
+			var/speak2 = length(H:primary:struc_enzyme) >= 22 ? hex2num(copytext(H:primary:struc_enzyme, 19, 22)) : 1
+			H:sdisabilities = 0
+			H:disabilities = 0
 			if(speak < 3776)
-				occupant:disabilities = occupant:disabilities | 4
+				H:disabilities = H:disabilities | 4
 			else if(speak > 3776)
-				occupant:sdisabilities = occupant:sdisabilities | 2
+				H:sdisabilities = H:sdisabilities | 2
 
 			if(speak2 < 2640)
-				occupant:disabilities = occupant:disabilities | 16
+				H:disabilities = H:disabilities | 16
 
 			if(ears > 3226)
-				occupant:sdisabilities = occupant:sdisabilities | 4
+				H:sdisabilities = H:sdisabilities | 4
 
 			if(vision < 1447)
-				occupant:sdisabilities = occupant:sdisabilities | 1
+				H:sdisabilities = H:sdisabilities | 1
 			else if(vision > 1447)
-				occupant:disabilities = occupant:disabilities | 1
+				H:disabilities = H:disabilities | 1
 
 			if(mental1 < 1742)
-				occupant:disabilities = occupant:disabilities | 2
+				H:disabilities = H:disabilities | 2
 
 			if(mental2 < 1452)
-				occupant:disabilities = occupant:disabilities | 8
+				H:disabilities = H:disabilities | 8
+			var/t1
+			if(length(H:primary:uni_identity) >= 20)
+				t1 = copytext(H:primary:uni_identity, 19, 21)
+				if(hex2num(t1) > 127)
+					H:gender = "female"
+				else
+					H:gender = "male"
+			else
+				H:gender = "neuter"
+			if(length(H:primary:uni_identity) >= 18)
+				t1 = copytext(H:primary:uni_identity, 17, 19)
+				H:ns_tone = hex2num(t1)
+			else
+				H:ns_tone = 5
+			if(length(H:primary:uni_identity) >= 16)
+				t1 = copytext(H:primary:uni_identity, 15, 17)
+				H:b_eyes = hex2num(t1)
+			else
+				H:b_eyes = 255
+			if(length(H:primary:uni_identity) >= 14)
+				t1 = copytext(H:primary:uni_identity, 13, 15)
+				H:g_eyes = hex2num(t1)
+			else
+				H:g_eyes = 255
+			if(length(H:primary:uni_identity) >= 12)
+				t1 = copytext(H:primary:uni_identity, 11, 13)
+				H:r_eyes = hex2num(t1)
+			else
+				H:r_eyes = 255
+			if(length(H:primary:uni_identity) >= 10)
+				t1 = copytext(H:primary:uni_identity, 9, 11)
+				H:nb_hair = hex2num(t1)
+			else
+				H:nb_hair = 255
+			if(length(H:primary:uni_identity) >= 8)
+				t1 = copytext(H:primary:uni_identity, 7, 9)
+				H:ng_hair = hex2num(t1)
+			else
+				H:ng_hair = 255
+			if(length(H:primary:uni_identity) >= 6)
+				t1 = copytext(H:primary:uni_identity, 5, 7)
+				H:nr_hair = hex2num(t1)
+			else
+				H:nr_hair = 255
+			H:r_hair = H:nr_hair
+			H:g_hair = H:ng_hair
+			H:b_hair = H:nb_hair
+			H:s_tone = H:ns_tone
+			H:update_face()
 
 
 
@@ -794,6 +843,13 @@ var/reg_dna = list()
 	icon = 'Cryogenic2.dmi'
 	density = 1
 	anchored = 1
+
+
+
+
+
+
+
 /obj/machinery/restruct/verb/place_inside()
 	set src in oview(1)
 	if(usr.stat != 0) return

@@ -278,7 +278,7 @@ Color: \t<A href='?src=\ref[src];color=1'>[color]</A>
 			if(F:loc != O)
 				winning = 0
 	if(!winning) return
-	var/obj/team/winner
+	var/winner
 	for(var/obj/team/T in src)
 		if("flag_[T:color]" == "[F:icon_state]")
 			winner = T
@@ -587,33 +587,40 @@ var/admins = list()
 	var/obj/admins/holder
 	var/listen_ooc = 1
 /obj/admins/Topic(href, href_list)
-	if(usr != owner)
-		world << "\blue[usr] has attempted to overridfe the admin panel!"
+	if(usr.client != owner)
+		world << "\blue[usr] has attempted to override the admin panel!"
+		return
 	if(href_list["boot"])
 		if(rank in list("Moderator", "Supervisor", "Administrator", "Major Administrator", "Primary Administrator"))
 			var/dat = "<B>Boot Player:</B><HR>"
 			for(var/mob/M in world)
-				dat += "<A href='src=\ref[src];boot2=\ref[M]'>N:[M:name] R:[M:rname] (K:[M:client ? M:client : "No client"])</A><BR>"
+				dat += "<A href='?src=\ref[src];boot2=\ref[M]'>N:[M:name] R:[M:rname] (K:[M:client ? M:client : "No client"])</A><BR>"
 			usr << browse(dat, "window=boot")
 	if(href_list["boot2"])
 		if(rank in list("Moderator", "Supervisor", "Administrator", "Major Administrator", "Primary Administrator"))
 			var/M = locate(href_list["boot2"])
 			if(ismob(M))
+				if(M:client && (M:client:holder && M:client:holder:rank >= rank))
+					alert("You cannot perform this. Action you must be of a higher administrative rank!")
+					return
 				del(M:client)
 	if(href_list["ban"])
 		if(rank in list("Moderator", "Supervisor", "Administrator", "Major Administrator", "Primary Administrator"))
 			var/dat = "<B>Ban Player:</B><HR>"
 			for(var/mob/M in world)
-				dat += "<A href='src=\ref[src];ban2=\ref[M]'>N: [M:name] R: [M:rname] (K: [M:client ? M:client : "No client"])</A><BR>"
+				dat += "<A href='?src=\ref[src];ban2=\ref[M]'>N: [M:name] R: [M:rname] (K: [M:client ? M:client : "No client"])</A><BR>"
 			dat += "<HR><B>Unban Player:</B><HR>"
 			for(var/t in banned)
-				dat += "<A href='src=\ref[src];unban2=[t]'>K: [t]</A><BR>"
+				dat += "<A href='?src=\ref[src];unban2=[ckey(t)]'>K: [t]</A><BR>"
 			usr << browse(dat, "window=ban")
 	if(href_list["ban2"])
 		if(rank in list("Moderator", "Supervisor", "Administrator", "Major Administrator", "Primary Administrator"))
 			var/M = locate(href_list["ban2"])
 			if(ismob(M))
-				banned += M
+				if(M:client && (M:client:holder && M:client:holder:rank >= rank))
+					alert("You cannot perform this. Action you must be of a higher administrative rank!")
+					return
+				banned += ckey(M:key)
 				del(M:client)
 	if(href_list["unban2"])
 		if(rank in list("Moderator", "Supervisor", "Administrator", "Major Administrator", "Primary Administrator"))
@@ -623,23 +630,66 @@ var/admins = list()
 		if(rank in list("Moderator", "Supervisor", "Administrator", "Major Administrator", "Primary Administrator"))
 			var/dat = "<B>Mute/Unmute Player:</B><HR>"
 			for(var/mob/M in world)
-				dat += "<A href='src=\ref[src];boot2=\ref[M]'>N:[M:name] R:[M:rname] (K:[M:client ? M:client : "No client"]) \[[M:muted ? "Muted" : "Voiced"]\]</A><BR>"
+				dat += "<A href='?src=\ref[src];mute2=\ref[M]'>N:[M:name] R:[M:rname] (K:[M:client ? M:client : "No client"]) \[[M:muted ? "Muted" : "Voiced"]\]</A><BR>"
 			usr << browse(dat, "window=mute")
 	if(href_list["mute2"])
 		if(rank in list("Moderator", "Supervisor", "Administrator", "Major Administrator", "Primary Administrator"))
 			var/M = locate(href_list["mute2"])
 			if(ismob(M))
+				if(M:client && (M:client:holder && M:client:holder:rank >= rank))
+					alert("You cannot perform this. Action you must be of a higher administrative rank!")
+					return
 				M:muted = !M:muted
+	if(href_list["restart"])
+		if(rank in list("Game Master", "Supervisor", "Administrator", "Major Administrator", "Primary Administrator"))
+			var/dat = {"<B>Restart game?</B><HR>
+<BR>
+<A href='?src=\ref[src];restart2=1'>Yes</A>
+"}
+			usr << browse(dat, "window=restart")
+	if(href_list["restart2"])
+		if(rank in list("Game Master", "Supervisor", "Administrator", "Major Administrator", "Primary Administrator"))
+			world << "\red<B> Restarting world!</B>\blue Initiated by [usr]!"
+			sleep(50)
+			world.Reboot()
+	if(href_list["c_mode"])
+		if(rank in list("Game Master", "Administrator", "Major Administrator", "Primary Administrator"))
+			if(ticker)
+				return alert(usr, "The game has already started.")
+			var/dat = {"<B>What mode do you wish to play?</B><HR>
+<A href='?src=\ref[src];c_mode2=secret'>Secret</A>
+<A href='?src=\ref[src];c_mode2=traitor'>Traitor</A>
+<A href='?src=\ref[src];c_mode2=meteor'>Meteor</A>
+<A href='?src=\ref[src];c_mode2=extended'>Extended</A>
+<A href='?src=\ref[src];c_mode2=monkey'>Monkey</A>
+
+Now: [master_mode]
+"}
+			usr << browse(dat, "window=c_mode")
+	if(href_list["c_mode2"])
+		if(rank in list("Game Master", "Administrator", "Major Administrator", "Primary Administrator"))
+			if(ticker)
+				return alert(usr, "The game has already started.")
+			switch(href_list["c_mode2"])
+				if("secret") master_mode = "secret"
+				if("traitor") master_mode = "traitor"
+				if("meteor") master_mode = "meteor"
+				if("extended") master_mode = "extended"
+				if("monkey") master_mode = "monkey"
+			world << "\blue<B>The mode is now: [master_mode]</B>"
 	if(href_list["l_ban"])
 		var/dat = "<HR><B>Banned Keys:</B><HR>"
 		for(var/t in banned)
-			dat += "[t]<BR>"
+			dat += "[ckey(t)]<BR>"
+		if(rank in list("Moderator", "Supervisor", "Administrator", "Major Administrator", "Primary Administrator"))
+			dat += "<HR><A href='?src=\ref[src];boot=1'>Goto Ban Control Screen</A>"
 		usr << browse(dat, "window=ban_k")
-
-
-
-
-
+	if(href_list["l_keys"])
+		var/dat = "<B>Keys:</B><HR>"
+		for(var/mob/M in world)
+			if(M:client)
+				dat += "[M:client:ckey]<BR>"
+		usr << browse(dat, "window=keys")
 	if(href_list["l_players"])
 		var/dat = "<B>Name/Real Name/Key:</B><HR>"
 		for(var/mob/M in world)
@@ -649,11 +699,127 @@ var/admins = list()
 		var/t = input("Global message to send:", "Admin Announce")
 		if(t)
 			world << "\blue<B>[usr.key] Announces:</B>\n \t [t]"
+	if(href_list["p_send"])
+		var/dat = "<B>Who are you sending a message to?</B><HR>"
+		for(var/mob/M in world)
+			dat += "<A href='?src=\ref[src];p_send2=\ref[M]'>N:[M:name] R:[M:rname] (K:[M:client ? M:client : "No client"])</A><BR>"
+		usr << browse(dat, "window=p_send")
+	if(href_list["p_send2"])
+		if(locate(href_list["p_send2"]))
+			var/mob/M = href_list["p_send2"]
+			var/t = input("Message:", "Private message to [M:key]") as text
+			if(!t) return
+			if(M:client:holder)
+				M << "\blue Admin PM from-<B><A href='?src=\ref[src];p_send2=\ref[usr]'>[usr.key]</A></B>: [t]"
+			else
+				M << "\blue Admin PM from-<B>[usr.key]</B>: [t]"
 	if(href_list["m_item"])
 		var/X = typesof(/obj/item/weapon)
 		var/Q = input("What item?") as null|anything in X
 		if(!Q) return
 		new Q(usr.loc)
+	if(href_list["m_obj"])
+		var/X = typesof(/obj)
+		var/Q = input("What object?") as null|anything in X
+		if(!Q) return
+		new Q(usr.loc)
+	if(href_list["dna"])
+		if(rank in list("Game Master", "Administrator", "Major Administrator", "Primary Administrator"))
+			var/dat = "<B>Registered DNA sequences:</B><HR>"
+			for(var/M in reg_dna)
+				dat += "\t [M] = [reg_dna["[M]"]]<BR>"
+			usr << browse(dat, "window=dna")
+	if(href_list["t_ooc"])
+		if(rank in list("Supervisor", "Administrator", "Major Administrator", "Primary Administrator"))
+			ooc_allowed = !ooc_allowed
+			if(ooc_allowed)
+				world << "<B>The OOC channel has been globally enabled!</B>"
+			else
+				world << "<B>The OOC channel has been globally disabled!</B>"
+	if(href_list["toggle_enter"])
+		if(rank in list("Game Master", "Administrator", "Major Administrator", "Primary Administrator"))
+			enter_allowed = !enter_allowed
+			if(!enter_allowed)
+				world << "<B>You may no longer enter the game.</B>"
+			else
+				world << "<B>The may enter the game.</B>"
+	if(href_list["toggle_abandon"])
+		if(rank in list("Game Master", "Administrator", "Major Administrator", "Primary Administrator"))
+			abandon_allowed = !abandon_allowed
+			if(abandon_allowed)
+				world << "<B>You may now abandon mob.</B>"
+			else
+				world << "<B>Live or Die Mode Activated</B>"
+	if(href_list["delay"])
+		if(rank in list("Game Master", "Administrator", "Major Administrator", "Primary Administrator"))
+			if(ticker)
+				return alert("Too late... The game has already started!")
+			going = !going
+			if(!going)
+				world << "<B>The game start has been delayed by [usr.key] (Administrator to SS13)</B>"
+			else
+				world << "<B>The game will now start thanks to [usr.key] (Administrator to SS13)</B>"
+	if(href_list["secrets"])
+		if(rank in list("Game Master", "Administrator", "Major Administrator", "Primary Administrator"))
+			var/dat = {"<B>What mode do you wish to play?</B><HR>
+<A href='?src=\ref[src];secrets2=sec_clothes'>Remove 'internal' clothing</A>
+<A href='?src=\ref[src];secrets2=sec_all_clothes'>Remove ALL clothing</A>
+<A href='?src=\ref[src];secrets2=sec_classic1'>Remove firesuits, grilles, and pods</A>
+<A href='?src=\ref[src];secrets2=clear_bombs'>Remove all bombs currently  existence</A>
+<A href='?src=\ref[src];secrets2=list_bombers'>Show a list of all people who made a bomb</A>
+<A href='?src=\ref[src];secrets2=check_antagonist'>Show the key of the traitor</A>
+<A href='?src=\ref[src];secrets2=monkey'>Turn all humans into monkies</A>"}
+			usr << browse(dat, "window=secrets")
+	if(href_list["secrets2"])
+		if(rank in list("Game Master", "Administrator", "Major Administrator", "Primary Administrator"))
+			var/ok = 0
+			switch(href_list["secrets"])
+				if("sec_clothes")
+					for(var/obj/item/weapon/clothing/under/O in world)
+						del(O)
+					ok = 1
+				if("sec_all_clothes")
+					for(var/obj/item/weapon/clothing/O in world)
+						del(O)
+					ok = 1
+				if("sec_classic1")
+					for(var/obj/item/weapon/clothing/suit/firesuit/O in world)
+						del(O)
+					for(var/obj/grille/O in world)
+						del(O)
+					for(var/obj/machinery/pod/O in world)
+						for(var/mob/M in src)
+							M:loc = loc
+							if(M:client)
+								M:client:perspective = MOB_PERSPECTIVE
+								M:client:eye = M
+						del(O)
+					ok = 1
+				if("clear_bombs")
+					for(var/obj/item/weapon/assembly/r_i_ptank/O in world)
+						del(O)
+					ok = 1
+				if("list_bombers")
+					var/dat = "<B>Don't be insane about this list</B> Get the facts. They also could have disarmed one.<HR>"
+					for(var/l in bombers)
+						dat += "[l] 'made' a bomb.<BR>"
+					usr << browse(dat, "window=bombers")
+				if("check_antagonist")
+					if(ticker)
+						if(ticker:killer)
+							if(ticker:killer:ckey)
+								alert("<B>The traitor's key is [ticker:killer:ckey].</B>")
+							else
+								alert("<B>It seems like the traitor logged out...</B>")
+						else
+							alert("<B>There is no traitor.</B>")
+					else
+						alert("<B>The game has not started yet.</B>")
+				if("monkey")
+					for(var/mob/human/H in world)
+						H:monkeyize()
+					ok = 1
+			if(ok) world << "<B>A secret has been activated by [usr.key]!</B>"
 /obj/admins/proc/update()
 	var/dat
 	switch(screen)
@@ -676,10 +842,11 @@ var/admins = list()
 <A href='?src=\ref[src];ban=1'>Ban/Unban Player/Key</A><br>
 <A href='?src=\ref[src];mute=1'>Mute/Unmute Player/Key</A><br>
 <A href='?src=\ref[src];t_ooc=1'>Toggle OOC</A><br>
+<A href='?src=\ref[src];restart=1'>Restart Game</A><br>
 <br>
 <b>Appoint/Assignments: (To Level 1)</b><br>
 <A href='?src=\ref[src];a_mod=1'>Appoint Moderator</A><br>
-<A href='?src=\ref[src];reassign=1'>Reassign Moderator</A><br>
+<A href='?src=\ref[src];reassign=1'>Remove Moderator</A><br>
 <br>
 <A href='?src=\ref[src];l_ban=1'>List Banned</A><br>
 <A href='?src=\ref[src];l_keys=1'>List Keys</A><br>
@@ -692,10 +859,15 @@ var/admins = list()
 <A href='?src=\ref[src];ban=1'>Ban/Unban Player/Key</A><br>
 <A href='?src=\ref[src];mute=1'>Mute/Unmute Player/Key</A><br>
 <A href='?src=\ref[src];t_ooc=1'>Toggle OOC</A><br>
+<A href='?src=\ref[src];restart=1'>Restart Game</A><br>
 <br>
 <A href='?src=\ref[src];delay=1'>Delay Game</A><br>
+<A href='?src=\ref[src];toggle_enter=1'>Toggle Entering [enter_allowed]</A><br>
+<A href='?src=\ref[src];toggle_abandon=1'>Toggle Abandon [abandon_allowed]</A><br>
+<A href='?src=\ref[src];delay=1'>Delay Game</A><br>
 <A href='?src=\ref[src];m_item=1'>Make Item</A><br>
-<A href='?src=\ref[src];secret=1'>Activate Secrets</A><br>
+<A href='?src=\ref[src];m_obj=1'>Make Object</A><br>
+<A href='?src=\ref[src];secrets=1'>Activate Secrets</A><br>
 <A href='?src=\ref[src];dna=1'>List DNA</A><br>
 <A href='?src=\ref[src];c_mode=1'>Change Game Mode</A><br>
 <br>
@@ -713,10 +885,14 @@ var/admins = list()
 				if("Game Master")
 					dat = {"<center><B>Admin Control Console</B></center><hr>
 <A href='?src=\ref[src];delay=1'>Delay Game</A><br>
+<A href='?src=\ref[src];toggle_enter=1'>Toggle Entering [enter_allowed]</A><br>
+<A href='?src=\ref[src];toggle_abandon=1'>Toggle Abandon [abandon_allowed]</A><br>
 <A href='?src=\ref[src];m_item=1'>Make Item</A><br>
-<A href='?src=\ref[src];secret=1'>Activate Secrets</A><br>
+<A href='?src=\ref[src];m_obj=1'>Make Object</A><br>
+<A href='?src=\ref[src];secrets=1'>Activate Secrets</A><br>
 <A href='?src=\ref[src];dna=1'>List DNA</A><br>
 <A href='?src=\ref[src];c_mode=1'>Change Game Mode</A><br>
+<A href='?src=\ref[src];restart=1'>Restart Game</A><br>
 <br>
 <A href='?src=\ref[src];l_keys=1'>List Keys</A><br>
 <A href='?src=\ref[src];l_players=1'>List Players/Keys</A><br>
@@ -730,10 +906,14 @@ var/admins = list()
 <A href='?src=\ref[src];t_ooc=1'>Toggle OOC</A><br>
 <br>
 <A href='?src=\ref[src];delay=1'>Delay Game</A><br>
+<A href='?src=\ref[src];toggle_enter=1'>Toggle Entering [enter_allowed]</A><br>
+<A href='?src=\ref[src];toggle_abandon=1'>Toggle Abandon [abandon_allowed]</A><br>
 <A href='?src=\ref[src];m_item=1'>Make Item</A><br>
-<A href='?src=\ref[src];secret=1'>Activate Secrets</A><br>
+<A href='?src=\ref[src];m_obj=1'>Make Object</A><br>
+<A href='?src=\ref[src];secrets=1'>Activate Secrets</A><br>
 <A href='?src=\ref[src];dna=1'>List DNA</A><br>
 <A href='?src=\ref[src];c_mode=1'>Change Game Mode</A><br>
+<A href='?src=\ref[src];restart=1'>Restart Game</A><br>
 <br>
 <b>Appoint/Assignments: (To Level 3)</b><br>
 <A href='?src=\ref[src];a_gm=1'>Appoint Game Master</A><br>
@@ -755,10 +935,14 @@ var/admins = list()
 <A href='?src=\ref[src];t_ooc=1'>Toggle OOC</A><br>
 <br>
 <A href='?src=\ref[src];delay=1'>Delay Game</A><br>
+<A href='?src=\ref[src];toggle_enter=1'>Toggle Entering [enter_allowed]</A><br>
+<A href='?src=\ref[src];toggle_abandon=1'>Toggle Abandon [abandon_allowed]</A><br>
 <A href='?src=\ref[src];m_item=1'>Make Item</A><br>
-<A href='?src=\ref[src];secret=1'>Activate Secrets</A><br>
+<A href='?src=\ref[src];m_obj=1'>Make Object</A><br>
+<A href='?src=\ref[src];secrets=1'>Activate Secrets</A><br>
 <A href='?src=\ref[src];dna=1'>List DNA</A><br>
 <A href='?src=\ref[src];c_mode=1'>Change Game Mode</A><br>
+<A href='?src=\ref[src];restart=1'>Restart Game</A><br>
 <br>
 <b>Appoint/Assignments: (To Level 4)</b><br>
 <A href='?src=\ref[src];a_gm=1'>Appoint Game Master</A><br>
@@ -775,7 +959,7 @@ var/admins = list()
 <A href='?src=\ref[src];p_send=1'>Send Private Message</A><br>"}
 		else
 			dat = {"<center><B>Admin Control Center</B></center><hr>
-<A href='?src=\ref[src];access=1'>Access Admin Copmmands</A><br>
+<A href='?src=\ref[src];access=1'>Access Admin Commands</A><br>
 <A href='?src=\ref[src];contact=1'>Contact Admins</A><br>
 <A href='?src=\ref[src];message=1'>Access Messageboard</A><br>
 <br>
@@ -822,7 +1006,7 @@ var/admins = list()
 	if(prob(2))
 		spawn(0) new /obj/meteor(pick(block(locate(world.maxx, 1, 1), locate(world.maxx, world.maxy, 1))))
 		if(prob(10)) spawn(0) new /obj/meteor/small(pick(block(locate(world.maxx, 1, 1), locate(world.maxx, world.maxy, 1))))
-	if(timeleft <= 0 && (timing && !prison_entered)) timeup()
+	if(timeleft <= 0 && (timing && (!prison_entered || shuttle_entered))) timeup()
 	else spawn(10) if(processing) extend_process()
 
 /datum/control/gameticker/process()

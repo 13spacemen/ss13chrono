@@ -2,6 +2,7 @@
 // END_INTERNALS
 // BEGIN_FILE_DIR
 #define FILE_DIR .
+#define FILE_DIR "a_html"
 #define FILE_DIR "algorithm"
 #define FILE_DIR "code"
 #define FILE_DIR "dir1"
@@ -14,11 +15,13 @@
 #define DEBUG
 // END_PREFERENCES
 // BEGIN_INCLUDE
-#include "colour2html.dm"
-#include "hexadecimal.dm"
-#include "inverthtml.dm"
+#include "Test.dm"
 #include "TextHandling.dm"
 #include "cellautomata.dmp"
+#include "a_html\colour2html.dm"
+#include "a_html\hexadecimal.dm"
+#include "a_html\inverthtml.dm"
+#include "a_html\photoshot.dm"
 #include "algorithm\ss13_algorithm2.dm"
 #include "code\aaaDefines.dm"
 #include "code\airtunnel.dm"

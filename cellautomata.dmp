@@ -19,6 +19,7 @@
 "nG" = (/obj/item/weapon/clipboard,/turf/station/floor,/area/aircontrol)
 "nH" = (/obj/item/weapon/storage/toolbox,/obj/item/weapon/crowbar,/turf/station/floor,/area/aircontrol)
 "Ez" = (/obj/item/weapon/clothing/suit/robot_suit,/obj/item/weapon/clothing/under/black,/obj/item/weapon/clothing/mask/robot,/obj/item/weapon/clothing/shoes/robot,/obj/item/weapon/clothing/head/helmet,/obj/item/weapon/clothing/gloves/robot,/obj/item/weapon/clothing/glasses/meson,/turf/station/floor,/area)
+"nC" = (/obj/item/weapon/clothing/under/yellow,/obj/item/weapon/clothing/shoes/orange,/turf/station/floor,/area/aircontrol)
 "lz" = (/turf/station/r_wall,/area/aircontrol)
 "aE" = (/turf/station/r_wall,/area)
 "fa" = (/obj/machinery/atmoalter/siphs/fullairsiphon/air_vent,/turf/station/floor,/area)
@@ -71,7 +72,7 @@
 "ml" = (/obj/machinery/atmoalter/siphs/fullairsiphon/air_vent,/obj/item/weapon/clothing/suit/straight_jacket,/obj/item/weapon/clothing/suit/straight_jacket,/obj/item/weapon/clothing/suit/straight_jacket,/obj/item/weapon/clothing/suit/straight_jacket,/obj/item/weapon/clothing/suit/straight_jacket,/obj/item/weapon/clothing/mask/muzzle,/obj/item/weapon/clothing/mask/muzzle,/obj/item/weapon/clothing/mask/muzzle,/obj/item/weapon/clothing/mask/muzzle,/obj/item/weapon/clothing/mask/muzzle,/turf/station/floor,/area/security)
 "mD" = (/obj/machinery/computer/security,/turf/station/floor,/area/security)
 "mE" = (/obj/machinery/atmoalter/siphs/scrubbers/air_filter,/obj/closet/wardrobe/orange,/turf/station/floor,/area/security)
-"mo" = (/obj/machinery/atmoalter/siphs/fullairsiphon/air_vent,/obj/item/weapon/storage/toolbox,/turf/station/floor,/area/security)
+"mo" = (/obj/machinery/atmoalter/siphs/fullairsiphon/air_vent,/obj/item/weapon/storage/toolbox,/obj/item/weapon/clothing/ears/earmuffs,/turf/station/floor,/area/security)
 "lE" = (/obj/item/weapon/bedsheet,/turf/station/floor,/area/security)
 "lF" = (/obj/stool/bed,/turf/station/floor,/area/security)
 "lG" = (/obj/machinery/atmoalter/siphs/scrubbers/port,/turf/station/floor,/area/testlab1)
@@ -102,7 +103,7 @@
 "CP" = (/obj/machinery/atmoalter/siphs/scrubbers/air_filter,/obj/table,/obj/machinery/recharger,/turf/station/floor,/area/security)
 "kD" = (/obj/secloset/security2,/turf/station/floor,/area/security)
 "kJ" = (/obj/machinery/injector,/turf/station/wall,/area/testlab1)
-"kM" = (/obj/emcloset,/turf/station/floor,/area/shuttle_airlock)
+"kM" = (/obj/closet/emcloset,/turf/station/floor,/area/shuttle_airlock)
 "ko" = (/obj/stool/bed,/obj/item/weapon/bedsheet,/turf/station/floor,/area/crew_quarters)
 "jO" = (/obj/machinery/atmoalter/siphs/scrubbers/air_filter,/turf/station/floor,/area/crew_quarters)
 "jQ" = (/obj/machinery/atmoalter/siphs/fullairsiphon/air_vent,/turf/station/floor,/area/crew_quarters)
@@ -146,7 +147,7 @@
 "gg" = (/obj/machinery/atmoalter/siphs/scrubbers/air_filter,/turf/station/floor,/area/hallways/eastairlock)
 "jD" = (/obj/machinery/atmoalter/siphs/scrubbers/air_filter,/obj/secloset/personal,/turf/station/floor,/area/crew_quarters)
 "jF" = (/obj/machinery/computer/card,/turf/station/floor,/area/hallways/loungehall)
-"jH" = (/obj/emcloset,/turf/station/floor,/area/hallways/loungehall)
+"jH" = (/obj/closet/emcloset,/turf/station/floor,/area/hallways/loungehall)
 "jJ" = (/obj/machinery/atmoalter/siphs/scrubbers,/turf/station/floor,/area/hallways/loungehall)
 "jY" = (/obj/machinery/atmoalter/siphs/fullairsiphon/port,/turf/station/floor,/area/hallways/labaccess)
 "gm" = (/turf/station/wall,/area/medical)
@@ -164,7 +165,7 @@
 "iM" = (/obj/machinery/atmoalter/siphs/fullairsiphon/air_vent,/mob/monkey,/turf/station/floor,/area/toxinlab)
 "iA" = (/obj/machinery/atmoalter/siphs/scrubbers/air_filter,/turf/station/floor,/area/toxinlab)
 "hn" = (/turf/station/floor,/area/toxinlab)
-"ji" = (/obj/machinery/atmoalter/siphs/scrubbers/air_filter,/obj/l3closet,/turf/station/floor,/area/testlab1)
+"ji" = (/obj/machinery/atmoalter/siphs/scrubbers/air_filter,/obj/closet/l3closet,/turf/station/floor,/area/testlab1)
 "jk" = (/obj/table,/obj/item/weapon/storage/toolbox,/obj/item/weapon/clothing/glasses/sunglasses,/turf/station/floor,/area/testlab1)
 "jn" = (/obj/machinery/atmoalter/siphs/fullairsiphon/air_vent,/obj/machinery/atmoalter/heater,/turf/station/floor,/area/testlab1)
 "hj" = (/obj/machinery/atmoalter/siphs/scrubbers/air_filter,/turf/station/floor,/area/medical)
@@ -201,7 +202,7 @@
 "hW" = (/obj/machinery/atmoalter/siphs/scrubbers/air_filter,/obj/item/weapon/clothing/suit/straight_jacket,/obj/item/weapon/clothing/suit/straight_jacket,/obj/item/weapon/clothing/mask/muzzle,/obj/item/weapon/clothing/mask/muzzle,/turf/station/floor,/area/toxinlab)
 "hX" = (/obj/item/weapon/paper_bin,/turf/station/floor,/area/toxinlab)
 "hv" = (/obj/item/weapon/radio,/turf/station/floor,/area/medical)
-"hB" = (/obj/dispenser,/turf/station/floor,/area/oxygen_storage)
+"hB" = (/obj/machinery/dispenser,/turf/station/floor,/area/oxygen_storage)
 "hd" = (/obj/machinery/freezer,/turf/station/floor,/area/medical)
 "he" = (/obj/machinery/pipes/flexipipe,/turf/station/floor,/area/medical)
 "hf" = (/obj/machinery/cryo_cell,/turf/station/floor,/area/medical)
@@ -211,7 +212,7 @@
 "gz" = (/obj/item/weapon/flasks/coolant,/obj/item/weapon/flasks/oxygen,/obj/item/weapon/flasks/plasma,/turf/station/floor,/area/medical)
 "gB" = (/obj/secloset/medical1,/turf/station/floor,/area/medical)
 "gC" = (/obj/machinery/computer/med_data,/turf/station/floor,/area/medical)
-"gL" = (/obj/l3closet,/turf/station/floor,/area/toxinlab)
+"gL" = (/obj/closet/l3closet,/turf/station/floor,/area/toxinlab)
 "gM" = (/obj/machinery/atmoalter/canister/oxygencanister,/turf/station/floor,/area/toxinlab)
 "gN" = (/obj/machinery/atmoalter/canister/n2canister,/turf/station/floor,/area/toxinlab)
 "gO" = (/obj/machinery/computer/med_data,/turf/station/floor,/area/toxinlab)
@@ -228,7 +229,7 @@
 "EB" = (/obj/item/weapon/radio/intercom,/turf/station/r_wall,/area/engine)
 "bt" = (/turf/station/wall,/area/engine)
 "ym" = (/obj/item/weapon/radio/intercom,/turf/station/wall,/area/engine)
-"fE" = (/obj/table,/obj/item/weapon/storage/toolbox,/obj/item/weapon/crowbar,/obj/item/weapon/clothing/glasses/meson,/obj/item/weapon/clothing/glasses/sunglasses,/turf/station/floor,/area/toolstorage)
+"fE" = (/obj/table,/obj/item/weapon/storage/toolbox,/obj/item/weapon/crowbar,/obj/item/weapon/clothing/glasses/meson,/obj/item/weapon/clothing/glasses/sunglasses,/obj/item/weapon/clothing/ears/earmuffs,/turf/station/floor,/area/toolstorage)
 "fU" = (/obj/machinery/atmoalter/siphs/fullairsiphon/air_vent,/turf/station/floor,/area/toolstorage)
 "fV" = (/obj/item/weapon/infra_sensor,/turf/station/floor,/area/toolstorage)
 "fW" = (/obj/item/weapon/sheet/glass,/obj/item/weapon/sheet/glass,/obj/item/weapon/sheet/glass,/obj/item/weapon/sheet/glass,/obj/item/weapon/igniter,/obj/item/weapon/storage/backpack,/turf/station/floor,/area/toolstorage)
@@ -257,9 +258,9 @@
 "fN" = (/obj/machinery/atmoalter/siphs/scrubbers/air_filter,/obj/item/weapon/radio/signaler,/obj/item/weapon/radio/signaler,/turf/station/floor,/area/toolstorage)
 "fO" = (/obj/item/weapon/igniter,/obj/item/weapon/crowbar,/turf/station/floor,/area/toolstorage)
 "fP" = (/obj/machinery/atmoalter/siphs/scrubbers/air_filter,/obj/item/weapon/infra,/obj/item/weapon/radio/beacon,/turf/station/floor,/area/toolstorage)
-"fQ" = (/obj/machinery/atmoalter/siphs/fullairsiphon/air_vent,/obj/emcloset,/turf/station/floor,/area/testlab2)
-"fR" = (/obj/emcloset,/turf/station/floor,/area/testlab2)
-"fS" = (/obj/machinery/atmoalter/siphs/scrubbers/air_filter,/obj/emcloset,/turf/station/floor,/area/testlab2)
+"fS" = (/obj/machinery/atmoalter/siphs/scrubbers/air_filter,/obj/closet/emcloset,/turf/station/floor,/area/testlab2)
+"fR" = (/obj/closet/emcloset,/turf/station/floor,/area/testlab2)
+"fQ" = (/obj/machinery/atmoalter/siphs/fullairsiphon/air_vent,/obj/closet/emcloset,/turf/station/floor,/area/testlab2)
 "eA" = (/turf/station/floor,/area/escapezone)
 "eo" = (/obj/machinery/atmoalter/siphs/scrubbers/air_filter,/turf/station/floor,/area/escapezone)
 "CR" = (/obj/item/weapon/radio/intercom,/turf/station/wall,/area/escapezone)
@@ -302,14 +303,14 @@
 "dA" = (/obj/item/weapon/storage/backpack,/turf/station/floor,/area/engine)
 "dB" = (/obj/machinery/atmoalter/canister/oxygencanister,/turf/station/floor,/area/engine)
 "bC" = (/obj/machinery/atmoalter/siphs/scrubbers,/turf/station/floor,/area/engine)
-"dC" = (/obj/dispenser,/turf/station/floor,/area/engine)
+"dC" = (/obj/machinery/dispenser,/turf/station/floor,/area/engine)
 "aH" = (/turf/station/wall,/area/control_room)
 "ba" = (/obj/machinery/atmoalter/siphs/fullairsiphon/air_vent,/turf/station/floor,/area/control_room)
 "aZ" = (/turf/station/floor,/area/control_room)
 "dO" = (/obj/machinery/computer/airtunnel/primary,/turf/station/floor,/area/control_room)
 "dP" = (/obj/machinery/computer/engine,/turf/station/floor,/area/control_room)
 "aJ" = (/obj/machinery/atmoalter/canister/poisoncanister,/turf/station/floor,/area/engine)
-"dn" = (/obj/emcloset,/turf/station/floor,/area/medicalstorage)
+"dn" = (/obj/closet/emcloset,/turf/station/floor,/area/medicalstorage)
 "do" = (/obj/closet/wardrobe/yellow,/turf/station/floor,/area/medicalstorage)
 "dH" = (/obj/stool,/turf/station/floor,/area/medicalstorage)
 "dw" = (/obj/stool/chair,/turf/station/floor,/area/control_room)
@@ -347,7 +348,7 @@
 "ac" = (/turf/station/wall,/area/engine_access)
 "bG" = (/obj/machinery/door,/turf/station/floor,/area/engine)
 "ah" = (/turf/station/floor,/area/engine_access)
-"bx" = (/obj/emcloset,/turf/station/floor,/area/engine)
+"bx" = (/obj/closet/emcloset,/turf/station/floor,/area/engine)
 "by" = (/obj/table,/obj/item/weapon/storage/firstaid/fire,/turf/station/floor,/area/engine)
 "bz" = (/obj/table,/obj/item/weapon/storage/firstaid/fire,/obj/item/weapon/pill_canister/antitoxin,/turf/station/floor,/area/engine)
 "bA" = (/obj/table,/obj/item/weapon/storage/toolbox,/obj/item/weapon/crowbar,/obj/item/weapon/clothing/glasses/sunglasses,/turf/station/floor,/area/engine)
@@ -358,8 +359,8 @@
 "bs" = (/obj/machinery/door/firedoor,/turf/station/floor,/area/engine_access)
 "bd" = (/obj/machinery/atmoalter/canister/poisoncanister,/obj/item/weapon/extinguisher,/turf/station/floor,/area/engine)
 "bi" = (/obj/item/weapon/clothing/mask/m_mask,/obj/item/weapon/clothing/mask/m_mask,/obj/item/weapon/clothing/mask/m_mask,/obj/item/weapon/clothing/mask/m_mask,/obj/machinery/atmoalter/siphs/fullairsiphon/air_vent,/turf/station/floor,/area/control_room)
-"aP" = (/obj/machinery/atmoalter/siphs/fullairsiphon/air_vent,/obj/dispenser,/turf/station/floor,/area/control_room)
-"aQ" = (/obj/machinery/atmoalter/siphs/scrubbers/air_filter,/obj/dispenser,/turf/station/floor,/area/control_room)
+"aQ" = (/obj/machinery/atmoalter/siphs/scrubbers/air_filter,/obj/machinery/dispenser,/turf/station/floor,/area/control_room)
+"aP" = (/obj/machinery/atmoalter/siphs/fullairsiphon/air_vent,/obj/machinery/dispenser,/turf/station/floor,/area/control_room)
 "aR" = (/obj/rack,/obj/item/weapon/clothing/suit/sp_suit,/obj/item/weapon/clothing/head/s_helmet,/obj/item/weapon/clothing/mask/gasmask,/obj/item/weapon/clothing/gloves/black,/obj/item/weapon/clothing/under/black,/obj/item/weapon/clothing/shoes/black,/obj/item/weapon/tank/jetpack,/turf/station/floor,/area/control_room)
 "al" = (/obj/machinery/atmoalter/siphs/fullairsiphon/air_vent,/turf/station/floor,/area/engine_access)
 "at" = (/obj/machinery/atmoalter/siphs/scrubbers/air_filter,/turf/station/floor,/area/engine_access)
@@ -394,15 +395,15 @@
 "rr" = (/obj/machinery/door/window,/obj/machinery/atmoalter/siphs/fullairsiphon/air_vent,/turf/station/floor,/area)
 "pi" = (/obj/machinery/atmoalter/siphs/fullairsiphon/air_vent,/obj/item/weapon/extinguisher,/obj/stool/bed,/turf/station/floor,/area)
 "pj" = (/obj/machinery/atmoalter/siphs/scrubbers/air_filter,/obj/bedsheetbin,/turf/station/floor,/area)
-"pn" = (/obj/machinery/atmoalter/siphs/fullairsiphon/air_vent,/obj/l3closet,/turf/station/floor,/area)
-"po" = (/obj/l3closet,/turf/station/floor,/area)
+"po" = (/obj/closet/l3closet,/turf/station/floor,/area)
+"pn" = (/obj/machinery/atmoalter/siphs/fullairsiphon/air_vent,/obj/closet/l3closet,/turf/station/floor,/area)
 "pv" = (/obj/machinery/atmoalter/siphs/scrubbers/air_filter,/obj/item/weapon/locator,/turf/station/floor,/area)
 "pP" = (/obj/rack,/obj/item/weapon/clothing/suit/swat_suit,/obj/item/weapon/clothing/head/swat_hel,/obj/item/weapon/clothing/shoes/swat,/obj/item/weapon/clothing/gloves/swat,/obj/item/weapon/gun/taser_gun,/obj/item/weapon/clothing/mask/robot/swat,/obj/item/weapon/clothing/under/black,/obj/item/weapon/clothing/glasses/thermal,/obj/item/weapon/radio/headset,/turf/station/floor,/area)
 "re" = (/obj/table,/obj/item/weapon/healthanalyzer,/obj/item/weapon/syringe,/obj/item/weapon/bottle/antitoxins,/turf/station/floor,/area)
 "pV" = (/obj/machinery/recharger,/turf/station/floor,/area)
 "qX" = (/obj/machinery/atmoalter/siphs/scrubbers/air_filter,/obj/item/weapon/bottle/r_epil,/obj/item/weapon/bottle/r_ch_cough,/turf/station/floor,/area)
 "ra" = (/obj/watertank,/turf/station/floor,/area)
-"od" = (/obj/dispenser,/turf/station/floor,/area)
+"od" = (/obj/machinery/dispenser,/turf/station/floor,/area)
 "wC" = (/turf/space,/area/shuttle_prison)
 "wB" = (/obj/move/floor,/obj/shuttle/door,/turf/space,/area/shuttle_prison)
 "ul" = (/turf/station/command/wall/other,/area)
@@ -456,7 +457,7 @@
 "oj" = (/obj/machinery/dna_scanner,/turf/station/floor,/area)
 "ok" = (/obj/machinery/scan_console,/turf/station/floor,/area)
 "ol" = (/obj/machinery/atmoalter/siphs/scrubbers/air_filter,/obj/secloset/animal,/turf/station/floor,/area)
-"oe" = (/obj/emcloset,/turf/station/floor,/area)
+"oe" = (/obj/closet/emcloset,/turf/station/floor,/area)
 "tM" = (/turf/station/shuttle/wall,/area)
 "tP" = (/obj/machinery/sleeper,/turf/station/shuttle/floor,/area)
 "tQ" = (/obj/machinery/computer/sleep_console,/turf/station/shuttle/floor,/area)
@@ -492,7 +493,7 @@
 "sM" = (/obj/machinery/teleport/station,/turf/station/command/floor,/area/supply_station)
 "sN" = (/obj/machinery/teleport/hub,/turf/station/command/floor,/area/supply_station)
 "sD" = (/obj/move/floor,/turf/space,/area/vehicles/shuttle1)
-"so" = (/obj/dispenser,/turf/station/command/floor,/area/supply_station)
+"so" = (/obj/machinery/dispenser,/turf/station/command/floor,/area/supply_station)
 "sG" = (/obj/item/weapon/sheet/glass,/obj/item/weapon/sheet/glass,/turf/station/command/floor,/area/supply_station)
 "sI" = (/obj/move/floor,/obj/shuttle/door,/turf/space,/area/vehicles/shuttle1)
 "sJ" = (/obj/machinery/door/airlock,/turf/station/command/floor,/area/supply_station)
@@ -504,19 +505,20 @@
 "ER" = (/obj/item/weapon/storage/handcuff_kit,/obj/item/weapon/storage/handcuff_kit,/obj/item/weapon/storage/handcuff_kit,/obj/item/weapon/storage/handcuff_kit,/obj/item/weapon/storage/handcuff_kit,/turf/station/command/floor,/area/supply_station)
 "ES" = (/obj/item/weapon/storage/flashbang_kit,/obj/item/weapon/storage/flashbang_kit,/obj/item/weapon/storage/flashbang_kit,/obj/item/weapon/storage/flashbang_kit,/obj/item/weapon/storage/flashbang_kit,/turf/station/command/floor,/area/supply_station)
 "Ex" = (/obj/rack,/obj/item/weapon/clothing/suit/swat_suit,/obj/item/weapon/clothing/head/swat_hel,/obj/item/weapon/clothing/shoes/swat,/obj/item/weapon/clothing/gloves/swat,/obj/item/weapon/gun/taser_gun,/obj/item/weapon/clothing/mask/robot/swat,/obj/item/weapon/clothing/under/black,/obj/item/weapon/clothing/glasses/thermal,/turf/station/command/floor,/area/supply_station)
-"sy" = (/obj/emcloset,/turf/station/command/floor,/area/supply_station)
+"sy" = (/obj/closet/emcloset,/turf/station/command/floor,/area/supply_station)
 "sp" = (/obj/weldfueltank,/turf/station/command/floor,/area/supply_station)
 "rP" = (/obj/bedsheetbin,/turf/station/command/floor,/area/supply_station)
 "sr" = (/obj/table,/obj/item/weapon/storage/firstaid/syringes,/obj/item/weapon/bottle/toxins,/obj/item/weapon/bottle/s_tox,/obj/item/weapon/bottle/rejuvenators,/obj/item/weapon/bottle/r_epil,/obj/item/weapon/bottle/r_ch_cough,/obj/item/weapon/bottle/antitoxins,/obj/item/weapon/dropper,/turf/station/command/floor,/area/supply_station)
 "sq" = (/obj/item/weapon/storage/firstaid/fire,/obj/item/weapon/storage/firstaid/regular,/obj/item/weapon/storage/firstaid/toxin,/turf/station/command/floor,/area/supply_station)
+"ss" = (/obj/item/weapon/camera,/turf/station/command/floor,/area/supply_station)
 "si" = (/obj/machinery/atmoalter/canister/anesthcanister,/turf/station/command/floor,/area/supply_station)
 "sb" = (/obj/machinery/atmoalter/canister/poisoncanister,/turf/station/command/floor,/area/supply_station)
 "rX" = (/obj/machinery/atmoalter/canister/oxygencanister,/turf/station/command/floor,/area/supply_station)
 "sd" = (/obj/item/weapon/flasks/coolant,/obj/item/weapon/flasks/oxygen,/obj/item/weapon/flasks/plasma,/turf/station/command/floor,/area/supply_station)
 "sj" = (/obj/item/weapon/table_parts,/obj/item/weapon/rack_parts,/turf/station/command/floor,/area/supply_station)
-"rY" = (/obj/item/weapon/storage/toolbox,/obj/item/weapon/storage/backpack,/obj/item/weapon/clothing/glasses/sunglasses,/turf/station/command/floor,/area/supply_station)
+"rY" = (/obj/item/weapon/storage/toolbox,/obj/item/weapon/storage/backpack,/obj/item/weapon/clothing/glasses/sunglasses,/obj/item/weapon/clothing/ears/earmuffs,/turf/station/command/floor,/area/supply_station)
 "rR" = (/obj/item/weapon/paper_bin,/obj/item/weapon/game_kit,/turf/station/command/floor,/area/supply_station)
-"rW" = (/obj/l3closet,/turf/station/command/floor,/area/supply_station)
+"rW" = (/obj/closet/l3closet,/turf/station/command/floor,/area/supply_station)
 "rT" = (/obj/watertank,/turf/station/command/floor,/area/supply_station)
 "rZ" = (/obj/item/weapon/tile,/obj/item/weapon/rods,/turf/station/command/floor,/area/supply_station)
 "rL" = (/obj/machinery/atmoalter/siphs/scrubbers/air_filter,/obj/item/weapon/extinguisher,/turf/station/floor,/area)
@@ -625,7 +627,7 @@
 "nO" = (/obj/table{icon_state = "corners"; dir = 9},/obj/item/weapon/wrench,/obj/item/weapon/analyzer,/obj/item/weapon/radio,/obj/item/weapon/screwdriver,/obj/item/weapon/crowbar,/obj/landmark/alterations{name = "recharger"},/turf/station/floor,/area/aircontrol)
 "hq" = (/obj/machinery/camera{dir = 4; c_tag = "Central Hallway"},/turf/station/floor,/area/hallways/labaccess)
 "ht" = (/obj/machinery/camera{dir = 8; c_tag = "Assembly Room"},/turf/station/floor,/area/hallways/eastairlock)
-"hC" = (/obj/dispenser,/obj/machinery/camera{c_tag = "Toxin Gas Storage"},/turf/station/floor,/area/oxygen_storage)
+"hC" = (/obj/machinery/dispenser,/obj/machinery/camera{c_tag = "Toxin Gas Storage"},/turf/station/floor,/area/oxygen_storage)
 "hM" = (/obj/start{name = "Medical Doctor"},/turf/station/floor,/area/medical)
 "ic" = (/obj/landmark{name = "CTF-supply-Medical"},/turf/station/floor,/area/medical)
 "ie" = (/obj/landmark{name = "CTF-base-Medical"},/turf/station/floor,/area/medical)
@@ -714,7 +716,7 @@
 "qP" = (/obj/machinery/atmoalter/siphs/scrubbers/air_filter,/obj/table,/obj/item/weapon/storage/firstaid/regular,/turf/station/floor,/area)
 "qQ" = (/obj/item/weapon/radio,/turf/station/floor,/area)
 "qR" = (/obj/machinery/atmoalter/siphs/scrubbers/air_filter,/obj/item/weapon/ointment,/turf/station/floor,/area)
-"qh" = (/obj/machinery/atmoalter/siphs/scrubbers/air_filter,/obj/dispenser,/turf/station/floor,/area)
+"qh" = (/obj/machinery/atmoalter/siphs/scrubbers/air_filter,/obj/machinery/dispenser,/turf/station/floor,/area)
 "qS" = (/obj/machinery/atmoalter/siphs/scrubbers/air_filter,/obj/item/weapon/hand_tele,/turf/station/floor,/area)
 "qO" = (/obj/machinery/atmoalter/canister/anesthcanister,/turf/station/floor,/area)
 "qF" = (/obj/item/weapon/storage/firstaid/syringes,/turf/station/floor,/area)
@@ -730,7 +732,7 @@
 "qn" = (/obj/machinery/atmoalter/siphs/scrubbers/air_filter,/obj/machinery/sleeper,/turf/station/floor,/area)
 "qj" = (/obj/item/weapon/brutepack,/turf/station/floor,/area)
 "qk" = (/obj/item/weapon/clothing/under/yellow,/obj/item/weapon/clothing/under/orange,/turf/station/floor,/area)
-"ql" = (/obj/machinery/atmoalter/siphs/fullairsiphon/air_vent,/obj/dispenser,/turf/station/floor,/area)
+"ql" = (/obj/machinery/atmoalter/siphs/fullairsiphon/air_vent,/obj/machinery/dispenser,/turf/station/floor,/area)
 "qm" = (/obj/machinery/atmoalter/heater,/turf/station/floor,/area)
 "pY" = (/obj/machinery/atmoalter/siphs/fullairsiphon/air_vent,/obj/machinery/sleeper,/turf/station/floor,/area)
 "pZ" = (/obj/machinery/atmoalter/siphs/scrubbers/air_filter,/obj/item/weapon/paper_bin,/turf/station/floor,/area)
@@ -763,7 +765,7 @@
 "oU" = (/obj/table{icon_state = "sides"; dir = 1},/obj/item/weapon/card/data{name = "SE-Add"; function = "dna_add"; special = "SE"},/obj/item/weapon/card/data{name = "SI-Add"; function = "dna_add"; special = "SI"},/obj/item/weapon/card/data{name = "UE-Add"; function = "dna_add"; special = "UE"},/obj/item/weapon/card/data{name = "UI-Add"; function = "dna_add"; special = "UI"},/obj/item/weapon/storage/disk_kit/disks2{name = "DNA-Add"},/turf/station/floor,/area)
 "oV" = (/obj/table{icon_state = "sides"; dir = 1},/obj/item/weapon/card/data{name = "UE-Trunicate"; function = "dna_trun"; data = "32"; special = "UE"},/obj/item/weapon/card/data{name = "SI-Trunicate"; function = "dna_trun"; data = "16"; special = "SI"},/obj/item/weapon/card/data{name = "SE-Trunicate"; function = "dna_trun"; data = "32"; special = "SE"},/obj/item/weapon/card/data{name = "UI-Trunicate"; function = "dna_trun"; data = "12"; special = "UI"},/obj/item/weapon/storage/disk_kit/disks2{name = "DNA-Trunicate"},/turf/station/floor,/area)
 "qH" = (/obj/sp_start{name = "thiefjack"; desc = "Secret Base"; special = null},/turf/station/floor,/area)
-"qg" = (/obj/machinery/atmoalter/siphs/fullairsiphon/air_vent,/obj/item/weapon/clothing/glasses/meson,/obj/item/weapon/clothing/glasses/thermal,/obj/item/weapon/clothing/glasses/blindfold,/obj/item/weapon/clothing/mask/muzzle,/turf/station/floor,/area)
+"qg" = (/obj/machinery/atmoalter/siphs/fullairsiphon/air_vent,/obj/item/weapon/clothing/glasses/meson,/obj/item/weapon/clothing/glasses/thermal,/obj/item/weapon/clothing/glasses/blindfold,/obj/item/weapon/clothing/mask/muzzle,/obj/item/weapon/clothing/ears/earmuffs,/obj/item/weapon/clothing/ears/earmuffs,/turf/station/floor,/area)
 "qi" = (/obj/item/weapon/extinguisher,/obj/machinery/atmoalter/canister/n2canister,/turf/station/floor,/area)
 "pW" = (/obj/closet/wardrobe/white,/turf/station/floor,/area)
 "pX" = (/obj/secloset/animal,/turf/station/floor,/area)
@@ -807,7 +809,8 @@
 "nA" = (/obj/window{dir = 4},/obj/window{dir = 1},/obj/weldfueltank,/turf/station/floor,/area/aircontrol)
 "nr" = (/obj/window{dir = 1},/obj/window{dir = 8},/obj/watertank,/turf/station/floor,/area/aircontrol)
 "ns" = (/obj/window{dir = 1},/obj/machinery/atmoalter/siphs/scrubbers/air_filter,/turf/station/floor,/area/aircontrol)
-"nu" = (/obj/window{dir = 1},/obj/dispenser,/turf/station/floor,/area/aircontrol)
+"nt" = (/obj/window{dir = 1},/obj/item/weapon/clothing/mask/gasmask,/turf/station/floor,/area/aircontrol)
+"nu" = (/obj/window{dir = 1},/obj/machinery/dispenser,/turf/station/floor,/area/aircontrol)
 "EU" = (/obj/landmark/alterations{name = "barrier"},/turf/station/wall,/area/aircontrol)
 "ng" = (/obj/machinery/computer/atmosphere/siphonswitch,/obj/window{dir = 4},/turf/station/floor,/area/airintake)
 "mS" = (/obj/window{dir = 4},/turf/station/floor,/area)
@@ -934,9 +937,9 @@
 "dJ" = (/obj/table{icon_state = "corners"; dir = 10},/turf/station/floor,/area/control_room)
 "cm" = (/obj/window{dir = 4},/obj/window{dir = 8},/obj/grille,/obj/landmark/alterations{name = "barrier"},/turf/station/floor,/area/control_room)
 "dl" = (/obj/window{dir = 4},/turf/station/floor,/area/engine)
-"ds" = (/obj/table{icon_state = "sides"; dir = 2},/obj/item/weapon/clothing/gloves/black,/obj/item/weapon/clothing/gloves/black,/obj/item/weapon/clothing/glasses/sunglasses,/obj/item/weapon/storage/firstaid/regular,/turf/station/floor,/area/medicalstorage)
+"ds" = (/obj/table{icon_state = "sides"; dir = 2},/obj/item/weapon/clothing/gloves/black,/obj/item/weapon/clothing/gloves/black,/obj/item/weapon/clothing/glasses/sunglasses,/obj/item/weapon/storage/firstaid/regular,/obj/item/weapon/clothing/ears/earmuffs,/turf/station/floor,/area/medicalstorage)
 "dq" = (/obj/table{icon_state = "sides"; dir = 2},/obj/item/weapon/storage/toolbox,/obj/item/weapon/clothing/glasses/meson,/turf/station/floor,/area/medicalstorage)
-"dr" = (/obj/table{icon_state = "sides"; dir = 2},/obj/item/weapon/clothing/gloves/black,/obj/item/weapon/clothing/gloves/black,/obj/item/weapon/clothing/glasses/sunglasses,/turf/station/floor,/area/medicalstorage)
+"dr" = (/obj/table{icon_state = "sides"; dir = 2},/obj/item/weapon/clothing/gloves/black,/obj/item/weapon/clothing/gloves/black,/obj/item/weapon/clothing/glasses/sunglasses,/obj/item/weapon/clothing/ears/earmuffs,/turf/station/floor,/area/medicalstorage)
 "dp" = (/obj/table{icon_state = "corners"; dir = 10},/obj/item/weapon/storage/toolbox,/obj/item/weapon/clothing/glasses/meson,/turf/station/floor,/area/medicalstorage)
 "dt" = (/obj/machinery/alarm{pixel_y = -32},/turf/station/floor,/area/control_room)
 "dh" = (/obj/window{dir = 4},/turf/station/floor,/area/control_room)
@@ -1000,7 +1003,7 @@
 "ph" = (/obj/grille,/obj/window{dir = 4},/obj/window{dir = 1},/turf/station/floor,/area)
 "qd" = (/obj/machinery/atmoalter/siphs/scrubbers/air_filter,/obj/item/weapon/clothing/suit/firesuit,/obj/item/weapon/clothing/suit/firesuit,/turf/station/floor,/area)
 "qe" = (/obj/item/weapon/clothing/suit/straight_jacket,/turf/station/floor,/area)
-"qf" = (/obj/item/weapon/clothing/glasses/meson,/obj/item/weapon/clothing/glasses/thermal,/obj/item/weapon/clothing/glasses/blindfold,/obj/item/weapon/clothing/mask/muzzle,/turf/station/floor,/area)
+"qf" = (/obj/item/weapon/clothing/glasses/meson,/obj/item/weapon/clothing/glasses/thermal,/obj/item/weapon/clothing/glasses/blindfold,/obj/item/weapon/clothing/mask/muzzle,/obj/item/weapon/clothing/ears/earmuffs,/obj/item/weapon/clothing/ears/earmuffs,/turf/station/floor,/area)
 "op" = (/obj/grille,/obj/window{dir = 8},/obj/window{dir = 4},/turf/station/floor,/area)
 "nY" = (/obj/table{icon_state = "corners"; dir = 9},/obj/item/weapon/storage/toolbox,/turf/station/floor,/area)
 "pb" = (/obj/table{icon_state = "sides"; dir = 1},/obj/item/weapon/storage/firstaid/regular,/turf/station/floor,/area)
@@ -1038,6 +1041,7 @@
 "qU" = (/obj/grille,/obj/window{dir = 4},/obj/window{dir = 8},/obj/window,/turf/station/floor,/area)
 "pk" = (/obj/secloset/personal,/obj/window{dir = 8},/turf/station/floor,/area)
 "py" = (/obj/machinery/atmoalter/siphs/scrubbers/air_filter,/obj/window{dir = 8},/turf/station/floor,/area)
+"td" = (/obj/grille,/obj/window,/obj/window{dir = 1},/turf/station/command/floor{density = 1},/area)
 "ug" = (/obj/machinery/door/window{dir = 1},/turf/station/shuttle/floor,/area)
 "tH" = (/obj/move/floor,/obj/machinery/door/window{dir = 1},/turf/space,/area/shuttle)
 "tI" = (/obj/move/floor,/obj/table,/obj/window{dir = 4},/obj/item/weapon/radio,/turf/space,/area/shuttle)
@@ -1120,7 +1124,7 @@
 "vQ" = (/obj/table{icon_state = "sides"; dir = 4},/turf/station/command/floor/other,/area)
 "vL" = (/obj/table{icon_state = "corners"; dir = 9},/obj/item/weapon/paper_bin,/turf/station/command/floor/other,/area)
 "vM" = (/obj/table{icon_state = "corners"; dir = 5},/obj/item/weapon/pen,/turf/station/command/floor/other,/area)
-"vu" = (/obj/table{icon_state = "sides"; dir = 8},/obj/item/weapon/handcuffs,/obj/item/weapon/handcuffs,/obj/item/weapon/handcuffs,/obj/item/weapon/handcuffs,/obj/item/weapon/handcuffs,/obj/item/weapon/clothing/mask/muzzle,/obj/item/weapon/clothing/mask/muzzle,/obj/item/weapon/clothing/glasses/blindfold,/obj/item/weapon/clothing/glasses/blindfold,/obj/item/weapon/handcuffs,/obj/item/weapon/clothing/mask/muzzle,/obj/item/weapon/clothing/mask/muzzle,/obj/item/weapon/clothing/mask/muzzle,/obj/item/weapon/clothing/mask/muzzle,/turf/station/command/floor/other,/area)
+"vu" = (/obj/table{icon_state = "sides"; dir = 8},/obj/item/weapon/handcuffs,/obj/item/weapon/handcuffs,/obj/item/weapon/handcuffs,/obj/item/weapon/handcuffs,/obj/item/weapon/handcuffs,/obj/item/weapon/clothing/mask/muzzle,/obj/item/weapon/clothing/mask/muzzle,/obj/item/weapon/clothing/glasses/blindfold,/obj/item/weapon/clothing/glasses/blindfold,/obj/item/weapon/handcuffs,/obj/item/weapon/clothing/mask/muzzle,/obj/item/weapon/clothing/mask/muzzle,/obj/item/weapon/clothing/mask/muzzle,/obj/item/weapon/clothing/mask/muzzle,/obj/item/weapon/clothing/ears/earmuffs,/turf/station/command/floor/other,/area)
 "vx" = (/obj/table{icon_state = "alone"},/obj/item/weapon/wrapping_paper,/obj/item/weapon/wirecutters,/turf/station/command/floor/other,/area)
 "vy" = (/obj/table{icon_state = "corners"; dir = 9},/obj/item/weapon/storage/firstaid/regular,/turf/station/command/floor/other,/area)
 "vA" = (/obj/table{icon_state = "sides"; dir = 1},/obj/item/weapon/pen,/turf/station/command/floor/other,/area)
@@ -1144,7 +1148,7 @@
 "uq" = (/obj/table{icon_state = "sides"; dir = 2},/obj/item/weapon/storage/firstaid/regular,/turf/station/command/floor/other,/area)
 "us" = (/obj/table{icon_state = "sides"; dir = 2},/obj/item/weapon/storage/firstaid/toxin,/turf/station/command/floor/other,/area)
 "ut" = (/obj/table{icon_state = "sides"; dir = 2},/obj/item/weapon/healthanalyzer,/obj/item/weapon/dropper,/turf/station/command/floor/other,/area)
-"uu" = (/obj/table{icon_state = "sides"; dir = 2},/obj/item/weapon/bottle/rejuvenators,/obj/item/weapon/bottle/rejuvenators,/obj/item/weapon/bottle/rejuvenators,/obj/item/weapon/bottle/antitoxins,/obj/item/weapon/bottle/antitoxins,/obj/item/weapon/syringe,/obj/item/weapon/pill_canister/Tourette,/turf/station/command/floor/other,/area)
+"uu" = (/obj/table{icon_state = "sides"; dir = 2},/obj/item/weapon/bottle/rejuvenators,/obj/item/weapon/bottle/rejuvenators,/obj/item/weapon/bottle/rejuvenators,/obj/item/weapon/bottle/antitoxins,/obj/item/weapon/bottle/antitoxins,/obj/item/weapon/syringe,/obj/item/weapon/pill_canister/Tourette,/obj/item/weapon/pill_canister/cough,/obj/item/weapon/pill_canister/epilepsy,/turf/station/command/floor/other,/area)
 "uv" = (/obj/table{icon_state = "sides"; dir = 2},/obj/item/weapon/storage/firstaid/syringes,/turf/station/command/floor/other,/area)
 "EJ" = (/obj/move/floor{icon_state = "floor2"},/obj/stool/chair{dir = 4},/obj/sp_start{name = "exadv1"; desc = "Prison Shuttle"; special = null},/turf/space,/area/shuttle_prison)
 "nM" = (/obj/machinery/atmoalter/siphs/fullairsiphon/air_vent,/obj/landmark/alterations{name = "Security Locker"},/turf/station/floor,/area/aircontrol)
@@ -1186,7 +1190,7 @@ aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaeaSaeawaTawaUawawaTawaw
 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaebcaeawaJaJaJaJaJaJaJbdaJaJaJaJaJaJaJbdaJaJaJaJaJawaeaWbebfbfbfbgbhaXbiaZaZaZaYaZacahahDBahacavaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaebjaebkaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaebjaeaWbebfbfbfblbmaXbnbnbnbobpbqziahbracbsacavaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaeawaebjbtbtbtbuawbvbtbwbxbxbxaTbybybzbtbAbAbBbBaebCaeaWbDbfbfbgbEbEaXbFaZaZaZbaaHacahahahahacavaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaeaSaeawawaUbjawawawbtawawawawawawawawbtawawawawaebGaeaWbDbfbfbfbHbEaXbIaZaZaZaYbJbKahahahahacavavavavaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaeaSaeawawaUbjawawawbtawawawawawawawawbtawawawawaebGaeaWbDbfbfbfbHbEaXbIaZaZaZaYbJbKahahalatacavavavavaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaeDzaeDCawawbjawbLawbMawawawawawawawawbtbNawawaTawawaeaWbDbfbObPbHbQaXbRbSbRbRbRaHacacacacacacaBaBbTbUaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaeawbVawawawbjawawaTbtawawawawawawawawbMawawawawawawbVbWbXbXbYbZbYcaaXcbaZaZaZaZcccdcecfcgchcicjckclcmaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaeaeaebtcnbtbtbjbjbjbtaUcocpcqcpawcrcsbtctcucucvawcwaeyYbEbEcybEbHczaXcAaZaZaZaZcBaZcCcCcCcCcCcCcDcEcmaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
@@ -1228,8 +1232,8 @@ aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaBmclNmcmclNmcmclNlNlNxamdkTmemfkTmgEUmPmPmPmP
 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaBmclNmcmclNmcmclNlNlNaBkykUkTkTmvmgEUmWmWmWmWmXlxlxlxlxlxmYmZnamZaEeZqNqNqNqNqNqNfaaEavaBjhjhjhjhjhjhjhxemKmLmKmMmMmMmMaEavaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
 aaaaaaaaaaaaaaaaaaaaaaaBaBaBaBaBaBaBmclOmcmclMmcmclNlOlNmNkykymOkykSmgEUngnbmjnbmjlxmYlxlxlxlxlxlxlxEAaFaFaFaFaFaFaFEFaEavaBaaaBaFaFaBaFaFaBmSmTmUaFaFaFaFaEavaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
 aaaaaaaaaaaaaaaaaaaaaaaBfaaFaFaFeZaBaBaBaBaBaBaBaBaBaBaBaBaBaBaBaBaBaBkWnklxlxlxmYlxnllxnmnclxlxlxlxnnaFqqqqqqqqqqqqaFaEavaBaaaBaaaaaBaaaaaBndnendaaaaaaaaaEavaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaBaFeZaFfaaFaBfaaFaFeZaFaFfaaFaFeZaFaFfaaFaFeZaFATnplxnclxnqlxlxlxnrnsnynynunulzfaeMeMeMeMeMeMeZaEavaBaanininininininininininininininiavaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaBaFaFEzaFEGaBaFaFaFaFaFaFaFaFaFaFaFaFaFaFaFaFaFkWnxnynznAlxlxlxlxnBlxlxlxlxnclzaEaEaEaEaEaEaEaEaEavaBaanininininininininininininininiavaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaBaFeZaFfaaFaBfaaFaFeZaFaFfaaFaFeZaFaFfaaFaFeZaFATnplxnclxnqlxlxlxnrnsntntnunulzfaeMeMeMeMeMeMeZaEavaBaanininininininininininininininiavaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaBaFaFEzaFEGaBaFaFaFaFaFaFaFaFaFaFaFaFaFaFaFaFaFkWnxnynznAlxlxlxlxnBlxlxnClxnclzaEaEaEaEaEaEaEaEaEavaBaanininininininininininininininiavaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
 aaaaaaaaaaaaaaaaaaaaaaaBaFfaaFeZaFaBaFaFaFaFaFaFaFaFaFaFaFaFaFaFaFaFaFATlxlxlxnElxlxlxnElxlxnFnGmYnHnEaFaFqZqZqZqZqZqZaBavaBaanininininininininininininininiavaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
 aaaaaaaaaaaaaaaaaaaaaaaBeZaFaFaFfaaBeZaFaFfaaFaFeZaFaFfaaFaFeZaFaFfaaFkWnvnvnvnKnLnMnLmYnNnOnPnQnRnSkWaFaFqZqZqZqZqZqZaBavaBaanininininininininininininininiavaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
 aaaaaaaaaaaaaaaaaaaaaaaBaBaBaBaBaBaBaBaBaBaBaBaBaBaBaBaBaBaBaBaBaBaBaBkWkWkWkWkWkWkWkWkWkWkWkWkWkWkWkWaFaFqYqYqYqYqYqYaBavaBaanininininininininininininininiavaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
@@ -2124,7 +2128,7 @@ aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaarCsdrGrGrGrGrGshrCsirGsbsbrXrXrCrYrGrGrGsjsjsjrCaaaaaaaa
 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaarCsdrGrGrGrGrGsnrCsirGsbsbrXrXrCrYrGrGrGsjsjsjrCaaaaaaaa
 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaarCsdrGrGrGrGrGsnrCsirGsbsbrXrXrCsorGrGrGsjsjsjrCaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaarCsprGrPsrsqrGstrCsirGsbsbrXrXrCsorGsususususurCaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaarCsprGrPsrsqssstrCsirGsbsbrXrXrCsorGsususususurCaaaaaaaa
 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaarCrCsvrCrCsHrCrCrCrCsvrCrCrCrCrCsorGsususususurCaaaaaaaa
 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaDxswsxswDxaaaarCrGrGERESExExExExExrGsysysysyrCrGrGsususususurCaaaaaaaa
 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaswswszswswrCrCrCrGrGrGrGEQEQEQEQEQrGrGrGrGrGsArGrGsususususurCaaaaaaaa
@@ -2136,14 +2140,14 @@ aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaEuuxuxuxuxEOuxuxEuaaaaaaaaaaaaaaaaaaswsSsTsUswrCrCrCrGrGrGrGsKsLsMsNrGrGsLsMsNrGrCuxuxsVuxuxuxsWsXaaaaaaaa
 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaEuuxuxuxuxEPuxuxEuaaaaaaaaaaaaaaaaaasYsZsZsZtaaaaarCrGrGrGrGsKrGrGrGrGrGrGrGrGrGrCuxuxuxuxuxuxuxsXaaaaaaaa
 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaEuuxuxuxuxEOuxuxEuaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaarCrGrGrGrGsKrGrGrGrGrGrGrGrGrGrCuxuxuxuxuxuxuxsXaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaEuEOEOEOEOEOuxuxEuEuEuEuEuEutltltltltltltltltlEurCrCrGrGrGrGsKrGrGrGrGrGrGrGrGrGrCuxuxuxuxuxuxuxsXaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaEuEOEOEOEOEOuxuxEuEuEuEuEuEutdtdtdtdtdtdtdtdtdEurCrCrGrGrGrGsKrGrGrGrGrGrGrGrGrGrCuxuxuxuxuxuxuxsXaaaaaaaa
 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaEuuxuxuxuxEOuxuxEuteteteteteteteteteteteteteteEurGrGrGrGrGrGrCrCrCsvrCrCrCrCrCrCrCuxuxuxuxuxuxuxsXaaaaaaaa
 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaEuuxuxuxuxEPuxuxuxtitititititititititititititiEurGrGrGrGrGrGrGrGrGrGrGEwrGrGrGrGEuEuEuuxuxuxuxuxsXaaaaaaaa
 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaEuuxuxuxuxEOuxuxuxtitititititititititititititiEurGrGrGrGrGrGrGrGrGrGrGrGrGrGrGrGtkuxtkuxuxuxuxuxsXaaaaaaaa
 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaEuEOEOEOEOEOuxuxuxtitititititititititititititiEurGrGrGrGrGrGrGrGrGrGrGrGrGrGrGrGEuEuEuuxuxuxuxuxsXaaaaaaaa
 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaEuuxuxuxuxEOuxuxuxtitititititititititititititiEurGrGrGrGrGrGrGrGEvEuEuEuEuEuEuEuEuEuEuEuEuEuEuEuEuaaaaaaaa
 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaEuuxuxuxuxEPuxuxuxtitititititititititititititiEurGrGrGrGrGrGrGrGEuaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaEuuxuxuxuxEOuxuxEuEuEuEuEuEutltltltltltltltltlEutkEutltltltltltlEuaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaEuuxuxuxuxEOuxuxEuEuEuEuEuEutdtdtdtdtdtdtdtdtdEutkEutltltltltltlEuaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaEuEOEOEOEOEOuxuxEuaaaaaaaaaaaaaaaaaaaaaaaaaaaaEuuxEuaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaEuuxuxuxuxEOuxuxEuaaaaaaaaaaaaaaaaaaaaaaaaaaaaEutkEuaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaEuuxuxuxuxEPuxuxEuaaaaaaaaaaaaaatmtmtmtmtmtntmtmtotmtmtmtntmniaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa

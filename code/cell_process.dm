@@ -154,7 +154,7 @@
 			var/O = locate(/obj/move) in T
 			if(O:updatecell) L += O
 		else
-			if(!T:updatecell)
+			if(isturf(T) && !T:updatecell)
 				L -= T
 	return L
 
@@ -205,7 +205,7 @@
 			if(sl_gas > 0) sl_gas--
 			if(poison > 100000)
 				overlays = list(plmaster)
-			else if(sl_gas > 500)
+			else if(sl_gas > 101000)
 				overlays = list(slmaster)
 			else
 				overlays = null
@@ -281,7 +281,7 @@
 			if(sl_gas > 0) sl_gas--
 			if(poison > 100000)
 				overlays = list(plmaster)
-			else if(sl_gas > 500)
+			else if(sl_gas > 101000)
 				overlays = list(slmaster)
 			else
 				overlays = null
@@ -654,7 +654,7 @@ var/ctf
 			if(sl_gas > 0) sl_gas--
 			if(poison > 100000)
 				overlays = list(plmaster)
-			else if(sl_gas > 500)
+			else if(sl_gas > 101000)
 				overlays = list(slmaster)
 			else
 				overlays = null
@@ -722,7 +722,7 @@ var/ctf
 			if(sl_gas > 0) sl_gas--
 			if(poison > 100000)
 				overlays = list(plmaster)
-			else if(sl_gas > 500)
+			else if(sl_gas > 101000)
 				overlays = list(slmaster)
 			else
 				overlays = null
