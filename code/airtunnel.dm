@@ -17,6 +17,15 @@
 	name = "floor"
 	oxygen = 1000
 	activated = 1
+	if(istype(S, /obj/machinery/atmoalter/siphs))
+		S:loc = src
+		S = null
+/turf/station/airtunnel/floor/var/S
+/turf/station/airtunnel/floor/deactivate()
+	S = locate(/obj/machinery/atmoalter/siphs/fullairsiphon/air_vent) in src
+	if(!S) S = locate(/obj/machinery/atmoalter/siphs/scrubbers/air_filter) in src
+	if(S)
+		S:loc = null
 /turf/station/airtunnel/floor
 	icon_state = "floor"
 	updatecell = 1
@@ -212,7 +221,7 @@ Keycard: [scan ? "<A href='?src=\ref[src];card=1'>[scan:name]</A>" : "<A href='?
 	density = 1
 /obj/machinery/computer/airtunnel/primary/verb/toggletunnel()
 	set src in oview(1)
-	if(usr.stat) return
+	if(usr.stat || (usr.handcuffed || (usr.stunned || usr.weakened))) return
 	status = !status
 	if(status)
 		for(var/turf/station/airtunnel/at in world)

@@ -26,7 +26,7 @@
 	icon = 'weap_sat.dmi'
 	density = 1
 	anchored = 1
-	var/printing
+
 
 
 
@@ -447,19 +447,19 @@ Important Notes:<BR>
 
 
 
-					P:info = "<TT><CENTER><B>Medical Record</B></CENTER><BR>\nName: [active:fields["name"]] ID: [active:fields["id"]]<BR>\nSex: [active:fields["sex"]]<BR>\nAge: [active:fields["age"]]<BR>\nPhysical Status: [active:fields["p_stat"]]<BR>\nMental Status: [active:fields["m_stat"]]<BR>\n<BR>\n<CENTER><B>Medical Data</B></CENTER><BR>\nBlood Type: [active:fields["b_type"]]<BR>\n<BR>\nMinor Disabilities: <A href='?src=\ref[src];field=mi_dis'>[active:fields["mi_dis"]]<BR>\nDetails: [active:fields["mi_dis_d"]]<BR>\n<BR>\nMajor Disabilities: <A href='?src=\ref[src];field=ma_dis'>[active:fields["ma_dis"]]<BR>\nDetails: [active:fields["ma_dis_d"]]<BR>\n<BR>\nAllergies: [active:fields["alg"]]<BR>\nDetails: [active:fields["alg_d"]]<BR>\n\nCurrent Diseases: [active:fields["cdi"]] (per disease info placed in log/comment section)<BR>\nDetails: [active:fields["cdi_d"]]<BR>\n<BR>\nImportant Notes:<BR>\n\t[active:fields["notes"]]<BR>\n<BR>\n<CENTER><B>Comments/Log</B></CENTER><BR>"
+					P:info = "<TT><CENTER><B>Medical Record</B></CENTER><BR>\nName: [active:fields["name"]] ID: [active:fields["id"]]<BR>\nSex: [active:fields["sex"]]<BR>\nAge: [active:fields["age"]]<BR>\nPhysical Status: [active:fields["p_stat"]]<BR>\nMental Status: [active:fields["m_stat"]]<BR>\n<BR>\n<CENTER><B>Medical Data</B></CENTER><BR>\nBlood Type: [active:fields["b_type"]]<BR>\n<BR>\nMinor Disabilities: [active:fields["mi_dis"]]<BR>\nDetails: [active:fields["mi_dis_d"]]<BR>\n<BR>\nMajor Disabilities: [active:fields["ma_dis"]]<BR>\nDetails: [active:fields["ma_dis_d"]]<BR>\n<BR>\nAllergies: [active:fields["alg"]]<BR>\nDetails: [active:fields["alg_d"]]<BR>\n\nCurrent Diseases: [active:fields["cdi"]] (per disease info placed in log/comment section)<BR>\nDetails: [active:fields["cdi_d"]]<BR>\n<BR>\nImportant Notes:<BR>\n\t[active:fields["notes"]]<BR>\n<BR>\n<CENTER><B>Comments/Log</B></CENTER><BR>"
 					var/counter = 1
 					while(active:fields["com_[counter]"])
 						P:info += "[active:fields["com_[counter]"]]<BR><BR>"
 						counter++
 					P:info += "</TT>"
-					P:name = "Medical Record"
+					P:name = "paper- 'Medical Record'"
 					printing = null
 	for(var/mob/M in view(1, src))
 		if(M:client && M:machine == src) attack_hand(M)
-
+/obj/machinery/computer/med_data{var/printing = null}
 /obj/machinery/computer/sleep_console
-	var/connected = null
+	var/obj/machinery/sleeper/connected
 	icon = 'Cryogenic2.dmi'
 	icon_state = "sleeperconsole"
 	density = 1
@@ -1045,6 +1045,9 @@ Important Notes:<BR>
 			if(M:level == level && (p_dir & get_dir(src, M) && M:p_dir & get_dir(M, src)))
 				if(!line_in)
 					line_in = M
+/obj/machinery/cryo_cell/process()
+	for(var/mob/M in view(1, src))
+		if(M.client && M.machine == src) attack_hand(M)
 /obj/machinery/cryo_cell/verb/move_eject()
 	set src in oview(1)
 	if(usr.stat != 0) return

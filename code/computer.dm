@@ -171,11 +171,17 @@
 	user:machine = src
 	for(var/obj/machinery/camera/C in world)
 		L["[C:c_tag][C:status ? null : " (Deactivated)"]"] = C
+	L["Cancel"] = "Cancel"
 	var/t = input(user, "Which camera should you change to?") in L
 	var/C = L[t]
 	if(get_dist(user, src) > 1 || (user:machine != src || (user:blinded || (!user:canmove || !C:status))))
 		return 0
-	current = C
+	if(t != "Cancel")
+		current = C
+		spawn(0) attack_hand(user)
+	else
+		user:machine = null
+
 /obj/machinery/computer/security/check_eye(mob/user)
 	if(get_dist(user, src) > 1 || (!user:canmove || (user:blinded || (!current || !current:status)))) return null
 	user:reset_view(current)
@@ -473,7 +479,7 @@ Confirm Identity: <A href='?src=\ref[src];scan=1'>[scan ? "[scan:name]" : "-----
 				for(var/t in data_core:manifest)
 					t1 += "<B>\t[t]</B> - [data_core:manifest["[t]"]]<BR>"
 				P:info = "[t1]"
-				P:name = "Crew Manifest"
+				P:name = "paper- 'Crew Manifest'"
 				printing = null
 		if(href_list["job"])
 			var/t1 = href_list["job"]

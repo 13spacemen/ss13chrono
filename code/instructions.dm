@@ -275,4 +275,4 @@
 	var/s_tone = 10
 	var/age = 30
 	var/b_type = "A+"
-	weight = 35
+	weight = 100

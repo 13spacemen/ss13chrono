@@ -134,19 +134,29 @@
 			var/tpoison = poison
 			var/tco2 = co2
 			var/tosl_gas = sl_gas
+			var/space = 0
 			var/burn = firelevel >= 10
 			for(var/S in src.FindTurfs())
 				var/T = S
+				if(istype(T, /turf/space))
+					space = 1
+					break
 				divideby++
 				total += T:oldoxy
 				tpoison += T:oldpoison
 				tco2 += T:oldco2
 				tosl_gas += T:osl_gas
 				if(T:firelevel >= 100) burn = 1
-			oxygen = total / divideby
-			poison = tpoison / divideby
-			co2 = tco2 / divideby
-			sl_gas = tosl_gas / divideby
+			if(space)
+				oxygen = 0
+				poison = 0
+				co2 = 0
+				sl_gas = 0
+			else
+				oxygen = total / divideby
+				poison = tpoison / divideby
+				co2 = tco2 / divideby
+				sl_gas = tosl_gas / divideby
 			if(sl_gas > 0) sl_gas--
 			if(poison > 200)
 				overlays = list(plmaster)
@@ -190,19 +200,29 @@
 			var/tpoison = poison
 			var/tco2 = co2
 			var/tosl_gas
+			var/space = 0
 			var/burn = firelevel >= 10
 			for(var/S in src.FindTurfs())
 				var/T = S
+				if(istype(T, /turf/space))
+					space = 1
+					break
 				divideby++
 				total += T:tmpoxy
 				tpoison += T:tmppoison
 				tco2 += T:tmpco2
 				tosl_gas += T:tsl_gas
 				if(T:firelevel >= 100) burn = 1
-			oxygen = total / divideby
-			poison = tpoison / divideby
-			co2 = tco2 / divideby
-			sl_gas = tosl_gas / divideby
+			if(space)
+				oxygen = 0
+				poison = 0
+				co2 = 0
+				sl_gas = 0
+			else
+				oxygen = total / divideby
+				poison = tpoison / divideby
+				co2 = tco2 / divideby
+				sl_gas = tosl_gas / divideby
 			if(sl_gas > 0) sl_gas--
 			if(poison > 200)
 				overlays = list(plmaster)
@@ -247,11 +267,15 @@
 			var/tpoison = poison
 			var/tco2 = co2
 			var/tosl_gas = sl_gas
+			var/space = 0
 			airdir = null
 			airforce = 0
 			var/adiff
 			for(var/S in src.FindTurfs())
 				var/T = S
+				if(istype(T, /turf/space))
+					space = 1
+					break
 				divideby++
 				total += T:oldoxy
 				tpoison += T:oldpoison
@@ -265,10 +289,16 @@
 				for(var/atom/movable/AM in src.loc)
 					if(!AM:anchored && AM:weight <= airforce)
 						spawn(0) step(AM, airdir)
-			oxygen = total / divideby
-			poison = tpoison / divideby
-			co2 = tco2 / divideby
-			sl_gas = tosl_gas / divideby
+			if(space)
+				oxygen = 0
+				poison = 0
+				co2 = 0
+				sl_gas = 0
+			else
+				oxygen = total / divideby
+				poison = tpoison / divideby
+				co2 = tco2 / divideby
+				sl_gas = tosl_gas / divideby
 			if(sl_gas > 0) sl_gas--
 			if(co2 >= poison)
 				co2 -= poison
@@ -289,11 +319,15 @@
 			var/tpoison = poison
 			var/tco2 = co2
 			var/tosl_gas = sl_gas
+			var/space = 0
 			airdir = null
 			airforce = 0
 			var/adiff
 			for(var/S in src.FindTurfs())
 				var/T = S
+				if(istype(T, /turf/space))
+					space = 1
+					break
 				divideby++
 				total += T:tmpoxy
 				tpoison += T:tmppoison
@@ -307,10 +341,16 @@
 				for(var/atom/movable/AM in src.loc)
 					if(!AM:anchored && AM:weight <= airforce)
 						spawn(0) step(AM, airdir)
-			oxygen = total / divideby
-			poison = tpoison / divideby
-			co2 = tco2 / divideby
-			sl_gas = tosl_gas / divideby
+			if(space)
+				oxygen = 0
+				poison = 0
+				co2 = 0
+				sl_gas = 0
+			else
+				oxygen = total / divideby
+				poison = tpoison / divideby
+				co2 = tco2 / divideby
+				sl_gas = tosl_gas / divideby
 			if(sl_gas > 0) sl_gas--
 			if(co2 >= poison)
 				co2 -= poison
@@ -487,19 +527,29 @@ var/slmaster
 			var/tpoison = poison
 			var/tco2 = co2
 			var/tosl_gas = sl_gas
+			var/space = 0
 			var/burn = firelevel >= 10
 			for(var/S in src.FindTurfs())
 				var/T = S
+				if(istype(T, /turf/space))
+					space = 1
+					break
 				divideby++
 				total += T:oldoxy
 				tpoison += T:oldpoison
 				tco2 += T:oldco2
 				tosl_gas += T:sl_gas
 				if(T:firelevel >= 100) burn = 1
-			oxygen = total / divideby
-			poison = tpoison / divideby
-			co2 = tco2 / divideby
-			sl_gas = tosl_gas / divideby
+			if(space)
+				oxygen = 0
+				poison = 0
+				co2 = 0
+				sl_gas = 0
+			else
+				oxygen = total / divideby
+				poison = tpoison / divideby
+				co2 = tco2 / divideby
+				sl_gas = tosl_gas / divideby
 			if(sl_gas > 0) sl_gas--
 			if(poison > 200)
 				overlays = list(plmaster)
@@ -535,19 +585,29 @@ var/slmaster
 			var/tpoison = poison
 			var/tco2 = co2
 			var/tosl_gas = sl_gas
+			var/space = 0
 			var/burn = firelevel >= 10
 			for(var/S in src.FindTurfs())
 				var/T = S
+				if(istype(T, /turf/space))
+					space = 1
+					break
 				divideby++
 				total += T:tmpoxy
 				tpoison += T:tmppoison
 				tco2 += T:tmpco2
 				tosl_gas += T:sl_gas
 				if(T:firelevel >= 100) burn = 1
-			oxygen = total / divideby
-			poison = tpoison / divideby
-			co2 = tco2 / divideby
-			sl_gas = tosl_gas / divideby
+			if(space)
+				oxygen = 0
+				poison = 0
+				co2 = 0
+				sl_gas = 0
+			else
+				oxygen = total / divideby
+				poison = tpoison / divideby
+				co2 = tco2 / divideby
+				sl_gas = tosl_gas / divideby
 			if(sl_gas > 0) sl_gas--
 			if(poison > 200)
 				overlays = list(plmaster)
@@ -583,11 +643,15 @@ var/slmaster
 			var/tpoison = poison
 			var/tco2 = co2
 			var/tosl_gas = sl_gas
+			var/space = 0
 			airdir = null
 			airforce = 0
 			var/adiff
 			for(var/S in src.FindTurfs())
 				var/T = S
+				if(istype(T, /turf/space))
+					space = 1
+					break
 				divideby++
 				total += T:oldoxy
 				tpoison += T:oldpoison
@@ -601,10 +665,16 @@ var/slmaster
 				for(var/atom/movable/AM in src)
 					if(!AM:anchored && AM:weight <= airforce)
 						spawn(0) step(AM, airdir)
-			oxygen = total / divideby
-			poison = tpoison / divideby
-			co2 = tco2 / divideby
-			sl_gas = tosl_gas / divideby
+			if(space)
+				oxygen = 0
+				poison = 0
+				co2 = 0
+				sl_gas = 0
+			else
+				oxygen = total / divideby
+				poison = tpoison / divideby
+				co2 = tco2 / divideby
+				sl_gas = tosl_gas / divideby
 			if(co2 >= poison)
 				co2 -= poison
 				oxygen += poison
@@ -624,11 +694,15 @@ var/slmaster
 			var/tpoison = poison
 			var/tco2 = co2
 			var/tosl_gas = sl_gas
+			var/space = 0
 			airdir = null
 			airforce = 0
 			var/adiff
 			for(var/S in src.FindTurfs())
 				var/T = S
+				if(istype(T, /turf/space))
+					space = 1
+					break
 				divideby++
 				total += T:tmpoxy
 				tpoison += T:tmppoison
@@ -642,10 +716,16 @@ var/slmaster
 				for(var/atom/movable/AM in src)
 					if(!AM:anchored && AM:weight <= airforce)
 						spawn(0) step(AM, airdir)
-			oxygen = total / divideby
-			poison = tpoison / divideby
-			co2 = tco2 / divideby
-			sl_gas = tosl_gas / divideby
+			if(space)
+				oxygen = 0
+				poison = 0
+				co2 = 0
+				sl_gas = 0
+			else
+				oxygen = total / divideby
+				poison = tpoison / divideby
+				co2 = tco2 / divideby
+				sl_gas = tosl_gas / divideby
 			if(sl_gas > 0) sl_gas--
 			if(co2 >= poison)
 				co2 -= poison

@@ -136,11 +136,21 @@
 	if(istype(W, /obj/item/weapon/paper))
 		user:drop_item()
 		W:loc = src
+	else if(istype(W, /obj/item/weapon/weldingtool))
+		var/T = W
+		if(T:welding && T:weldfuel > 0)
+			oview(user) << "[user] burns the paper with the welding tool!"
+			spawn(0) burn(200)
+	else if(istype(W, /obj/item/weapon/igniter))
+		oview(user) << "[user] burns the paper with the igniter!"
+		spawn(0) burn(200)
 	update()
 /obj/item/weapon/paper_bin/burn(fi_amount)
 	flick("paper_binb", src)
 	for(var/atom/movable/A in src)
 		A:burn(fi_amount)
+	if(fi_amount >= 100)
+		amount = 0
 	update()
 /obj/item/weapon/paper_bin/MouseDrop(mob/user)
 	if(user == usr && (!usr.handcuffed && (!usr.stat && (usr.contents:Find(src) || get_dist(src, usr) <= 1))))
@@ -938,21 +948,34 @@
 
 	spawn(0) A:process()
 /obj/item/weapon/gun/taser_gun/attack(mob/M, mob/user)
-	..()
-	var/time
-	if(prob(10)) time = rand(10, 120)
-	else time = 10
-	if(prob(20))
-		if(M:paralysis < time)
-			M:paralysis = time
+	if(istype(M, /mob/human))
+		var/mob/human/H = M
+		if(istype(H:head, /obj/item/weapon/clothing/head/helmet) && prob(40)) return
+	if(user:a_intent == "harm")
+		if(prob(20))
+			if(M:paralysis < 10)
+				M:paralysis = 10
+		else
+			if(M:weakened < 10)
+				M:weakened = 10
+		..()
+		M:stat = 1
+		for(var/mob/O in view(M))
+			if(O:client && !O:blinded)
+				O << "\red<B>[M] has been knocked unconscious!</B>"
 	else
-		if(M:weakened < time)
-			M:weakened = time
-	M:stat = 1
-	for(var/mob/O in view(M))
-		if(O:client && !O:blinded)
-			O << "\red<B>[M] has been knocked unconscious!</B>"
-	M << "\red<B>This was a [time * 100 / 120]% hit. Roleplay it! (personality/memory change if the hit was severe enough)</B>"
+		if(prob(50))
+			if(M:paralysis < 60)
+				M:paralysis = 60
+		else
+			if(M:weakened < 60)
+				M:weakened = 60
+		M:stat = 1
+		for(var/mob/O in view(M))
+			if(O:client && !O:blinded)
+				O << "\red<B>[M] has been stunned with the taser gun by [user]!</B>"
+
+
 
 
 
@@ -1231,6 +1254,12 @@
 	throwforce = 7
 	throwspeed = 10
 	w_class = 4
+/obj/item/weapon/sheet/r_metal
+	name = "reinforced metal"
+	icon_state = "sheet-r_metal"
+	force = 5
+	throwforce = 14
+	s_istate = "sheet-metal"
 /obj/item/weapon/sheet/metal
 	icon_state = "sheet-metal"
 	force = 5
@@ -1261,6 +1290,7 @@
 	L["plcan"] = "pl canister (2)"
 	L["closet"] = "closet (2)"
 	L["fl_tiles"] = "floor tiles (makes 4)"
+	L["reinforced"] = "reinforced sheet (2) (Doesn't stack)"
 	L["repair"] = "repair wall"
 	L["construct"] = "construct wall"
 	for(var/t in L)
@@ -1307,6 +1337,11 @@
 				amount -= 2
 				var/C = new /obj/machinery/atmoalter/canister/poisoncanister(usr.loc)
 				C:gas:plasma = 0
+			if("reinforced")
+				if(amount < 2) return
+				amount -= 2
+				var/C = new /obj/item/weapon/sheet/r_metal(usr.loc)
+				C:amount = 1
 			if("closet")
 				if(amount < 2) return
 				amount -= 2
@@ -1319,7 +1354,7 @@
 			if("construct")
 				if(amount < 2) return
 				amount -= 2
-				var/F = get_step(usr, usr.dir)
+				var/turf/F = get_step(usr, usr.dir)
 				if(!istype(F, /turf/station/floor)) return
 				var/W = new /turf/station/wall(locate(F:x, F:y, F:z))
 				W:icon_state = "girder"
@@ -1642,11 +1677,17 @@
 	else if(istype(P, /obj/item/weapon/weldingtool))
 		var/W = P
 		if(W:welding && W:weldfuel > 0)
-			oview(user) << "[user] burns the paper with the welding tool!"
+			oview(user) << "\red[user] burns [src] with the welding tool!"
 			spawn(0) burn(5000)
 	else if(istype(P, /obj/item/weapon/igniter))
-		oview(user) << "[user] burns the paper with the igniter!"
+		oview(user) << "\red[user] burns [src]with the igniter!"
 		spawn(0) burn(5000)
+	else if(istype(P, /obj/item/weapon/wirecutters))
+		oview(user) << "\red[user] starts cutting [src]!"
+		sleep(50)
+		if((loc == src || get_dist(src, user) <= 1) && (!user:stat && !user:handcuffed))
+			oview(user) << "\red[user] cuts [src] to pieces!"
+			del(src)
 /obj/item/weapon/paper/examine()
 	set src in view()
 	..()
@@ -2363,6 +2404,9 @@ ENG: Engine"}
 /obj/item/weapon/radio/electropack/r_signal()
 	if(ismob(loc) && on)
 		var/M = loc
+		var/T = M:loc
+		if(istype(T, /turf) || istype(T, /obj/move))
+			if(last_move) step(M, last_move)
 		M << "\red<B>You feel a sharp shock!</B>"
 		if(M:weakened < 10) M:weakened = 10
 	if(master && wires & 1)
@@ -2858,12 +2902,17 @@ Speaker: [listening ? "<A href='?src=\ref[src];listen=0'>Engaged</A>" : "<A href
 
 
 
-
 /obj/item/weapon/syringe
+	var/s_time = 1
 	throwspeed = 5
 	w_class = 1
 /obj/item/weapon/brutepack
 	icon_state = "brutepack"
+
+/obj/item/weapon/syringe/proc/inject(mob/M)
+	var/amount = chem:transfer_mob(M, 5)
+	update_is()
+	return amount
 
 /obj/item/weapon/syringe/attack(mob/M, mob/user)
 	if(!istype(M, /mob)) return
@@ -2871,12 +2920,23 @@ Speaker: [listening ? "<A href='?src=\ref[src];listen=0'>Engaged</A>" : "<A href
 		user << "\red You don't have the dexterity to do this!"
 		return
 	if(user)
-		for(var/mob/O in view(M))
-			if(O:client && !O:blinded)
-				O << "\red[M] has been injected with [src] by [user]."
-	var/amount = chem:transfer_mob(M, 5)
-	update_is()
-	user << "\red You inject [amount] units into the [M]. The syringe contains [chem:contains()] units."
+		if(istype(M, /mob/human))
+			var/obj/equip_e/human/O = new /obj/equip_e/human()
+			O:source = user
+			O:target = M
+			O:item = src
+			O:s_loc = user:loc
+			O:t_loc = M:loc
+			O:place = "syringe"
+			M:requests += O
+			spawn(0) O:process()
+		else
+			for(var/mob/O in view(M))
+				if(O:client && !O:blinded)
+					O << "\red[M] has been injected with [src] by [user]."
+			var/amount = chem:transfer_mob(M, 5)
+			update_is()
+			user << "\red You inject [amount] units into the [M]. The syringe contains [chem:contains()] units."
 
 
 

@@ -15,6 +15,9 @@
 "AT" = (/obj/item/weapon/radio/intercom,/turf/station/wall,/area/aircontrol)
 "nE" = (/obj/machinery/door/window,/turf/station/floor,/area/aircontrol)
 "nH" = (/obj/item/weapon/storage/toolbox,/obj/item/weapon/crowbar,/turf/station/floor,/area/aircontrol)
+"Ez" = (/obj/item/weapon/clothing/suit/robot_suit,/obj/item/weapon/clothing/under/black,/obj/item/weapon/clothing/mask/robot,/obj/item/weapon/clothing/shoes/robot,/obj/item/weapon/clothing/head/helmet,/obj/item/weapon/clothing/gloves/robot,/obj/item/weapon/clothing/glasses/meson,/turf/station/floor,/area)
+"lz" = (/turf/station/r_wall,/area/aircontrol)
+"aE" = (/turf/station/r_wall,/area)
 "fa" = (/obj/machinery/atmoalter/siphs/fullairsiphon/air_vent,/turf/station/floor,/area)
 "eM" = (/obj/machinery/atmoalter/canister/oxygencanister,/turf/station/floor,/area)
 "eZ" = (/obj/machinery/atmoalter/siphs/scrubbers/air_filter,/turf/station/floor,/area)
@@ -29,6 +32,7 @@
 "kS" = (/obj/machinery/atmoalter/siphs/fullairsiphon/air_vent,/turf/station/floor,/area/lounge)
 "nb" = (/obj/machinery/atmoalter/canister/poisoncanister,/turf/station/floor,/area/aircontrol)
 "mj" = (/obj/machinery/atmoalter/siphs/scrubbers,/turf/station/floor,/area/aircontrol)
+"EA" = (/obj/item/weapon/radio/intercom,/turf/station/r_wall,/area/aircontrol)
 "mT" = (/obj/machinery/door/firedoor,/obj/machinery/atmoalter/siphs/fullairsiphon/air_vent,/turf/station/floor,/area/shuttle_airlock)
 "kU" = (/obj/machinery/atmoalter/siphs/scrubbers/air_filter,/turf/station/floor,/area/lounge)
 "kT" = (/obj/stool,/turf/station/floor,/area/lounge)
@@ -38,7 +42,7 @@
 "xe" = (/turf/station/wall,/area/shuttle_airlock)
 "xa" = (/obj/item/weapon/radio/intercom,/turf/station/wall,/area)
 "mR" = (/obj/machinery/door/firedoor,/turf/station/floor,/area/aircontrol)
-"kI" = (/turf/station/wall,/area/security)
+"kI" = (/turf/station/r_wall,/area/security)
 "gd" = (/turf/station/wall,/area/hallways/eastairlock)
 "mq" = (/obj/machinery/atmoalter/siphs/fullairsiphon,/turf/station/floor,/area/testlab1)
 "mr" = (/obj/grille,/turf/station/floor,/area/testlab1)
@@ -47,7 +51,6 @@
 "lj" = (/obj/machinery/atmoalter/siphs/scrubbers/air_filter,/turf/station/floor,/area/shuttle_airlock)
 "mw" = (/turf/station/floor,/area/airintake)
 "my" = (/obj/machinery/alarm,/turf/station/floor,/area/airintake)
-"mG" = (/obj/closet/wardrobe/orange,/turf/station/floor,/area/security)
 "lc" = (/obj/machinery/atmoalter/siphs/fullairsiphon/air_vent,/turf/station/floor,/area/security)
 "kF" = (/turf/station/floor,/area/security)
 "mn" = (/obj/item/weapon/paper_bin,/turf/station/floor,/area/security)
@@ -61,10 +64,11 @@
 "lo" = (/obj/closet,/turf/station/floor,/area/crew_quarters)
 "mh" = (/obj/machinery/atmoalter/siphs/scrubbers,/turf/station/floor,/area/airintake)
 "mD" = (/obj/machinery/computer/security,/turf/station/floor,/area/security)
+"mE" = (/obj/machinery/atmoalter/siphs/scrubbers/air_filter,/obj/closet/wardrobe/orange,/turf/station/floor,/area/security)
+"mo" = (/obj/machinery/atmoalter/siphs/fullairsiphon/air_vent,/obj/item/weapon/storage/toolbox,/turf/station/floor,/area/security)
 "lE" = (/obj/item/weapon/bedsheet,/turf/station/floor,/area/security)
 "lF" = (/obj/stool/bed,/turf/station/floor,/area/security)
 "pw" = (/obj/stool/bed,/turf/station/floor,/area)
-"Bk" = (/obj/machinery/atmoalter/siphs/scrubbers,/turf/station/floor,/area/testlab1)
 "kb" = (/obj/machinery/atmoalter/siphs/fullairsiphon/air_vent,/turf/station/floor,/area/testlab1)
 "lH" = (/obj/machinery/door/airlock,/turf/station/floor,/area/testlab1)
 "kj" = (/turf/station/wall,/area/crew_quarters)
@@ -85,6 +89,7 @@
 "jI" = (/turf/station/wall,/area/hallways/loungehall)
 "eT" = (/turf/station/wall,/area/hallways/labaccess)
 "CQ" = (/obj/machinery/door/airlock,/turf/station/floor,/area/hallways/labaccess)
+"kq" = (/turf/station/r_wall,/area/hallways/labaccess)
 "le" = (/obj/machinery/atmoalter/siphs/fullairsiphon/air_vent,/obj/closet/wardrobe/orange,/turf/station/floor,/area/security)
 "jG" = (/turf/station/floor,/area/hallways/loungehall)
 "jT" = (/obj/machinery/atmoalter/siphs/scrubbers/air_filter,/turf/station/floor,/area/hallways/loungehall)
@@ -103,6 +108,7 @@
 "ke" = (/obj/machinery/door/firedoor,/obj/machinery/door/window,/turf/station/floor,/area/crew_quarters)
 "kf" = (/obj/machinery/atmoalter/canister/oxygencanister,/turf/station/floor,/area/hallways/loungehall)
 "kg" = (/obj/machinery/atmoalter/siphs/fullairsiphon/air_vent,/obj/machinery/atmoalter/siphs/scrubbers/port,/turf/station/floor,/area/hallways/labaccess)
+"hr" = (/turf/station/r_wall,/area/hallways/centralhall)
 "gt" = (/turf/station/wall,/area/hallways/centralhall)
 "gr" = (/turf/station/floor,/area/hallways/centralhall)
 "gq" = (/obj/machinery/atmoalter/siphs/scrubbers/air_filter,/turf/station/floor,/area/hallways/centralhall)
@@ -144,6 +150,7 @@
 "ho" = (/obj/machinery/atmoalter/siphs/fullairsiphon/air_vent,/turf/station/floor,/area/toxinlab)
 "iP" = (/obj/item/weapon/storage/disk_kit/disks,/turf/station/floor,/area/toxinlab)
 "iS" = (/obj/machinery/door/airlock,/turf/station/floor,/area)
+"hs" = (/turf/station/r_wall,/area/hallways/eastairlock)
 "iU" = (/obj/closet,/turf/station/floor,/area/hallways/eastairlock)
 "hl" = (/obj/machinery/atmoalter/siphs/fullairsiphon/air_vent,/turf/station/floor,/area/medical)
 "hw" = (/obj/item/weapon/ointment,/turf/station/floor,/area/medical)
@@ -180,7 +187,6 @@
 "gL" = (/obj/l3closet,/turf/station/floor,/area/toxinlab)
 "gM" = (/obj/machinery/atmoalter/canister/oxygencanister,/turf/station/floor,/area/toxinlab)
 "gO" = (/obj/machinery/computer/med_data,/turf/station/floor,/area/toxinlab)
-"gQ" = (/obj/machinery/computer/atmosphere/siphonswitch,/turf/station/floor,/area/toxinlab)
 "gR" = (/obj/secloset/medical1,/turf/station/floor,/area/toxinlab)
 "gX" = (/obj/machinery/alarm,/turf/station/floor,/area/hallways/labaccess)
 "ha" = (/obj/machinery/door/firedoor,/obj/machinery/door/window,/turf/station/floor,/area/hallways/eastairlock)
@@ -190,6 +196,8 @@
 "gc" = (/turf/station/wall,/area/oxygen_storage)
 "yl" = (/obj/item/weapon/radio/intercom,/turf/station/wall,/area/hallways/eastairlock)
 "dS" = (/turf/station/wall,/area/escapezone)
+"ae" = (/turf/station/r_wall,/area/engine)
+"EB" = (/obj/item/weapon/radio/intercom,/turf/station/r_wall,/area/engine)
 "bt" = (/turf/station/wall,/area/engine)
 "ym" = (/obj/item/weapon/radio/intercom,/turf/station/wall,/area/engine)
 "fE" = (/obj/table,/obj/item/weapon/storage/toolbox,/obj/item/weapon/crowbar,/obj/item/weapon/clothing/glasses/meson,/obj/item/weapon/clothing/glasses/sunglasses,/turf/station/floor,/area/toolstorage)
@@ -202,7 +210,7 @@
 "fZ" = (/obj/item/weapon/sheet/metal,/obj/item/weapon/sheet/metal,/obj/item/weapon/sheet/metal,/obj/item/weapon/handcuffs,/obj/item/weapon/clothing/mask/muzzle,/obj/item/weapon/radio/signaler,/obj/item/weapon/radio/signaler,/turf/station/floor,/area/toolstorage)
 "ga" = (/obj/item/weapon/sheet/metal,/obj/item/weapon/sheet/metal,/obj/item/weapon/handcuffs,/obj/item/weapon/clothing/mask/muzzle,/obj/item/weapon/timer,/obj/item/weapon/radio/signaler,/obj/item/weapon/radio/signaler,/turf/station/floor,/area/toolstorage)
 "eG" = (/turf/station/floor,/area/testlab2)
-"ei" = (/turf/station/wall,/area/testlab2)
+"ei" = (/turf/station/r_wall,/area/testlab2)
 "eY" = (/obj/machinery/door/window,/turf/station/floor,/area/escapezone)
 "eB" = (/obj/machinery/atmoalter/siphs/fullairsiphon/air_vent,/turf/station/floor,/area/escapezone)
 "fC" = (/obj/item/weapon/extinguisher,/turf/station/floor,/area)
@@ -213,7 +221,6 @@
 "fD" = (/obj/machinery/computer/atmosphere/siphonswitch,/turf/station/floor,/area/engine)
 "fF" = (/obj/machinery/atmoalter/siphs/fullairsiphon/air_vent,/obj/item/weapon/infra_sensor,/turf/station/floor,/area/toolstorage)
 "fG" = (/obj/item/weapon/timer,/obj/item/weapon/radio/beacon,/turf/station/floor,/area/toolstorage)
-"fH" = (/obj/machinery/atmoalter/siphs/scrubbers/air_filter,/turf/station/floor,/area/toolstorage)
 "fI" = (/obj/item/weapon/timer,/obj/item/weapon/crowbar,/turf/station/floor,/area/toolstorage)
 "fJ" = (/obj/item/weapon/radio/signaler,/turf/station/floor,/area/toolstorage)
 "fK" = (/obj/item/weapon/crowbar,/turf/station/floor,/area/toolstorage)
@@ -234,6 +241,7 @@
 "fl" = (/obj/machinery/atmoalter/siphs/fullairsiphon,/turf/station/engine/floor,/area/engine)
 "bw" = (/obj/machinery/computer/engine,/turf/station/floor,/area/engine)
 "ef" = (/turf/station/wall,/area/controlaccess)
+"eh" = (/turf/station/r_wall,/area/controlaccess)
 "eW" = (/obj/secloset/highsec,/turf/station/floor,/area/testlab2)
 "bV" = (/obj/machinery/door/airlock,/turf/station/floor,/area/engine)
 "eQ" = (/turf/station/engine/floor,/area/engine)
@@ -257,6 +265,7 @@
 "dT" = (/obj/item/weapon/sheet/metal,/obj/item/weapon/sheet/metal,/obj/item/weapon/sheet/metal,/obj/item/weapon/storage/toolbox,/obj/item/weapon/igniter,/obj/item/weapon/radio/signaler,/obj/item/weapon/timer,/obj/item/weapon/crowbar,/obj/item/weapon/storage/firstaid/regular,/turf/station/floor,/area/engine)
 "dU" = (/obj/item/weapon/sheet/metal,/obj/item/weapon/sheet/metal,/obj/item/weapon/sheet/metal,/obj/item/weapon/storage/toolbox,/obj/item/weapon/igniter,/obj/item/weapon/radio/signaler,/obj/item/weapon/timer,/obj/item/weapon/crowbar,/turf/station/floor,/area/engine)
 "dV" = (/obj/machinery/atmoalter/siphs/scrubbers/air_filter,/obj/item/weapon/sheet/metal,/obj/item/weapon/sheet/metal,/obj/item/weapon/sheet/metal,/obj/item/weapon/storage/toolbox,/obj/item/weapon/igniter,/obj/item/weapon/radio/signaler,/obj/item/weapon/timer,/obj/item/weapon/crowbar,/turf/station/floor,/area/engine)
+"dZ" = (/obj/closet/wardrobe/yellow,/turf/station/floor,/area/engine)
 "eb" = (/obj/machinery/atmoalter/siphs/fullairsiphon/air_vent,/turf/station/floor,/area/medicalstorage)
 "dG" = (/turf/station/floor,/area/medicalstorage)
 "ed" = (/obj/machinery/atmoalter/siphs/scrubbers/air_filter,/turf/station/floor,/area/medicalstorage)
@@ -274,12 +283,15 @@
 "dP" = (/obj/machinery/computer/engine,/turf/station/floor,/area/control_room)
 "aJ" = (/obj/machinery/atmoalter/canister/poisoncanister,/turf/station/floor,/area/engine)
 "dn" = (/obj/emcloset,/turf/station/floor,/area/medicalstorage)
+"do" = (/obj/closet/wardrobe/yellow,/turf/station/floor,/area/medicalstorage)
 "dH" = (/obj/stool,/turf/station/floor,/area/medicalstorage)
 "dw" = (/obj/stool/chair,/turf/station/floor,/area/control_room)
 "bB" = (/obj/rack,/obj/item/weapon/clothing/suit/firesuit,/obj/item/weapon/clothing/under/black,/obj/item/weapon/clothing/mask/gasmask,/obj/item/weapon/radio/headset,/obj/item/weapon/clothing/shoes/black,/obj/item/weapon/clothing/gloves/black,/obj/item/weapon/clothing/glasses/sunglasses,/turf/station/floor,/area/engine)
+"df" = (/turf/station/r_wall,/area/medicalstorage)
+"aX" = (/turf/station/r_wall,/area/control_room)
 "cF" = (/obj/rack,/obj/item/weapon/clothing/suit/firesuit,/obj/item/weapon/clothing/under/black,/obj/item/weapon/clothing/mask/gasmask,/obj/item/weapon/radio/headset,/obj/item/weapon/clothing/shoes/black,/obj/item/weapon/clothing/gloves/black,/obj/item/weapon/clothing/glasses/meson,/obj/item/weapon/clothing/glasses/sunglasses,/turf/station/floor,/area/engine)
 "dg" = (/obj/watertank,/turf/station/floor,/area/control_room)
-"aW" = (/turf/station/wall,/area/testlab4)
+"aW" = (/turf/station/r_wall,/area/testlab4)
 "cU" = (/obj/weldfueltank,/turf/station/floor,/area/testlab4)
 "cV" = (/obj/machinery/door/window,/turf/station/floor,/area/control_room)
 "cX" = (/obj/table,/obj/item/weapon/paper/jobs,/obj/item/weapon/storage/id_kit,/turf/station/floor,/area/control_room)
@@ -297,7 +309,7 @@
 "bR" = (/obj/window,/turf/station/floor,/area/control_room)
 "co" = (/obj/watertank,/turf/station/floor,/area/engine)
 "ct" = (/obj/weldfueltank,/turf/station/floor,/area/engine)
-"yY" = (/obj/item/weapon/radio/intercom,/turf/station/wall,/area/testlab4)
+"yY" = (/obj/item/weapon/radio/intercom,/turf/station/r_wall,/area/testlab4)
 "cy" = (/obj/machinery/door/window,/turf/station/floor,/area/testlab4)
 "ca" = (/obj/grille,/turf/station/floor,/area/testlab4)
 "ce" = (/obj/machinery/computer/card,/turf/station/floor,/area/control_room)
@@ -333,6 +345,8 @@
 "af" = (/turf/station/airtunnel/wall,/area)
 "ax" = (/obj/machinery/atmoalter/siphs/fullairsiphon,/obj/machinery/computer/airtunnel,/turf/station/floor,/area/engine_access)
 "aj" = (/turf/station/airtunnel/floor,/area)
+"EC" = (/obj/machinery/atmoalter/siphs/scrubbers/air_filter,/turf/station/airtunnel/floor,/area)
+"ED" = (/obj/machinery/atmoalter/siphs/fullairsiphon/air_vent,/turf/station/airtunnel/floor,/area)
 "ab" = (/obj/item/weapon/tank/oxygentank,/turf/space,/area)
 "vV" = (/obj/grille,/turf/space,/area)
 "vY" = (/obj/machinery/computer/data/weapon/info,/turf/station/floor,/area)
@@ -347,6 +361,7 @@
 "ti" = (/turf/station/command/floor,/area/start)
 "rG" = (/turf/station/command/floor,/area/supply_station)
 "Ev" = (/obj/item/weapon/radio/intercom,/turf/station/command/wall,/area)
+"EE" = (/obj/item/weapon/storage/firstaid/regular,/turf/station/command/floor,/area/start)
 "Ew" = (/obj/machinery/computer/security,/turf/station/command/floor,/area/supply_station)
 "te" = (/obj/begin,/turf/station/command/floor,/area/start)
 "rC" = (/turf/station/command/wall,/area/supply_station)
@@ -445,6 +460,7 @@
 "rT" = (/obj/watertank,/turf/station/command/floor,/area/supply_station)
 "rZ" = (/obj/item/weapon/tile,/obj/item/weapon/rods,/turf/station/command/floor,/area/supply_station)
 "nx" = (/obj/window{dir = 1},/obj/machinery/atmoalter/siphs/fullairsiphon/air_vent,/turf/station/floor,/area/aircontrol)
+"ag" = (/obj/machinery/camera{dir = 4; c_tag = "Northern Airlock"},/turf/station/floor,/area/engine_access)
 "ai" = (/obj/machinery/door/airlock{r_access = 3},/turf/station/floor,/area/engine_access)
 "nB" = (/obj/window{dir = 8},/turf/station/floor,/area/aircontrol)
 "nK" = (/obj/window{dir = 4},/obj/machinery/atmoalter/siphs/scrubbers/air_filter,/turf/station/floor,/area/aircontrol)
@@ -453,13 +469,14 @@
 "aS" = (/obj/machinery/door/airlock{r_access = 2},/turf/station/floor,/area/engine)
 "AX" = (/obj/window{dir = 10},/turf/space,/area/shuttle_airlock)
 "Dz" = (/obj/machinery/computer/airtunnel{pixel_x = 32},/turf/station/floor,/area/engine)
-"DA" = (/obj/machinery/camera{dir = 4; c_tag = "Plasma Storage"},/turf/station/floor,/area/engine)
+"aV" = (/obj/machinery/camera{dir = 8; c_tag = "Plasma Storage"},/turf/station/floor,/area/engine)
 "jL" = (/obj/machinery/firealarm{pixel_x = -32},/turf/station/floor,/area/testlab1)
 "eu" = (/obj/machinery/igniter,/turf/station/engine/floor{poison = 5000},/area/engine)
 "DB" = (/obj/machinery/computer/airtunnel{pixel_y = 32},/turf/station/wall,/area/engine_access)
 "bk" = (/obj/machinery/door/window{icon = 'security.dmi'; dir = 4; r_engine = 3; r_access = 2; r_lab = 0},/turf/station/floor,/area/engine)
 "bp" = (/obj/machinery/door/window{icon = 'security.dmi'; dir = 4; r_engine = 0; r_access = 2; r_lab = 1},/turf/station/floor,/area/control_room)
 "jR" = (/obj/machinery/firealarm{pixel_x = 32},/turf/station/floor,/area/crew_quarters)
+"bF" = (/obj/machinery/camera{dir = 4; c_tag = "CR- Prep Room"},/turf/station/floor,/area/control_room)
 "DC" = (/obj/machinery/computer/airtunnel{pixel_x = -32},/turf/station/floor,/area/engine)
 "kQ" = (/obj/machinery/door/window{dir = 4},/turf/station/floor,/area/crew_quarters)
 "lf" = (/obj/machinery/door/airlock{r_access = 1; r_lab = 2},/turf/station/floor,/area/testlab1)
@@ -482,6 +499,7 @@
 "di" = (/obj/stool/chair{dir = 4},/obj/start{name = "Head of Personnel"},/turf/station/floor,/area/control_room)
 "dk" = (/obj/machinery/camera{dir = 4; c_tag = "Engine Hallway"},/turf/station/floor,/area/engine)
 "iJ" = (/obj/machinery/alarm{pixel_y = -32},/turf/station/floor,/area/medical)
+"dE" = (/obj/machinery/atmoalter/siphs/scrubbers/air_filter,/obj/machinery/camera{dir = 4; c_tag = "Technician Office"},/turf/station/floor,/area/medicalstorage)
 "dF" = (/obj/start{name = "Station Technician"},/turf/station/floor,/area/medicalstorage)
 "eS" = (/obj/machinery/door{r_engine = 3; r_access = 2},/turf/station/floor,/area/engine)
 "ec" = (/obj/start{name = "Technical Assistant"},/turf/station/floor,/area/medicalstorage)
@@ -502,6 +520,7 @@
 "fz" = (/obj/machinery/door/poddoor{id = 4},/turf/station/floor,/area/escapezone)
 "fA" = (/obj/machinery/mass_driver{dir = 8; id = 4},/obj/machinery/pod,/turf/station/floor,/area/escapezone)
 "fB" = (/obj/machinery/computer/pod{id = 4},/turf/station/floor,/area/escapezone)
+"fH" = (/obj/machinery/atmoalter/siphs/scrubbers/air_filter,/obj/machinery/camera{c_tag = "Supply Room"},/turf/station/floor,/area/toolstorage)
 "gj" = (/obj/stool/chair{dir = 8},/turf/station/floor,/area/hallways/eastairlock)
 "hb" = (/obj/machinery/atmoalter/siphs/fullairsiphon/air_vent,/obj/stool/chair{dir = 8},/turf/station/floor,/area/hallways/eastairlock)
 "mW" = (/obj/window,/turf/station/floor{oxygen = 0},/area/airintake)
@@ -512,11 +531,16 @@
 "kv" = (/obj/table{icon_state = "alone"},/turf/station/floor,/area/crew_quarters)
 "gI" = (/obj/table{icon_state = "sides"},/obj/item/weapon/storage/firstaid/fire,/turf/station/floor,/area/medical)
 "jV" = (/obj/machinery/firealarm{pixel_y = 32},/turf/station/floor,/area/hallways/loungehall)
+"kZ" = (/obj/machinery/firealarm{pixel_y = 32},/turf/station/floor,/area/security)
 "hx" = (/obj/stool/chair{dir = 8},/turf/station/floor,/area/medical)
+"gQ" = (/obj/machinery/computer/atmosphere/siphonswitch,/obj/machinery/camera{c_tag = "Medical Lab"},/turf/station/floor,/area/toxinlab)
+"hq" = (/obj/machinery/camera{dir = 4; c_tag = "Central Hallway"},/turf/station/floor,/area/hallways/labaccess)
+"ht" = (/obj/machinery/camera{dir = 8; c_tag = "Assembly Room"},/turf/station/floor,/area/hallways/eastairlock)
+"hC" = (/obj/dispenser,/obj/machinery/camera{c_tag = "Toxin Gas Storage"},/turf/station/floor,/area/oxygen_storage)
 "hM" = (/obj/start{name = "Medical Doctor"},/turf/station/floor,/area/medical)
 "lR" = (/obj/table{icon_state = "sides"; dir = 8},/obj/item/weapon/paper/Map,/obj/item/weapon/paper/Toxin,/obj/item/weapon/paper/sop,/obj/item/weapon/paper/jobs,/obj/item/weapon/paper_bin,/turf/station/floor,/area/lounge)
 "il" = (/obj/table{icon_state = "sides"; dir = 8},/obj/item/weapon/card/data{name = "SE-Scan"; function = "dna_scan"; special = "SE"},/obj/item/weapon/card/data{name = "SI-Scan"; function = "dna_scan"; special = "SI"},/obj/item/weapon/card/data{name = "UE-Scan"; function = "dna_scan"; special = "UE"},/obj/item/weapon/card/data{name = "UI-Scan"; function = "dna_scan"; special = "UI"},/obj/item/weapon/storage/disk_kit/disks2{name = "DNA-Scan"},/obj/window{dir = 1},/turf/station/floor,/area/toxinlab)
-"DV" = (/obj/table{icon_state = "sides"; dir = 1},/obj/item/weapon/handcuffs,/obj/item/weapon/handcuffs,/obj/item/weapon/clothing/mask/muzzle,/obj/item/weapon/clothing/mask/muzzle,/obj/item/weapon/infra,/obj/item/weapon/infra,/obj/item/weapon/radio/signaler,/obj/item/weapon/clothing/glasses/blindfold,/obj/item/weapon/clothing/glasses/blindfold,/obj/item/weapon/storage/firstaid/regular,/turf/station/floor,/area/security)
+"mB" = (/obj/machinery/atmoalter/siphs/fullairsiphon/air_vent,/obj/table{icon_state = "sides"; dir = 1},/obj/item/weapon/handcuffs,/obj/item/weapon/handcuffs,/obj/item/weapon/clothing/mask/muzzle,/obj/item/weapon/clothing/mask/muzzle,/obj/item/weapon/infra,/obj/item/weapon/infra,/obj/item/weapon/radio/signaler,/obj/item/weapon/clothing/glasses/blindfold,/obj/item/weapon/clothing/glasses/blindfold,/turf/station/floor,/area/security)
 "ir" = (/obj/start{name = "Medical Assistant"},/turf/station/floor,/area/medical)
 "it" = (/obj/machinery/door/window{icon = 'security.dmi'; r_access = 1; r_lab = 3},/turf/station/floor,/area/medical)
 "ix" = (/obj/machinery/door/window{icon = 'security.dmi'; dir = 4; r_engine = 0; r_access = 1; r_lab = 1},/turf/station/floor,/area/toxinlab)
@@ -536,20 +560,23 @@
 "jv" = (/obj/table{icon_state = "sides"; dir = 1},/obj/item/weapon/card/data{name = "SE-Add"; function = "dna_add"; special = "SE"},/obj/item/weapon/card/data{name = "SI-Add"; function = "dna_add"; special = "SI"},/obj/item/weapon/card/data{name = "UE-Add"; function = "dna_add"; special = "UE"},/obj/item/weapon/card/data{name = "UI-Add"; function = "dna_add"; special = "UI"},/obj/item/weapon/storage/disk_kit/disks2{name = "DNA-Add"},/turf/station/floor,/area/toxinlab)
 "jw" = (/obj/table{icon_state = "sides"; dir = 1},/obj/item/weapon/card/data{name = "UE-Trunicate"; function = "dna_trun"; data = "32"; special = "UE"},/obj/item/weapon/card/data{name = "SI-Trunicate"; function = "dna_trun"; data = "16"; special = "SI"},/obj/item/weapon/card/data{name = "SE-Trunicate"; function = "dna_trun"; data = "32"; special = "SE"},/obj/item/weapon/card/data{name = "UI-Trunicate"; function = "dna_trun"; data = "12"; special = "UI"},/obj/item/weapon/storage/disk_kit/disks2{name = "DNA-Trunicate"},/turf/station/floor,/area/toxinlab)
 "kc" = (/obj/start{name = "Toxin Researcher"},/turf/station/floor,/area/testlab1)
-"kH" = (/obj/machinery/sec_lock{pixel_x = 32},/turf/station/floor,/area/security)
-"mH" = (/obj/machinery/door/window{icon = 'security.dmi'; dir = 2; r_engine = 0; r_access = 4; r_lab = 4},/obj/machinery/atmoalter/siphs/fullairsiphon/air_vent,/turf/station/floor,/area/security)
+"kH" = (/obj/machinery/firealarm{pixel_x = 32},/obj/window{dir = 4},/turf/station/floor,/area/security)
 "kh" = (/obj/machinery/camera{dir = 8; c_tag = "Toxin Research Lab"},/turf/station/floor,/area/testlab1)
 "lA" = (/obj/start{name = "Security Officer"},/turf/station/floor,/area/security)
+"lB" = (/obj/machinery/door/window{icon = 'security.dmi'; dir = 2; r_engine = 0; r_access = 3; r_lab = 0},/turf/station/floor,/area/security)
 "lW" = (/obj/start{name = "Staff Assistant"},/turf/station/floor,/area/security)
 "lY" = (/obj/machinery/camera{dir = 4; c_tag = "Prison"},/turf/station/floor,/area/security)
 "lh" = (/obj/machinery/alarm{pixel_x = 32},/turf/station/floor,/area/testlab1)
 "lq" = (/obj/machinery/camera{dir = 4; c_tag = "Lounge/Meeting Area"},/turf/station/floor,/area/lounge)
+"mp" = (/obj/machinery/sec_lock{pixel_x = 32},/obj/window{dir = 4},/turf/station/floor,/area/security)
 "lL" = (/obj/machinery/camera{dir = 4; c_tag = "Crew Sleeping Area"},/turf/station/floor,/area/sleep_area)
-"mB" = (/obj/machinery/atmoalter/siphs/fullairsiphon/air_vent,/obj/table{icon_state = "sides"; dir = 1},/obj/item/weapon/handcuffs,/obj/item/weapon/handcuffs,/obj/item/weapon/clothing/mask/muzzle,/obj/item/weapon/clothing/mask/muzzle,/obj/item/weapon/infra,/obj/item/weapon/infra,/obj/item/weapon/radio/signaler,/obj/item/weapon/clothing/glasses/blindfold,/obj/item/weapon/clothing/glasses/blindfold,/turf/station/floor,/area/security)
 "lS" = (/obj/table{icon_state = "sides"; dir = 4},/obj/item/weapon/paper/Map,/obj/item/weapon/paper/sop,/obj/item/weapon/radio/signaler,/obj/item/weapon/storage/firstaid/regular,/turf/station/floor,/area/lounge)
+"mH" = (/obj/machinery/door/window{icon = 'security.dmi'; dir = 2; r_engine = 0; r_access = 4; r_lab = 4},/obj/machinery/atmoalter/siphs/fullairsiphon/air_vent,/turf/station/floor,/area/security)
 "ma" = (/obj/machinery/camera{dir = 4; c_tag = "Shuttle Bay"},/turf/station/floor,/area/shuttle_airlock)
+"EF" = (/obj/machinery/camera{dir = 8; c_tag = "Atmo. Gas Storage"},/turf/station/floor,/area)
 "np" = (/obj/machinery/camera{dir = 4; c_tag = "Atmospheric Control Room"},/obj/machinery/atmoalter/siphs/scrubbers/air_filter,/turf/station/floor,/area/aircontrol)
 "nq" = (/obj/start{name = "Atmospheric Technician"},/turf/station/floor,/area/aircontrol)
+"EG" = (/obj/machinery/camera{dir = 8; c_tag = "Secret Room"},/turf/station/floor,/area)
 "oo" = (/obj/machinery/computer/pod{name = "Mass Driver"; dir = 4; id = 5},/turf/station/floor{oxygen = 0},/area)
 "or" = (/obj/machinery/door/window{icon = 'security.dmi'; r_engine = 0; r_access = 1; r_lab = 1},/turf/station/floor,/area)
 "ou" = (/obj/machinery/mass_driver{dir = 4; id = 5},/obj/closet,/turf/station/floor{oxygen = 0},/area)
@@ -637,16 +664,20 @@
 "ls" = (/obj/table{icon_state = "corners"; dir = 5},/obj/item/weapon/paper/Toxin,/obj/item/weapon/paper/sop,/obj/item/weapon/paper/jobs,/obj/item/weapon/card/id,/turf/station/floor,/area/lounge)
 "lr" = (/obj/table{icon_state = "corners"; dir = 9},/obj/item/weapon/paper/Internal,/obj/item/weapon/paper/sop,/obj/item/weapon/pen,/turf/station/floor,/area/lounge)
 "mA" = (/obj/table{icon_state = "corners"; dir = 9},/obj/item/weapon/handcuffs,/obj/item/weapon/handcuffs,/obj/item/weapon/clothing/mask/muzzle,/obj/item/weapon/clothing/mask/muzzle,/obj/item/weapon/infra,/obj/item/weapon/infra,/obj/item/weapon/radio/signaler,/obj/item/weapon/clothing/glasses/blindfold,/obj/item/weapon/clothing/glasses/blindfold,/obj/item/weapon/clipboard,/turf/station/floor,/area/security)
+"mC" = (/obj/table{icon_state = "corners"; dir = 5},/obj/item/weapon/handcuffs,/obj/item/weapon/handcuffs,/obj/item/weapon/clothing/mask/muzzle,/obj/item/weapon/clothing/mask/muzzle,/obj/item/weapon/infra,/obj/item/weapon/infra,/obj/item/weapon/radio/signaler,/obj/item/weapon/clothing/glasses/blindfold,/obj/item/weapon/clothing/glasses/blindfold,/obj/item/weapon/storage/firstaid/regular,/turf/station/floor,/area/security)
 "mi" = (/obj/machinery/atmoalter/siphs/scrubbers,/obj/window{dir = 4},/turf/station/floor,/area/airintake)
 "Bs" = (/obj/machinery/atmoalter/siphs/scrubbers,/turf/station/floor{oxygen = 0},/area/aircontrol)
+"lD" = (/obj/machinery/door/firedoor,/obj/grille,/obj/window{dir = 4},/obj/window{dir = 8},/turf/station/floor,/area/security)
 "lI" = (/obj/machinery/firealarm{pixel_x = -32},/turf/station/floor,/area/shuttle_airlock)
 "lT" = (/turf/station/floor{oxygen = 0},/area/airintake)
 "lU" = (/obj/window{dir = 4},/turf/station/floor{oxygen = 0},/area/airintake)
-"DW" = (/obj/machinery/atmoalter/siphs/scrubbers/air_filter,/obj/machinery/firealarm{pixel_x = -32},/turf/station/floor,/area/security)
+"lX" = (/obj/window{dir = 1},/turf/station/floor,/area/security)
 "lu" = (/obj/machinery/atmoalter/siphs/fullairsiphon,/obj/window{dir = 4},/turf/station/floor,/area/airintake)
 "ly" = (/obj/machinery/atmoalter/siphs/fullairsiphon,/turf/station/floor{oxygen = 0},/area/aircontrol)
+"lC" = (/obj/machinery/atmoalter/siphs/fullairsiphon/air_vent,/obj/machinery/door/window{icon = 'security.dmi'; dir = 2; r_engine = 0; r_access = 3; r_lab = 0},/turf/station/floor,/area/security)
 "kE" = (/obj/window{dir = 4},/turf/station/floor,/area/security)
 "kK" = (/obj/window,/obj/window{dir = 8},/obj/item/weapon/extinguisher,/turf/station/floor,/area/testlab1)
+"lb" = (/obj/window{dir = 4},/obj/machinery/atmoalter/siphs/fullairsiphon/air_vent,/turf/station/floor,/area/security)
 "mI" = (/obj/machinery/door/window{icon = 'security.dmi'; dir = 2; r_engine = 0; r_access = 4; r_lab = 4},/obj/machinery/atmoalter/siphs/scrubbers/air_filter,/turf/station/floor,/area/security)
 "iF" = (/obj/machinery/door/window{dir = 4},/turf/station/floor,/area/hallways/eastairlock)
 "kr" = (/obj/machinery/door/window{dir = 4},/obj/machinery/door/firedoor,/turf/station/floor,/area/security)
@@ -847,64 +878,64 @@ aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaacadadadacacaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabtafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafacahahahahaiaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabtbtbtajajajajajajajajajajajajajajajajajajajajajajajajajajajajajajajajajajajajajajakahamahanaoaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabtawaSajajajajajajajajajajajajajajajajajajajajajajajajajajajajajajajajajajajajajajasahacauasacavaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabtawbtafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafacacacaxahacavaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabtawbtaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaacacacacasacavaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabtDzbtbtbtbtbtbtbtbtbtbtbtbtbtbtbtbtbtbtbtbtbtbtbtbtbtaaaaaaaaaaaaaaaHaHaHaHaHaHaHacacacaIahacavaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabtawbtaJaJaJaJaJaJaJaJaJaKaJaJaJaJaJaJaJaJaJaJaJaJaLbtaaaaaaaaaaaaaaaHaPaQaRaRaRaRacacacacahacavaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabtaSbtDAaTawaUawawaTawawawawaTawawaUawawaTawawawaTawbtaWaWaWaWaWaWaWaHaZaZaZaZaZaZacalatacahacavaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabtbcbtawaJaJaJaJaJaJaJbdaJaJaJaJaJaJaJbdaJaJaJaJaJawbtaWbebfbfbfbgbhaHbiaZaZaZaZaZacahahDBahacavaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabtbjbtbkbtbtbtbtbtbtbtbtbtbtbtbtbtbtbtbtbtbtbtbtbtbjbtaWbebfbfbfblbmaHbnbnbnbobpaHziahbracbsacavaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabtawbtbjbtbtbtaTawbvbtbwbxbxbxaTbybybybtbAbAbBbBbtbCbtaWbDbfbfbgbEbEaHaZaZaZaZaZaHacahahahahacavaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabtaSbtawawaUbjawawawbtawawawawawawawawbtawawawawbtbGbtaWbDbfbfbfbHbEaHbIaZaZaZaZbJbKahahahahacavavavavaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabtDzbtDCawawbjawawawbMawawawawawawawawbtbNawawaTawawbtaWbDbfbObPbHbQaHbRbSbRbRbRaHacacacacacacaBaBbTbUaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabtawbVawawawbjawawaTbtawawawawawawawawbMawawawawawawbVbWbXbXbYbZbYcaaHaZaZaZaZaZccaZcecfcgchcicjckclcmaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabtbtbtbtcnbtbtbjbjbjbtaUcoawaUawawawawbtctawawaTawawbtyYbEbEcybEbHczaHaZaZaZaZaZcBaZcCcCcCcCcCcCcDcEcmaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabtcFawawbMawawawbtbtbtbtbtbtcHySCSbtbtCTcHcHcHaUbtaWbEcIcJczbHcKaHbRcLbRbRbRcMaZaZaZaZaZaZaZcNcOcmaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabtcFawbBbtawawawcPawawawawescScScScScScScScScSbtbtaWcTcUbYbXbYbXaHaZaZaZaZaZcVaZaZaZcXcYcZaZdadbcmaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabtcFawbBbtawawawbtbCawddaJdecScScScScScScScScSbtdmdmdmdmdmdmdmdmaHdgaZaZaZaZdhaZaZaZaZaZaZaZdidbcmaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabtbtdjbtbtdkaUawbtbCawawaJdlcScScScScScScScScSbtdmdndndHdpdqdrdsaHdtaZaZaZaZdhdudvaZdwdwdwdwdxdycmaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabtdzdAdBbtawawawbtbCawawdCdDcScScScScScScScScSbtdmeddFdGdGdGdGebaHaHaHbJaHbacBdJdKaZdMdNdOdPdQdRcmaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaadSdSdSdSdSdSbtdTdUdVbtawawaTbtdWawdYaweacScScScScScScScScSbtdmebdGecdGdGedeeefefefegefefefefeiejeieieiaBaBaBavaBaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaelemenyIepdSbtbtbtbtbtbjbtbtbtbtbtymbteqeqeresetesbteueueubtdmdmevdmewewewewefexeyeyeyezefefeiejeieieiaBaFaBavaBaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaadSdSdSeAeBdSaBaBaBaBbtdjbtbtbtbtbtbtbteCbtbtawawawbtbtbtbtbtefeDeyeyeyeyeyeyeEeyeyeyeyeyefefeFeGeGeHeiaBaFaBavaBaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaeJeKeYeAeLdSeMeNeOaBbtawbteQeQeQeQeReQeQeCeSawawawbteTeTeTeTeTeUeyeyeyeyeyeyefeyeyeyeyeyefefeGeGeGeWeiaBaFaBavaBaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaadSdSdSeXeAeYaFaFaFiSbVawbteQeQeQeQeQeQeQbtbtawawaUbteTfcfdfdfeeyeyeyeyeyeyezefeUeyeyeyeyefefffeGeGeWeiaBaFaBavaBaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaafhfieYeAfjdSaFaFaFaBbtawbtflflflflflflflbtbwawawawbteTfdfdfdeTefefegefefefefefefefefefefefefeGeGeGeWeiaBaFaBavaBaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaadSdSdSeAeoCRaFaFaFaBbtawbtbtbtbtbtbtbtbtbtawawawbNbteTfmfdfneTfofpfqfrfsftfufwfwfwfwfwfreGeieGeGeGeGeiaBaFaBavaBaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaafzfAeYeBfBdSaFaFfCaBbtawawaUaTawawawawbjcPawawaTfDbteTfdfdfdeTfEfFfGfHfIfJfKfLfMfNfOfPfreGeifQfRfRfSeiaBaFaBavaBaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaadSdSdSdSdSdSaBaBaBaBbtbtbtbtbtbtbtbtbtbtbtbtymbtbtbteTfTfTfTeTfEfUfVfWfXfpfYfZgafwfwfwfreGeieieieieieiaBaBaBavaBaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaBaaaFaaaaaFaaaaaFaaaaaFaaaaaFaaaaeTfdfdfdeTfrfrgbeTgcgcgcgcgcgcgcgcgcgcgdgegfggghgigjgkgdglaBaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaeafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafacagahahahaiaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaeaeaeECajEDajECajEDajECajEDajECajEDajECajEDajECajEDajECajEDajECajEDajECajEDajECajakahamahanaoaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaeawaSajajajajajajajajajajajajajajajajajajajajajajajajajajajajajajajajajajajajajajasahacauasacavaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaeawaeafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafacacacaxahacavaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaeawaeaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaacacacacasacavaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaeDzaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaaaaaaaaaaaaaaaHaHaHaHaHaHaHacacacaIahacavaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaeawaeaJaJaJaJaJaJaJaJaJaKaJaJaJaJaJaJaJaJaJaJaJaJaLaeaaaaaaaaaaaaaaaHaPaQaRaRaRaRacacacacahacavaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaeaSaeawaTawaUawawaTawawawawaTawawaUawawaTawawawaTaVaeaWaWaWaWaWaWaWaXaZaZaZaZaZaZacalatacahacavaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaebcaeawaJaJaJaJaJaJaJbdaJaJaJaJaJaJaJbdaJaJaJaJaJawaeaWbebfbfbfbgbhaXbiaZaZaZaZaZacahahDBahacavaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaebjaebkaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaebjaeaWbebfbfbfblbmaXbnbnbnbobpaHziahbracbsacavaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaeawaebjbtbtbtaTawbvbtbwbxbxbxaTbybybybtbAbAbBbBaebCaeaWbDbfbfbgbEbEaXbFaZaZaZaZaHacahahahahacavaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaeaSaeawawaUbjawawawbtawawawawawawawawbtawawawawaebGaeaWbDbfbfbfbHbEaXbIaZaZaZaZbJbKahahahahacavavavavaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaeDzaeDCawawbjawawawbMawawawawawawawawbtbNawawaTawawaeaWbDbfbObPbHbQaXbRbSbRbRbRaHacacacacacacaBaBbTbUaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaeawbVawawawbjawawaTbtawawawawawawawawbMawawawawawawbVbWbXbXbYbZbYcaaXaZaZaZaZaZccaZcecfcgchcicjckclcmaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaeaeaebtcnbtbtbjbjbjbtaUcoawaUawawawawbtctawawaTawawaeyYbEbEcybEbHczaXaZaZaZaZaZcBaZcCcCcCcCcCcCcDcEcmaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaecFawawbMawawawbtbtbtbtbtbtcHySCSbtbtCTcHcHcHaUaeaWbEcIcJczbHcKaXbRcLbRbRbRcMaZaZaZaZaZaZaZcNcOcmaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaecFawbBbtawawawcPawawawawescScScScScScScScScSaeaeaWcTcUbYbXbYbXaXaZaZaZaZaZcVaZaZaZcXcYcZaZdadbcmaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaecFawbBbtawawawbtbCawddaJdecScScScScScScScScSaedfdfdfdfdfdfdfdfaXdgaZaZaZaZdhaZaZaZaZaZaZaZdidbcmaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaebtdjbtbtdkaUawbtbCawawaJdlcScScScScScScScScSaedmdndndodpdqdrdsaHdtaZaZaZaZdhdudvaZdwdwdwdwdxdycmaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaedzdAdBbtawawawbtbCawawdCdDcScScScScScScScScSaedmdEdFdGdHdHdHebaHaHaHbJaHbacBdJdKaZdMdNdOdPdQdRcmaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaadSdSdSdSdSdSaedTdUdVbtawawaTbtdWawdYdZeacScScScScScScScScSaedmebdGecdGdGedeeefefefegefefefeheiejeieieiaBaBaBavaBaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaelemenyIepdSaeaeaeaeaebjbtbtbtbtbtymbteqeqeresetesbteueueuaedmdmevdmewewewewefexeyeyeyezefeheiejeieieiaBaFaBavaBaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaadSdSdSeAeBdSaBaBaBaBaedjbtbtbtbtbtbtbteCbtbtawawawaeaeaeaeaeefeDeyeyeyeyeyeyeEeyeyeyeyeyefeheFeGeGeHeiaBaFaBavaBaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaeJeKeYeAeLdSeMeNeOaBaeawbteQeQeQeQeReQeQeCeSawawawaeeTeTeTeTeTeUeyeyeyeyeyeyefeyeyeyeyeyefeheGeGeGeWeiaBaFaBavaBaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaadSdSdSeXeAeYaFaFaFiSbVawbteQeQeQeQeQeQeQbtbtawawaUaeeTfcfdfdfeeyeyeyeyeyeyezefeUeyeyeyeyefehffeGeGeWeiaBaFaBavaBaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaafhfieYeAfjdSaFaFaFaBaeawbtflflflflflflflbtbwawawawaeeTfdfdfdeTefefegefefefefefefefefefefefeheGeGeGeWeiaBaFaBavaBaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaadSdSdSeAeoCRaFaFaFaBaeawbtbtbtbtbtbtbtbtbtawawawbNaeeTfmfdfneTfofpfqfrfsftfufwfwfwfwfwfreGeieGeGeGeGeiaBaFaBavaBaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaafzfAeYeBfBdSaFaFfCaBaeawawaUaTawawawawbjcPawawaTfDaeeTfdfdfdeTfEfFfGfHfIfJfKfLfMfNfOfPfreGeifQfRfRfSeiaBaFaBavaBaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaadSdSdSdSdSdSaBaBaBaBaeaeaeaeaeaeaeaeaeaeaeaeEBaeaeaeeTfTfTfTeTfEfUfVfWfXfpfYfZgafwfwfwfreGeieieieieieiaBaBaBavaBaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaBaaaaaaaaaaaaaBaaaFaaaaaFaaaaaFaaaaaFaaaaaFaaaaeTfdfdfdeTfrfrgbeTgcgcgcgcgcgcgcgcgcgcgdgegfggghgigjgkgdglaBaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaagmgngngngngmgmgmgmgmgmgmgmgmgmgogogogogogogogogogogogogogoeTeTgpfdfdeTgqgrgrgsgtgqgrgrgrgrgrgrgugrgdgvgwgxgfghgjgjgdglaBaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaBaBaByehigzgzgzgAgBgCgDgEgFgGgHgIgJgogKgLgMgMgOgPgQgRgSgTgUgVgWeTgXfdfdfdfegrgrgrgrgZgugrgrgrgrgrgrgqgrhaggghgighgggjhbgdglaBaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaBhcfagmhihdhehfiHhihihjhihihkhihlhihmhnhnhohnhnhnhohnhnhohnhphpeTfdfdfdfdeTgugrgrgrgtgtgtgtgtgtgtgtgtgtgdghghghghghghghgdglaBaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaBhceZhihihihjhiiWhihihihihihvhihwhxhmhnhnhnhnhnhnhnhnhnhnhnhnhoeTfdfdfdfdeTgtgtgthygthzhAhBhBhBhDhDhEhFgdhGhHgghIgehJggylglaBaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaBhcaFgmhKhLhihiiWhihihihihMhwhNhihOhmhPiAhnhnhRhShThUhVhnhniAhXeTfmfdfdgpeTgsgrgrgrgthYhDhDhDhDhDhFhDhFgdiaibghibibhJghgdglaBaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaBhcfahihihihihiidhihihihihihihihihxgogoxZifififhnhnigihiiijikileTeTfTfTeTeTgugrgrgrgthYhEhDhDhDhDhFhAhFgdggghgighggioipgdglaBaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaBhcaFgmhKhLhihiiWhihihlirhihihjhwisitiuiviwixiyiziAiBhnhnhohniCeTfmfdfdiDeTgqgrgrgrgtiEhFhFhFhDhDhFhDhFgdgdiFiGgdgdgdgdgdglaBaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaBhcfahihihihjhiiHhihihihihihihiiJiKgmiLgoiAhoiAiMiNiOiAhnhniAiPeTfdfdfdfdgtiQiRgrgrgtgtgtaBaBiSaBaBaBaBgdgdiTiTgdiUiUiUgdavaBaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaBhcfagmhihdhehfiHhihihjhihihkhihlhihmhnhnhohnhnhnhohnhnhohnhphpeThqfdfdfdeTgugrgrgrhrhrhrhrhrhrhrhrhrhrhsghghghghghghhtgdglaBaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaBhceZhihihihjhiiWhihihihihihvhihwhxhmhnhnhnhnhnhnhnhnhnhnhnhnhoeTfdfdfdfdeTgtgtgthyhrhzhAhBhBhChDhDhEhFhshGhHgghIgehJggylglaBaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaBhcaFgmhKhLhihiiWhihihihihMhwhNhihOhmhPiAhnhnhRhShThUhVhnhniAhXeTfmfdfdgpeTgsgrgrgrhrhYhDhDhDhDhDhFhDhFhsiaibghibibhJghgdglaBaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaBhcfahihihihihiidhihihihihihihihihxgogoxZifififhnhnigihiiijikileTeTfTfTeTeTgugrgrgrhrhYhEhDhDhDhDhFhAhFhsggghgighggioipgdglaBaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaBhcaFgmhKhLhihiiWhihihlirhihihjhwisitiuiviwixiyiziAiBhnhnhohniCeTfmfdfdiDeTgqgrgrgrhriEhFhFhFhDhDhFhDhFhsgdiFiGgdgdgdgdgdglaBaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaBhcfahihihihjhiiHhihihihihihihiiJiKgmiLgoiAhoiAiMiNiOiAhnhniAiPeTfdfdfdfdgtiQiRgrgrhrhrhraEaEiSaEaEaEaEhsgdiTiTgdiUiUiUgdavaBaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaBhceZgmhKhLhihiiWiXiXiXiZgmjajagmgmgmgogoiMiAiMjbjcjdhnhnhnjejfeTfdfdfdfdgtgrgrjggrgrgqgtjhjijjjjjkjljmjngdghghghghghghgdavaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaBaBaBgmgmgmgmgmgmgmgmgmgmgmjpjqgmgmgmgogogogogogogojrjsjtjujvjweTfdfdfdfdgZgrgrgrgrgrgrjylHjjjjjjjjjjjjjjgdjBghghgighghgdavaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaBjCjCjCjCjCjDjCjCjEjCaBjFjGjGjGjHjHjIjJjKjIjIjIjIjIeTeTeTeTeTeTeTfdfdfdfdgtgrgrgrgugrgrgtjhjLjjjjjjjjjjjhgdgdggghghjNjNgdavaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaBjPjPjPjPjPjPjPjPjPjRaBjGjSjGjTjGjUxxjTjGjGjVjWjXjIjYgpfnfefTfTfegpfdfdfmgtgugrgrgrgrgrgtjhkbjjjjkcjjjjjzkdiTghghggjNjNgdavaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaBjQjPjPjPjPjPjPjPjPjPkejGjGjGjGjGkfjIjGjGjGjGjSjIjIkgfdfdeTeTeTeTeTeTkreTgtgtgrgrgrgrgqgtjhjjjjjjjjjjjjjhgdgdgighghkikigdavaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaBjPjPkjkjkjkkkjkjkjkkaBjGjGjTjGjSjGkljSjGjGjGjTkaklgpfdfmeTkIkAkAkAkYlckFkHkIkIkIkIaBaBaBjhjzjhjjjjjjjjkngdgdiTgdghkikigdavaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaBjPjPkjkojOjQkjkojOjQaBjIjIjIjIjIjIjIjIjIjIjIjIjIjIeTCQeTeTkIkFkFkGkFkFkFmHmIlckFleaBavaBjhjjjhjjjjjjkhjhgdgdiFgdgdgdgdgdavaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaBjPjPkjkvjCkwkjkvjCkwaBkykykykykykzkWltltltltlumYnckWlxlykWkICPkFkFlAkFkFkEkIkFlElFaBavaBjhjjjhkJkKxqkLxekMkMkNkNkNkNkNDTDUaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaBkQkRkjkjkjkjkjkjkjkjaBkykSkTkTkUkykWlTlTlTlTlUlxlxkWnnkWkWkIDWkFlWkFkFkFkGkIlYlElZaBavaBjhlfjhjjjjjjlhxekNkNkNkNkNkNljDTDUaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaBjPjPlklllmlmlnlolojRaBlqkTlrlskTkykWmhmhmhmhmilxlxkWlxBskWkImDkFkFkFkFkFkFkIkGlElFaBavaBBkkblHjjjjjjjjxelIkNkNkNkNkNkNDTDUaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaBlLlMlNlNlOlNlNlNlMlNaBkykTlRlSkTkykWmwmxmwmymzlxlxkWnnkWkWkImGlckFmnmAmBDVkIldkFlcaBmJaBjhjhjhjLjjjjjjxemambkNkNkNkNmbDTDUaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaBmclNmcmclNmcmclNlNlNxakykTmemfkTkykWmPmPmPmPmQlxlxkWmRkWkWkIkIkIkIkIkIkIkIkIkIkIkIaBavaBjhmqmrjjjjjjjjxekNkNkNljkNkNkNDTDUaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaBmclNmcmclNmcmclNlNlNaBkykUkTkTmvkykWmWmWmWmWmXlxlxlxlxlxmYlxnclxaBeZqNqNqNqNqNqNfaaBavaBjhjhjhjhjhjhjhxendnendmMmMmMmMaBavaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaBmclOmcmclMmcmclNlOlNmNkykykykykSkykWngnbmjnbmjlxmYlxlxlxlxlxlxlxATaFaFaFaFaFaFaFaFaBavaBaaaBaFaFaBaFaFaBmSmTmUaFaFaFaFaBavaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaBaBaBaBaBaBaBaBaBaBaBaBaBaBaBaBaBaBkWnklxlxlxmYlxlxlxlxnclxlxlxlxnnaFaFaFaFaFaFaFaFaBavaBaaaBaaaaaBaaaaaBAXneAXaaaaaaaaaBavaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaBfaaFaFeZaFaFfaaFaFeZaFaFfaaFaFeZaFATnplxnclxnqlxlxlxnrnsnynynunukWfaeMeMeMeMeMeMeZaBavaBaanininininininininininininininiavaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaBaFaFaFaFaFaFaFaFaFaFaFaFaFaFaFaFaFkWnxnynznAlxlxlxlxnBlxlxlxlxnckWaBaBaBaBaBaBaBaBaBavaBaanininininininininininininininiavaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaBaFaFaFaFaFaFaFaFaFaFaFaFaFaFaFaFaFATlxlxlxnElxlxlxnElxlxnclxmYnHnEaFaFqZqZqZqZqZqZaBavaBaanininininininininininininininiavaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaBeZaFaFfaaFaFeZaFaFfaaFaFeZaFaFfaaFkWnvnvnvnKlxnclxmYnBnOnPnQnRnSkWaFaFqZqZqZqZqZqZaBavaBaanininininininininininininininiavaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaBaBaBaBaBaBaBaBaBaBaBaBaBaBaBaBaBaBkWkWkWkWkWkWkWkWkWkWkWkWkWkWkWkWaFaFqYqYqYqYqYqYaBavaBaanininininininininininininininiavaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaBjPjPjPjPjPjPjPjPjPjRaBjGjSjGjTjGjUxxjTjGjGjVjWjXjIjYgpfnfefTfTfegpfdfdfmgtgugrgrgrgrgqgtjhkbjjjjkcjjjjjzkdiTghghggjNjNgdavaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaBjQjPjPjPjPjPjPjPjPjPkejGjGjGjGjGkfjIjGjGjGjGjSjIjIkgfdfdkqkqkqkqkqkqkrkqhrhrgtgtgtgtgtgtjhjjjjjjjjjjkhjhgdgdgighghkikigdavaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaBjPjPkjkjkjkkkjkjkjkkaBjGjGjTjGjSjGkljSjGjGjGjTkaklgpfdfmkqkAlcCPkFkEkFkGkHkIkIkIkIaEaBaBjhjzjhjjjjjjjjkngdgdiTgdghkikigdavaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaBjPjPkjkojOjQkjkojOjQaBjIjIjIjIjIjIjIjIjIjIjIjIjIjIeTCQeTkqkYkZkGkFlblckFkEkIldkFleaEavaBjhjjjhjjjjjjjjjhgdgdiFgdgdgdgdgdavaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaBjPjPkjkvjCkwkjkvjCkwaBkykykykykykzkWltltltltlumYnckWlxlylzkAkFkFlAlBkFkGlClDkGlElFaEavaBjhjjjhkJkKxqkLxekMkMkNkNkNkNkNDTDUaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaBkQkRkjkjkjkjkjkjkjkjaBkykSkTkTkUkykWlTlTlTlTlUlxlxkWnnkWlzkAkFlWkFkGlXlXlXkIlYlElZaEavaBjhlfjhjjjjjjlhxekNkNkNkNkNkNljDTDUaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaBjPjPlklllmlmlnlolojRaBlqkTlrlskTkykWmhmhmhmhmilxlxkWlxBslzlckFkFmnkFkFkFmplDkFlElFaEavaBjjkblHjjjjjjjjxelIkNkNkNkNkNkNDTDUaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaBlLlMlNlNlOlNlNlNlMlNaBkykTlRlSkTkykWmwmxmwmymzlxlxkWnnkWlzmAmBmCmDmEmokFmHmIlckFlcaEmJaBjhjhjhjLjjjjjjxemambkNkNkNkNmbDTDUaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaBmclNmcmclNmcmclNlNlNxakykTmemfkTkykWmPmPmPmPmQlxlxkWmRkWlzkIkIkIkIkIkIkIkIkIkIkIkIaEavaBjhmqmrjjjjjjjjxekNkNkNljkNkNkNDTDUaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaBmclNmcmclNmcmclNlNlNaBkykUkTkTmvkykWmWmWmWmWmXlxlxlxlxlxmYlxnclxaEeZqNqNqNqNqNqNfaaEavaBjhjhjhjhjhjhjhxendnendmMmMmMmMaBavaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaBaBaBaBaBaBaBmclOmcmclMmcmclNlOlNmNkykykykykSkykWngnbmjnbmjlxmYlxlxlxlxlxlxlxEAaFaFaFaFaFaFaFEFaEavaBaaaBaFaFaBaFaFaBmSmTmUaFaFaFaFaBavaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaBfaaFaFaFeZaBaBaBaBaBaBaBaBaBaBaBaBaBaBaBaBaBaBkWnklxlxlxmYlxlxlxlxnclxlxlxlxnnaFaFaFaFaFaFaFaFaEavaBaaaBaaaaaBaaaaaBAXneAXaaaaaaaaaBavaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaBaFeZaFfaaFaBfaaFaFeZaFaFfaaFaFeZaFaFfaaFaFeZaFATnplxnclxnqlxlxlxnrnsnynynunulzfaeMeMeMeMeMeMeZaEavaBaanininininininininininininininiavaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaBaFaFEzaFEGaBaFaFaFaFaFaFaFaFaFaFaFaFaFaFaFaFaFkWnxnynznAlxlxlxlxnBlxlxlxlxnclzaEaEaEaEaEaEaEaEaEavaBaanininininininininininininininiavaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaBaFfaaFeZaFaBaFaFaFaFaFaFaFaFaFaFaFaFaFaFaFaFaFATlxlxlxnElxlxlxnElxlxnclxmYnHnEaFaFqZqZqZqZqZqZaBavaBaanininininininininininininininiavaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaBeZaFaFaFfaaBeZaFaFfaaFaFeZaFaFfaaFaFeZaFaFfaaFkWnvnvnvnKlxnclxmYnBnOnPnQnRnSkWaFaFqZqZqZqZqZqZaBavaBaanininininininininininininininiavaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaBaBaBaBaBaBaBaBaBaBaBaBaBaBaBaBaBaBaBaBaBaBaBaBkWkWkWkWkWkWkWkWkWkWkWkWkWkWkWkWaFaFqYqYqYqYqYqYaBavaBaanininininininininininininininiavaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaBaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaakWaaaaaakWaaaaaaaaaaaaaBaFaFqYqYqYqYqYqYaBavaBaanininininininininininininininiavaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaBaBaBaBaBaBaBaBCOaBaBaBaBaBaBaBaBaBaBaBaBaBaBaBaBaBaBaBaBaBaBaBaBaBaBaBaBaBaBaBaBaBaBavaBaanininininininininininininininiavaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaBavavavavavavavavavavavavavavavavavavavavavavavavavavavavavavavavavavavavavavavavavavavaBaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaavaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
@@ -1811,7 +1842,7 @@ aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaEuEuEuEuEuEutltltltltltltltltlEurCrCrGrGrGrGsKrGrGrGrGrGrGrGrGrGrCuxuxuxuxuxuxuxsXaaaaaaaa
 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaEuteteteteteteteteteteteteteteEurGrGrGrGrGrGrCrCrCsvrCrCrCrCrCrCrCuxuxuxuxuxuxuxsXaaaaaaaa
 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaEutitititititititititititititiEurGrGrGrGrGrGrGrGrGrGrGEwrGrGrGrGEuEuEuuxuxuxuxuxsXaaaaaaaa
-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaEutitititititititititititititiEurGrGrGrGrGrGrGrGrGrGrGrGrGrGrGrGtkuxtkuxuxuxuxuxsXaaaaaaaa
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaEutititititiEEtitititititititiEurGrGrGrGrGrGrGrGrGrGrGrGrGrGrGrGtkuxtkuxuxuxuxuxsXaaaaaaaa
 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaEutitititititititititititititiEurGrGrGrGrGrGrGrGrGrGrGrGrGrGrGrGEuEuEuuxuxuxuxuxsXaaaaaaaa
 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaEutitititititititititititititiEurGrGrGrGrGrGrGrGEvEuEuEuEuEuEuEuEuEuEuEuEuEuEuEuEuaaaaaaaa
 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaEutitititititititititititititiEurGrGrGrGrGrGrGrGEuaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa

@@ -7,7 +7,7 @@ var/banned = list()
 
 var/dna_ident = 1
 var/abandon_allowed = 1
-var/shuttle_frozen = 1
+var/shuttle_frozen = 0
 
 
 
@@ -1284,13 +1284,19 @@ var/shuttle_frozen = 1
 	if(client)
 		client:screen -= contents
 		client:screen += contents
-		client:screen -= hud_used:other
 		client:screen -= hud_used:m_ints
-		if(intent)
-			client:screen += hud_used:m_ints
-			i_select:screen_loc = intent
-		else
-			i_select:screen_loc = null
+		if(i_select)
+			if(intent)
+				client:screen += hud_used:m_ints
+				i_select:screen_loc = intent
+			else
+				i_select:screen_loc = null
+		if(m_select)
+			if(m_int)
+				client:screen += hud_used:mov_int
+				m_select:screen_loc = m_int
+			else
+				m_select:screen_loc = null
 	for(var/mob/M in view(1, src))
 		if(M:client && M:machine == src)
 			spawn(0) show_inv(M)
@@ -1997,6 +2003,15 @@ var/shuttle_frozen = 1
 		if(O:icon_state == "flaming" && !shielded)
 			health -= 40
 			fireloss += 40
+	if(prob(30))
+		var/t = pick(1, 2, 4, 1, 2, 4, 1, 2, 4, 1, 2, 4, 3, 5, 6)
+		sdisabilities |= t
+		if(t & 1)
+			src << "\red You go blind!"
+		if(t & 2)
+			src << "\red You go mute!"
+		if(t & 4)
+			src << "\red You go deaf!"
 /mob/human/Move()
 	if(buckled) return
 	if(handcuffed) pulling = null
@@ -2267,7 +2282,7 @@ var/shuttle_frozen = 1
 				paralysis += t_sl_gas
 			else if(internals)
 				internals:icon_state = "internal0"
-			if(!internal || (!wear_mask || wear_mask:flags & 4 && (internal && !(istype(head, /obj/item/weapon/clothing/head) && head:flags & 2))))
+			if(!internal || (!wear_mask || wear_mask:flags & 4 && (internal && (!istype(head, /obj/item/weapon/clothing/head) || !(head:flags & 2)))))
 				if(!plcheck) plcheck = poisoncheck(T)
 				oxcheck = oxycheck(T)
 				if(!wear_mask || !(wear_mask:flags & 4))
@@ -2318,7 +2333,7 @@ var/shuttle_frozen = 1
 			fireloss += ficheck * 10
 
 		if(health <= -100) death()
-		else if(health <= 20 || sleeping)
+		else if(sleeping || health < 0)
 			if(prob(1))
 				if(health <= 20)
 					spawn(0) emote("gasp")
@@ -2332,6 +2347,13 @@ var/shuttle_frozen = 1
 			if(paralysis < 5) paralysis = 5
 		else if(resting)
 			if(weakened < 5) weakened = 5
+		else if(health < 20)
+			if(prob(5))
+				if(prob(1))
+					if(health <= 20)
+						spawn(0) emote("gasp")
+				stat = 1
+				if(paralysis < 2) paralysis = 2
 		if(rejuv > 0)
 			rejuv--
 		if(r_epil > 0)
@@ -2371,6 +2393,9 @@ var/shuttle_frozen = 1
 		canmove = 0
 	if(buckled) lying = 0
 	density = !lying
+	if(lying)
+		weight = 1000
+	else weight = 100
 	if(sdisabilities & 1 || istype(glasses, /obj/item/weapon/clothing/glasses/blindfold))
 		blinded = 1
 	if(client)
@@ -3401,16 +3426,22 @@ var/shuttle_frozen = 1
 				if(!target:w_uniform) del(src)
 			if("back")
 				if(!target:back) del(src)
+			if("syringe")
+				return
 			if("handcuff")
 				if(!target:handcuffed) del(src)
 			if("id")
 				if(!target:wear_id || !target:w_uniform) del(src)
 			if("internal")
 				if(!(istype(target:wear_mask, /obj/item/weapon/clothing/mask) && (istype(target:back, /obj/item/weapon/tank) && !target:internal)) && !target:internal) del(src)
-	if(item)
+	if(item && place != "syringe")
 		for(var/mob/O in view(src.target))
 			if(O:client && !O:blinded)
 				O << "\red<B>[source] is trying to put a [item] on [target]</B>"
+	else if(place == "syringe")
+		for(var/mob/O in view(src.target))
+			if(O:client && !O:blinded)
+				O << "\red<B>[source] is trying to inject [target]!</B>"
 	else
 		var/message
 		switch(place)
@@ -3694,12 +3725,28 @@ var/shuttle_frozen = 1
 				target:handcuffed = item
 				item:loc = target
 		if("CPR")
-			if(target:cpr_time >= world.time + 3) del(src)
+			if(target:cpr_time >= world.time + 30) del(src)
 			if(target:health >= -75 && target:health < 0)
-				target:rejuv = max(13, target:rejuv)
 				target:cpr_time = world.time
-				view(source) << "\red[source] performs CPR on [target]!"
+				if(target:health >= -40)
+					var/suff = min(target:oxyloss, 5)
+					target:health += suff
+					target:oxyloss -= 5
+				target:rejuv += 10
+				for(var/mob/O in view(source))
+					if(O:client && !O:blinded)
+						O << "\red[source] performs CPR on [target]!"
 				source << "\red Repeat every 7 seconds AT LEAST."
+		if("syringe")
+			var/S = item
+			if(!istype(S, /obj/item/weapon/syringe)) del(src)
+			if(S:s_time >= world.time + 30) del(src)
+			S:s_time = world.time
+			var/a = S:inject(target)
+			for(var/mob/O in view(source))
+				if(O:client && !O:blinded)
+					O << "\red[source] injects [target] with the syringe!"
+			source << "\red You inject [a] units into [target]. The syringe contains [S:chem:contains()] units."
 		if("pockets")
 			if(target:l_store)
 				var/W = target:l_store

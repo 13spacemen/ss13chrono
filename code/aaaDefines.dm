@@ -323,6 +323,11 @@
 
 
 
+
+
+
+
+
 /proc/add_zero(t, u)
 	while(length(t) < u)
 		t = "0[t]"
@@ -431,8 +436,7 @@
 
 
 
-
-var/world_message = "\nVersion 40.70 - This version contains a slight remodellnig of the rooms as well as\nbug fixes.\n\nVersion 40.66 - Experiment with assemblies!\n\nVersion 40.5 Changes:\n\nFlashes have a slightly more offensive use when aimed at someone at CLOSE range. I mean close range.\nDue to this they have a slight ammo thing.\nSo give them to staff assistants security guards... You already got your tasers.\n\nNo air in shuttle fixed, dead men breathing, and dead men DNA fixed."
+var/world_message = "\nVersion 40.76:\n\tWirecutters cut paper\n\tYou can repair reinforced walls\n\tYellow Jumpsuits (Technicians)\n\tBug fixes\nVersion 40.70+40.75 - This version contains a slight remodellnig of the rooms as well as\nbug fixes.\n\nVersion 40.66 - Experiment with assemblies!\n\nVersion 40.5 Changes:\n\nFlashes have a slightly more offensive use when aimed at someone at CLOSE range. I mean close range.\nDue to this they have a slight ammo thing.\nSo give them to staff assistants security guards... You already got your tasers.\n\nNo air in shuttle fixed, dead men breathing, and dead men DNA fixed."
 /atom
 	var/level = 2
 	var/flags

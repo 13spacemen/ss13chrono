@@ -509,6 +509,23 @@ var/shuttles = list()
 	new /obj/item/weapon/clothing/shoes/orange(src)
 	new /obj/item/weapon/clothing/shoes/orange(src)
 	new /obj/item/weapon/clothing/shoes/orange(src)
+/obj/closet/wardrobe/yellow
+	name = "Technician Wardrobe"
+	icon_state = "wardrobe-y"
+	original = "wardrobe-y"
+/obj/closet/wardrobe/yellow/New()
+	new /obj/item/weapon/clothing/under/yellow(src)
+	new /obj/item/weapon/clothing/under/yellow(src)
+	new /obj/item/weapon/clothing/under/yellow(src)
+	new /obj/item/weapon/clothing/under/yellow(src)
+	new /obj/item/weapon/clothing/under/yellow(src)
+	new /obj/item/weapon/clothing/under/yellow(src)
+	new /obj/item/weapon/clothing/shoes/orange(src)
+	new /obj/item/weapon/clothing/shoes/orange(src)
+	new /obj/item/weapon/clothing/shoes/orange(src)
+	new /obj/item/weapon/clothing/shoes/orange(src)
+	new /obj/item/weapon/clothing/shoes/orange(src)
+	new /obj/item/weapon/clothing/shoes/orange(src)
 /obj/closet/wardrobe/mixed
 	name = "Mixed Wardrobe"
 	icon_state = "wardrobe-bp"
@@ -1183,6 +1200,10 @@ var/shuttles = list()
 	icon_state = "o_suit"
 	name = "Orange Jumpsuit"
 	color = "orange"
+/obj/item/weapon/clothing/under/yellow
+	icon_state = "y_suit"
+	name = "Yellow Jumpsuit"
+	color = "yellow"
 /obj/item/weapon/clothing/under/blue
 	icon_state = "b_suit"
 	name = "Blue Jumpsuit"
@@ -1524,7 +1545,6 @@ Interals Valve: <A href='?src=\ref[src];stat=1'>[loc == user && user:internal ==
 	maximum = 17500
 /obj/item/weapon/tank/plasmatank/proc/ignite()
 	if(gas:plasma < 17500 || gas:temperature < 500)
-	else
 		var/turf/T = get_turf(loc)
 		T:poison += gas:plasma
 		T:firelevel = T:poison
@@ -1550,6 +1570,7 @@ Interals Valve: <A href='?src=\ref[src];stat=1'>[loc == user && user:internal ==
 				U:ex_act(zone)
 		del(master)
 		del(src)
+		return
 	var/turf/T = loc
 	while(!istype(T, /turf)) T = T:loc
 	master:loc = null
@@ -2201,19 +2222,179 @@ Black Wire:  [wires & 1 ? "<A href='?src=\ref[src];wires=1'>Cut Wire</A>" : "<A 
 	..()
 	dir = ini_dir
 
+
 /obj/window
 
 	density = 1
 	weight = 25
 	anchored = 1
+
+
+
+
+/turf/station/r_wall
+	icon_state = "r_wall"
+	var/state = 2; var/d_state = 0
+/turf/station/r_wall/updatecell()
+	if(state == 2) return
+	else ..()
+/turf/station/r_wall/proc/update()
+	if(d_state > 6)
+		d_state = 0
+		state = 1
+	if(state == 2)
+		icon_state = "r_wall[d_state > 0 ? "-[d_state]" : null]"
+		opacity = 1
+		density = 1
+		updatecell = 0
+	else
+		icon_state = "r_girder"
+		opacity = 0
+		density = 1
+		updatecell = 1
+/turf/station/r_wall/unburn()
+	update()
+/turf/station/r_wall/meteorhit(obj/M)
+	if(M:icon_state == "flaming" && prob(30))
+		if(state == 2)
+			state = 1
+			new /obj/item/weapon/sheet/metal(src)
+			new /obj/item/weapon/sheet/metal(src)
+		else if(prob(20) && state == 1)
+			state = 0
+			var/F = new /turf/station/floor(locate(x, y, z))
+			F:oxygen = 1000
+			new /obj/item/weapon/sheet/metal(F)
+			new /obj/item/weapon/sheet/metal(F)
+		update()
+/turf/station/r_wall/ex_act(severity)
+	switch(severity)
+		if(1)
+			del(src)
+		if(2)
+			if(prob(75))
+				opacity = 0
+				updatecell = 1
+				state = 1
+				intact = 0
+				new /obj/item/weapon/sheet/metal(src)
+				new /obj/item/weapon/sheet/metal(src)
+			else
+				state = 0
+				var/F = new /turf/station/floor(locate(x, y, z))
+				F:burnt = 1
+				F:health = 30
+				F:icon_state = "Floor1"
+				new /obj/item/weapon/sheet/metal(F)
+				new /obj/item/weapon/sheet/metal(F)
+		if(3)
+			if(prob(15))
+				opacity = 0
+				updatecell = 1
+				intact = 0
+				state = 1
+				new /obj/item/weapon/sheet/metal(src)
+				new /obj/item/weapon/sheet/metal(src)
+				icon_state = "girder"
+	update()
+
+
+
+/turf/station/r_wall
+	icon = 'wall.dmi'
+	opacity = 1
+	density = 1
+
+	updatecell = 0
+/turf/station/r_wall/attackby(obj/W, mob/user)
+	if(!istype(user, /mob/human))
+		user << "\red You don't have the dexterity to do this!"
+		return
+	if(state == 2)
+		if(istype(W, /obj/item/weapon/wrench))
+			if(d_state == 4)
+				var/T = user:loc
+				user << "\blue Cutting support rods."
+				sleep(40)
+				if(user:loc == T && (user:equipped() == W && !user:stat))
+					d_state = 5
+		else if(istype(W, /obj/item/weapon/wirecutters))
+			if(d_state == 0)
+				d_state = 1
+				new /obj/item/weapon/rods(src)
+		else if(istype(W, /obj/item/weapon/weldingtool))
+			if(d_state == 2)
+				var/T = user:loc
+				user << "\blue Slicing metal cover."
+				sleep(60)
+				if(user:loc == T && (user:equipped() == W && !user:stat))
+					d_state = 3
+			else if(d_state == 5)
+				var/T = user:loc
+				user << "\blue Removing support rods."
+				sleep(100)
+				if(user:loc == T && (user:equipped() == W && !user:stat))
+					d_state = 6
+					new /obj/item/weapon/rods(src)
+		else if(istype(W, /obj/item/weapon/screwdriver))
+			if(d_state == 1)
+				var/T = user:loc
+				user << "\blue Removing support lines."
+				sleep(40)
+				if(user:loc == T && (user:equipped() == W && !user:stat))
+					d_state = 2
+		else if(istype(W, /obj/item/weapon/crowbar))
+			if(d_state == 3)
+				var/T = user:loc
+				user << "\blue Prying cover off."
+				sleep(100)
+				if(user:loc == T && (user:equipped() == W && !user:stat))
+					d_state = 4
+			else if(d_state == 6)
+				var/T = user:loc
+				user << "\blue Prying outer sheath off."
+				sleep(100)
+				if(user:loc == T && (user:equipped() == W && !user:stat))
+					d_state = 7
+					new /obj/item/weapon/sheet/metal(src)
+		else if(istype(W, /obj/item/weapon/sheet/metal))
+			var/T = user:loc
+			user << "\blue Repairing wall."
+			sleep(100)
+			if(user:loc == T && (user:equipped() == W && (!user:stat && state == 2)))
+				d_state = 0
+				if(W:amount > 1)
+					W:amount--
+				else del(W)
+	if(state == 1)
+		if(istype(W, /obj/item/weapon/wrench))
+			user << "\blue Now dismantling girders."
+			var/T = user:loc
+			sleep(100)
+			if(user:loc == T && (user:equipped() == W && !user:stat))
+				state = 0
+				var/F = new /turf/station/floor(locate(x, y, z))
+				F:oxygen = 1000
+				new /obj/item/weapon/sheet/metal(F)
+				new /obj/item/weapon/sheet/metal(F)
+				new /obj/item/weapon/sheet/metal(F)
+				new /obj/item/weapon/sheet/metal(F)
+		else if(istype(W, /obj/item/weapon/sheet/r_metal))
+			state = 2
+			d_state = 0
+			del(W)
+	update()
 /turf/station/wall/var/state = 2
 /turf/station/wall/examine()
 	usr << "It looks like a regular wall."
 /turf/station/wall
 	icon = 'wall.dmi'
 	opacity = 1
-	density = 1
-	updatecell = 0
+/turf/station/wall/updatecell()
+	if(src.state == 2) return
+	else ..()
+/turf/station/wall/density = 1
+/turf/station/wall/updatecell = 0
 /turf/station/wall/ex_act(severity)
 	switch(severity)
 		if(1)
@@ -2278,6 +2459,20 @@ Black Wire:  [wires & 1 ? "<A href='?src=\ref[src];wires=1'>Cut Wire</A>" : "<A 
 			F:oxygen = 1000
 			new /obj/d_girders(F)
 			new /obj/item/weapon/sheet/metal(F)
+	else if(istype(W, /obj/item/weapon/sheet/r_metal) && state == 1)
+		var/T = user:loc
+		if(!istype(T, /turf)) return
+		user << "\blue Now reinforcing girders."
+		sleep(100)
+		if(!istype(src, /turf/station/wall)) return
+		if(user:loc == T && (state == 1 && user:equipped() == W))
+			state = 0
+			var/F = new /turf/station/r_wall(locate(x, y, z))
+			F:oxygen = 1000
+			F:icon_state = "r_girder"
+			F:state = 1
+			F:opacity = 0
+			F:updatecell = 1
 	else if(istype(W, /obj/item/weapon/weldingtool) && state == 2)
 		var/T = user:loc
 		if(!istype(T, /turf)) return
