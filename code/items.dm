@@ -153,7 +153,7 @@
 		amount = 0
 	update()
 /obj/item/weapon/paper_bin/MouseDrop(mob/user)
-	if(user == usr && (!usr.handcuffed && (!usr.stat && (usr.contents:Find(src) || get_dist(src, usr) <= 1))))
+	if(user == usr && (!usr.restrained() && (!usr.stat && (usr.contents:Find(src) || get_dist(src, usr) <= 1))))
 		spawn(0) attack_hand(usr, usr.hand, 1)
 /obj/item/weapon/paper_bin/attack_hand(mob/user, unused, flag)
 	if(flag) return ..()
@@ -342,7 +342,7 @@
 					usr << "\red[A] blocked your attack!"
 					return 0
 
-		if(!usr.handcuffed)
+		if(!usr.restrained())
 			if(W)
 				if(t5)
 					attackby(W, usr)
@@ -362,7 +362,7 @@
 			usr.next_move = world.time + 10
 		else
 			return
-		if(!usr.handcuffed)
+		if(!usr.restrained())
 			if(W && !istype(src, /obj/screen))
 				attackby(W, usr)
 				if(W)
@@ -520,7 +520,7 @@
 	board_stat = "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB"
 	selected = "CR"
 /obj/item/weapon/game_kit/MouseDrop(mob/user)
-	if(user == usr && (!usr.handcuffed && (!usr.stat && (usr.contents:Find(src) || get_dist(src, usr) <= 1))))
+	if(user == usr && (!usr.restrained() && (!usr.stat && (usr.contents:Find(src) || get_dist(src, usr) <= 1))))
 		spawn(0) attack_hand(usr, usr.hand, 1)
 /obj/item/weapon/game_kit
 	var/internet = 1
@@ -598,7 +598,7 @@
 		user << browse(data, "window=game_kit")
 		return
 /obj/item/weapon/game_kit/Topic(href, href_list)
-	if(usr.stat || usr.handcuffed) return
+	if(usr.stat || usr.restrained()) return
 	if(usr.contents:Find(src) || get_dist(src, usr) <= 1 && istype(loc, /turf))
 		if(href_list["s_piece"])
 			selected = href_list["s_piece"]
@@ -681,9 +681,9 @@
 
 /obj/item/weapon/bedsheet/ex_act(severity)
 	if(severity <= 2) del(src)
-
-/obj/item/weapon/gift
-	icon_state = "gift"
+/obj/item/weapon/wrapping_paper
+	icon_state = "wrap_paper"
+	name = "Wrapping paper"; var/amount = 20
 /obj/item/weapon/bedsheet/attack_self(mob/user)
 	user:drop_item()
 	layer = 5
@@ -696,15 +696,68 @@
 			flick("[t]", src)
 			spawn(14)
 				del(src)
-
-/obj/item/weapon/gift/ex_act()
-	del(src)
 /obj/item/weapon/bedsheet
+
 	icon = 'Icons.dmi'
-/obj/item/weapon/gift/attack_self(mob/M)
+
+/obj/item/weapon/wrapping_paper/examine()
+	..()
+	usr << "There is about [amount] square units of paper left!"
+/obj/item/weapon/wrapping_paper/attackby(obj/W, mob/user)
+	if(!(locate(/obj/table) in loc))
+		user << "\blue You MUST put the paper on a table!"
+	if(W:w_class < 4)
+		if(istype(user:l_hand, /obj/item/weapon/wirecutters) || istype(user:r_hand, /obj/item/weapon/wirecutters))
+			var/a_used = 2 ** (w_class - 1)
+			if(amount < a_used)
+				user << "\blue You need more paper!"
+				return
+			else
+				amount -= a_used
+				user:drop_item()
+				var/G = new /obj/item/weapon/gift(loc)
+				G:size = W:w_class
+				G:w_class = G:size + 1
+				G:icon_state = "gift[G:size]"
+				G:gift = W
+				W:loc = G
+			if(amount <= 0)
+				new /obj/item/weapon/c_tube(loc)
+				del(src)
+		else
+			user << "\blue You need scissors!"
+	else
+		user << "\blue The object is FAR too large!"
+/obj/item/weapon/c_tube
+	icon_state = "c_tube"
+	name = "Cardboard tube"
+/obj/item/weapon/gift
+	var/size = 3
+	icon_state = "gift3"
+	s_istate = "gift"
+	var/gift
+	w_class = 4
+/obj/item/weapon/gift/attack_self(mob/user)
+	gift:loc = user
+	if(user:hand)
+		user:l_hand = gift
+	else
+		user:r_hand = gift
+	gift:layer = 20
+	del(src)
+/obj/item/weapon/a_gift
+	name = "Gift"
+
+/obj/item/weapon/a_gift/ex_act()
+	del(src)
+/obj/item/weapon/a_gift/burn(fi_amount)
+	if(fi_amount > 100) del(src)
+
+
+/obj/item/weapon/a_gift/attack_self(mob/M)
 	switch(pick("pill", "flash", "t_gun", "l_gun", "shield", "sword"))
 		if("pill")
-			var/W = new /obj/item/weapon/pill(M)
+			var/W = new /obj/item/weapon/m_pill/superpill(M)
 			if(M:hand)
 				M:l_hand = W
 			else
@@ -751,12 +804,105 @@
 				M:r_hand = W
 			W:layer = 20
 			del(src)
+/obj/item/weapon/a_gift
+	icon_state = "gift"
+	s_istate = "gift"
+	weight = 1e+07
+/obj/item/weapon/flashbang
+	icon_state = "flashbang"
+	var/state
+/obj/item/weapon/flashbang/afterattack(target as mob|obj|turf|area, mob/user)
+	if(user:equipped() == src)
+		if(!state)
+			user << "\red You prime the flashbang! 10 seconds!"
+			state = 1
+			icon_state = "flashbang1"
+			spawn(100)
+				prime()
+		user:dir = get_dir(user, target)
+		user:drop_item()
+		var/t = isturf(target) ? target : target:loc
+		walk_towards(src, t, 3)
+/obj/item/weapon/flashbang/attack_hand()
+	walk(src, null)
+	throwspeed = 20
+	..()
+/obj/item/weapon/flashbang/proc/prime()
+	var/T = get_turf(src)
+	T:firelevel = T:poison
+	for(var/mob/M in view(T))
+		if(get_dist(M, T) <= 2 || (loc == M:loc || loc == M))
+			flick("e_flash", M:flash)
+			M:stunned = 10
+			M:weakened = 3
+			M << "\red<B>BANG</B>"
+			if(prob(14) || M == loc && prob(70))
 
+
+				M:ear_damage += rand(10, 20)
+			else if(prob(30))
+				M:ear_damage += rand(7, 14)
+			if(!M:paralysis)
+				M:eye_stat += rand(10, 15)
+			if(prob(10)) M:eye_stat += 7
+			M:ear_deaf += 30
+			if(M == loc)
+				M:eye_stat += 10
+				M:ear_deaf += 60
+				if(prob(60)) M:ear_damage += 15
+		else if(get_dist(M, T) <= 5)
+			flick("e_flash", M:flash)
+			if(!istype(M, /mob/human))
+				M:stunned = 7
+				M:weakened = 2
+			else
+				var/H = M
+				M:ear_deaf += 10
+				if(prob(20)) M:ear_damage += 10
+				if(!istype(H:glasses, /obj/item/weapon/clothing/glasses/sunglasses) || M:paralysis)
+					M:stunned = 7
+					M:weakened = 2
+				else if(!M:paralysis)
+					M:eye_stat += rand(1, 3)
+			M << "\red<B>BANG</B>"
+		else
+			if(!istype(M, /mob/human))
+				flick("flash", M:flash)
+			else
+				var/H = M
+				if(!istype(H:glasses, /obj/item/weapon/clothing/glasses/sunglasses))
+					flick("flash", M:flash)
+			M:eye_stat += rand(1, 2)
+			M:ear_deaf += 5
+			M << "\red<B>BANG</B>"
+		if(M:eye_stat >= 20)
+			M << "\red Your eyes start to burn badly!"
+			M:disabilities |= 1
+			if(prob(M:eye_stat - 20 + 1))
+				M << "\red You go blind!"
+				M:sdisabilities |= 1
+		if(M:ear_damage >= 15)
+			M << "\red Your ears start to ring badly!"
+
+			if(prob(M:ear_damage - 10 + 5))
+				M << "\red You go deaf!"
+				M:sdisabilities |= 4
+		else if(M:ear_damage >= 5)
+			M << "\red Your ears start to ring!"
+	del(src)
+/obj/item/weapon/flashbang/attack_self(mob/user)
+	if(!state)
+		user << "\red You prime the flashbang! 10 seconds!"
+		state = 1
+		icon_state = "flashbang1"
+		spawn(100)
+			prime()
 /obj/item/weapon/bedsheet
 	icon_state = "sheet"
 	s_istate = "w_suit"
-/obj/item/weapon/gift
-	weight = 1e+07
+/obj/item/weapon/flashbang
+	w_class = 2; s_istate = "flashbang"; throwspeed = 20; flags = 146
+
 /obj/item/weapon/flash{w_class = 1; flags = 66; icon_state = "flash"; s_istate = "electronic"}
 /obj/item/weapon/flash{var/l_time = 1; var/shots = 5}
 /obj/item/weapon/flash/attack(mob/M, mob/user)
@@ -768,14 +914,27 @@
 		if(!safety)
 			M:weakened = 10
 			if(M:client)
-				if(!safety) flick("flash", M:flash)
-		view(user) << "\red[user] blinds [M] with the flash!"
+				if(!safety)
+					if(M:eye_stat > 15 && prob(M:eye_stat + 50))
+						flick("e_flash", M:flash)
+						M:eye_stat += rand(1, 2)
+					else
+						flick("flash", M:flash)
+						M:eye_stat += rand(0, 2)
+					if(M:eye_stat >= 20)
+						M << "\red You eyes start to burn badly!"
+						M:disabilities |= 1
+						if(prob(M:eye_stat - 20 + 1))
+							M << "\red You go blind!"
+							M:sdisabilities |= 1
+		for(var/mob/O in view(user))
+			O:show_message("\red[user] blinds [M] with the flash!")
 	attack_self(user, 1)
 /obj/item/weapon/flash/attack_self(mob/user, flag)
 	if(world.time + 600 > l_time)
 		shots = 5
 	if(shots < 1)
-		user << "\red*click* *click*"
+		user:show_message("\red*click* *click*", 2)
 		return
 	if(!istype(user, /mob/human))
 		user << "\red You don't have the dexterity to do this!"
@@ -798,7 +957,7 @@
 
 
 /obj/item/weapon/locator/attack_self(mob/user)
-	user << "\blue<B>Located Beacons:</B>"
+	user:show_message("\blue<B>Located Beacons:</B>", 1)
 	var/turf/sr = get_turf(src)
 	if(sr)
 		for(var/obj/item/weapon/radio/beacon/W in world)
@@ -813,10 +972,10 @@
 					direct = "weak"
 				else
 					direct = "very weak"
-				user << "\t\blue[W:code]-[dir2text(get_dir(sr, tr))]-[direct]"
-		user << "\blue<B>You are at \[[sr:x],[sr:y],[sr:z]\]</B> in orbital coordinates."
+				user:show_message("\t\blue[W:code]-[dir2text(get_dir(sr, tr))]-[direct]", 1)
+		user:show_message("\blue<B>You are at \[[sr:x],[sr:y],[sr:z]\]</B> in orbital coordinates.", 1)
 	else
-		user << "\blue Processing Error: Unable to locate orbital position."
+		user:show_message("\blue Processing Error: Unable to locate orbital position.", 1)
 /obj/item/weapon/sword
 	var/active = 0
 /obj/item/weapon/locator
@@ -874,7 +1033,7 @@
 		user << "\red You don't have the dexterity to do this!"
 		return
 	if(charges < 1)
-		user << "\red*click* *click*"
+		user:show_message("\red*click* *click*", 2)
 		return
 	charges--
 	var/turf/T = user:loc
@@ -900,7 +1059,7 @@
 	if(prob(30) && M:stat < 2)
 		var/mob/human/H = M
 		if(istype(H, /mob/human) && (istype(H, /obj/item/weapon/clothing/head/helmet) && prob(80)))
-			M << "\red The helmet protects you from being hit hard in the head!"
+			M:show_message("\red The helmet protects you from being hit hard in the head!", 4)
 			return
 		var/time = rand(10, 120)
 		if(prob(90))
@@ -911,9 +1070,8 @@
 				M:weakened = time
 		M:stat = 1
 		for(var/mob/O in view(M))
-			if(O:client && !O:blinded)
-				O << "\red<B>[M] has been knocked unconscious!</B>"
-		M << "\red<B>This was a [time * 100 / 120]% hit. Roleplay it! (personality/memory change if the hit was severe enough)</B>"
+			O:show_message("\red<B>[M] has been knocked unconscious!</B>", 1, "\red You hear someone fall", 2)
+		M:show_message("\red<B>This was a [time * 100 / 120]% hit. Roleplay it! (personality/memory change if the hit was severe enough)</B>")
 /obj/item/weapon/gun/laser_gun
 	w_class = 3
 	throwspeed = 10
@@ -926,7 +1084,7 @@
 		user << "\red You don't have the dexterity to do this!"
 		return
 	if(charges < 1)
-		user << "\red*click* *click*"
+		user:show_message("\red*click* *click*", 2)
 		return
 	charges--
 	var/turf/T = user:loc
@@ -961,8 +1119,7 @@
 		..()
 		M:stat = 1
 		for(var/mob/O in view(M))
-			if(O:client && !O:blinded)
-				O << "\red<B>[M] has been knocked unconscious!</B>"
+			O:show_message("\red<B>[M] has been knocked unconscious!</B>", 1, "\red You hear someone fall", 2)
 	else
 		if(prob(50))
 			if(M:paralysis < 60)
@@ -973,20 +1130,173 @@
 		M:stat = 1
 		for(var/mob/O in view(M))
 			if(O:client && !O:blinded)
-				O << "\red<B>[M] has been stunned with the taser gun by [user]!</B>"
+				O:show_message("\red<B>[M] has been stunned with the taser gun by [user]!</B>", 1, "\red You hear someone fall", 2)
+/obj/item/weapon/pill_canister
+	w_class = 2
+	name = "Pill Canister"
+	icon_state = "pill_canister"
+	s_istate = "brutepack"
+
+
+/obj/item/weapon/pill_canister/New()
+	..()
+	pixel_x = rand(-10, 10)
+	pixel_y = rand(-10, 10)
+
+/obj/item/weapon/pill_canister/placebo
+	name = "Pill Canister- 'Placebos'"
+	desc = "<B>Placebos</B>\nThese pills do nothing phsyiologically."
+/obj/item/weapon/pill_canister/placebo/New()
+	..()
+	spawn(2)
+		var/P = new /obj/item/weapon/m_pill(src)
+		P:amount = 30
+
+
+
+
+/obj/item/weapon/pill_canister/antitoxin
+	name = "Pill Canister- 'Antitoxin Supplements'"
+	desc = "<B>Anti-toxins</B>\nAdminister as required to relieve of plasma burns.\nAdminister only once every 5 minutes.\n<B>Warning</B>: May cause drowsyness.\nIf drowsyness persists for over 5 minutes contact medical professional."
+/obj/item/weapon/pill_canister/antitoxin/New()
+	..()
+	spawn(2)
+		var/P = new /obj/item/weapon/m_pill/antitoxin(src)
+		P:amount = 30
 
 
 
 
 
+/obj/item/weapon/pill_canister/Tourette
+	name = "Pill Canister- 'Tourette's Syndrome Remedy'"
+	desc = "<B>Tourette's Syndrome Remedy</B>\nAdminister as required to surpress Tourette syndrome induced twitching.\nAdminister only once every 15 minutes. Active for 20 at most.\n<B>WARNING</B>: Neurodepressant! Rebalances chemical alignment!\n<B>Warning</B>: May cause drowsyness.\nIf drowsyness persists for over 5 minutes contact medical professional."
+/obj/item/weapon/pill_canister/Tourette/New()
+	..()
+	spawn(2)
+		var/P = new /obj/item/weapon/m_pill/Tourette(src)
+		P:amount = 30
 
-/obj/item/weapon/pill/var/amount = 5
-/obj/item/weapon/pill/attack(mob/M, mob/user)
+
+
+
+/obj/item/weapon/pill_canister/sleep
+	name = "Pill Canister- 'Sleeping Pills'"
+	desc = "<B>Sleeping Pills</B>\nAdminister as required to calm person.\nCauses 10 minutes of drowsyness. MAY induce immediate sleep.\n<B>WARNING</B>: Neurodepressant! Do not overdose!\n<B>Warning</B>: Causes drowsiness!If drowsyness persists for over 15 minutes contact medical professional."
+/obj/item/weapon/pill_canister/sleep/New()
+	..()
+	spawn(2)
+		var/P = new /obj/item/weapon/m_pill/sleep(src)
+		P:amount = 30
+
+
+
+
+
+/obj/item/weapon/pill_canister/epilepsy
+	name = "Pill Canister- 'Epilepsy Remedy'"
+	desc = "<B>Chronic Cough Syndrome Remedy</B>\nAdminister as required to surpress excessive coughs.\nAdminister only once every 15 minutes. Active for 20 at most.\n<B>WARNING</B>: Neurodepressant! Rebalances chemcial alignment!\n<B>Warning</B>: May cause drowsyness.\nIf drowsyness persists for over 5 minutes contact medical professional."
+/obj/item/weapon/pill_canister/epilepsy/New()
+	..()
+	spawn(2)
+		var/P = new /obj/item/weapon/m_pill/epilepsy(src)
+		P:amount = 30
+
+
+
+
+/obj/item/weapon/pill_canister/cough
+	name = "Pill Canister- 'CCS Remedy'"
+	desc = "<B>Chronic Cough Syndrome Remedy</B>\nAdminister as required to surpress excessive coughs.\nAdminister only once every 15 minutes. Active for 20 at most.\n<B>Warning</B>: May cause drowsyness.\nIf drowsyness persists for over 5 minutes contact medical professional."
+/obj/item/weapon/pill_canister/cough/New()
+	..()
+	spawn(2)
+		var/P = new /obj/item/weapon/m_pill/cough(src)
+		P:amount = 30
+/obj/item/weapon/pill_canister/examine()
+	set src in view(1)
+	..()
+	if(contents:len)
+		var/pills = 0
+		for(var/obj/item/weapon/m_pill/M in src)
+			pills += M:amount
+		usr << "\blue There are [pills] pills inside!"
+	else
+		usr << "\blue It looks empty!"
+/obj/item/weapon/pill_canister/attack_hand(mob/user)
+	if(user:r_hand == src || user:l_hand == src)
+		var/P = pick(contents)
+		if(P)
+			P:amount--
+			var/W = new P:type(user)
+			if(user:hand)
+				user:l_hand = W
+			else
+				user:r_hand = W
+			W:layer = 20
+			if(P:amount <= 0) del(P)
+	else return ..()
+/obj/item/weapon/pill_canister/attackby(obj/W, mob/user)
+	if(istype(W, /obj/item/weapon/m_pill))
+		var/pills = 0
+		for(var/obj/item/weapon/m_pill/M in src)
+			pills += M:amount
+		if(pills > 30)
+			usr << "\blue There are too many pills inside!"
+			return
+		for(var/obj/item/weapon/m_pill/M in src)
+			if(M:type == W:type)
+				M:amount += W:amount
+				del(W)
+				return
+		if(W)
+			user:drop_item()
+			W:loc = src
+	if(istype(W, /obj/item/weapon/pen))
+		var/t = input(user, "What would you like the label to be?", "[name]") as text
+		if(user:equipped() != W) return
+		if(loc != user) return
+		t = html_encode(t)
+		if(t)
+			name = "Pill Canister- '[t]'"
+		else
+			name = "Pill Canister"
+
+
+/obj/item/weapon/m_pill
+	w_class = 1
+	var/amount = 1
+	name = "pill"
+	icon_state = "pill"
+	s_istate = "pill"
+
+	throwspeed = 20
+/obj/item/weapon/m_pill/proc/ingest(mob/M)
+	amount--
+	if(amount <= 0)
+		del(src)
+/obj/item/weapon/m_pill/attack(mob/M, mob/user)
 	if(M:stat == 2) return
-	if(user)
+	if(user != M && istype(M, /mob/human))
 		for(var/mob/O in view(M))
-			if(O:client && !O:blinded)
-				O << "\red[user] has forced [M] to swallow the [src]"
+			O:show_message("\red[user] has forced [M] to swallow the [src]", 1)
+		var/obj/equip_e/human/O = new /obj/equip_e/human()
+		O:source = user
+		O:target = M
+		O:item = src
+		O:s_loc = user:loc
+		O:t_loc = M:loc
+		O:place = "pill"
+		M:requests += O
+		spawn(0) O:process()
+	else
+		ingest(M)
+	amount--
+	if(amount <= 0) del(src)
+
+/obj/item/weapon/m_pill/superpill
+	name = "red/blue pill"
+/obj/item/weapon/m_pill/superpill/ingest(mob/M)
 	M:health = 100
 	M:fireloss = 0
 	M:toxloss = 0
@@ -995,13 +1305,68 @@
 	M:paralysis = 5
 	M:stunned = 15
 	M:weakened = 10
-	amount--
-	if(amount <= 0) del(src)
-/obj/item/weapon/pill/examine()
+	..()
+/obj/item/weapon/m_pill{var/s_time = 1}
+/obj/item/weapon/m_pill/sleep
+	name = "red/blue pill"
+/obj/item/weapon/m_pill/sleep/ingest(mob/M)
+	if(M:drowsyness < 600)
+		M:drowsyness += 600
+		M:drowsyness = min(M:drowsyness, 1800)
+	if(prob(25))
+		M:paralysis += 60
+	else if(prob(50))
+		M:paralysis += 30
+	..()
+
+/obj/item/weapon/m_pill/antitoxin
+	name = "red/blue pill"
+/obj/item/weapon/m_pill/antitoxin/ingest(mob/M)
+	if(prob(50) && M:drowsyness < 600)
+		M:drowsyness += 60
+		M:drowsyness = min(M:drowsyness, 600)
+	if(M:health >= 0)
+		if(20 >= M:toxloss)
+			M:health += M:toxloss
+			M:toxloss = 0
+		else
+			M:health += 20
+			M:toxloss -= 20
+	M:antitoxs += 600
+	..()
+/obj/item/weapon/m_pill/cough
+	name = "red pill"
+	icon_state = "pill4"
+/obj/item/weapon/m_pill/cough/ingest(mob/M)
+	if(prob(75) && M:drowsyness < 600)
+		M:drowsyness += 60
+		M:drowsyness = min(M:drowsyness, 600)
+	M:r_ch_cou += 1200
+	..()
+/obj/item/weapon/m_pill/epilepsy
+	name = "blue pill"
+	icon_state = "pill3"
+/obj/item/weapon/m_pill/epilepsy/ingest(mob/M)
+	if(M:drowsyness < 600)
+		M:drowsyness += rand(2, 3) * 60
+		M:drowsyness = min(M:drowsyness, 600)
+	M:r_epil += 1200
+	..()
+/obj/item/weapon/m_pill/Tourette
+	name = "green pill"
+	icon_state = "pill2"
+/obj/item/weapon/m_pill/Tourette/ingest(mob/M)
+	if(M:drowsyness < 600)
+		M:drowsyness += rand(3, 5) * 60
+		M:drowsyness = min(M:drowsyness, 600)
+	M:r_Tourette += 1200
+	..()
+/obj/item/weapon/m_pill/examine()
 	set src in view(1)
-	usr << "\blue there are [amount] pills left on the stack!"
-/obj/item/weapon/pill/attackby(obj/W, mob/user)
-	if(!istype(W, /obj/item/weapon/pill)) return
+	..()
+	usr << "\blue There are [amount] pills left on the stack!"
+/obj/item/weapon/m_pill/attackby(obj/W, mob/user)
+	if(!istype(W, type)) return
 	if(W:amount == 5) return
 	if(W:amount + amount > 5)
 		amount = W:amount + amount - 5
@@ -1010,10 +1375,10 @@
 		W:amount += amount
 		del(src)
 
-/obj/item/weapon/pill
-	icon_state = "pill"
-	w_class = 1
-	throwspeed = 20
+
+
+
+
 /obj/item/weapon/handcuffs/attack(mob/M, mob/user)
 	if(!istype(user, /mob/human))
 		user << "\red You don't have the dexterity to do this!"
@@ -1067,6 +1432,7 @@
 		if(5)
 			t = "huge"
 	usr << "This is a \icon[src][name]. It is a [t] item."
+	..()
 
 
 
@@ -1192,8 +1558,7 @@
 /obj/item/weapon/card/id/verb/show()
 	set src in usr
 	for(var/mob/O in view(usr))
-		if(O:client && !O:blinded)
-			O << "[usr] shows you: \icon[src] [name]: assignment: [assignment]"
+		O:show_message("[usr] shows you: \icon[src] [name]: assignment: [assignment]", 1)
 /obj/item/weapon/card/id/verb/read()
 	set src in usr
 	usr << "\icon[src] [name]: The current assignment on the card is [assignment]."
@@ -1302,7 +1667,7 @@
 	t1 += "</TT></HTML>"
 	user << browse(t1, "window=met_sheet")
 /obj/item/weapon/sheet/metal/Topic(href, href_list)
-	if(usr.handcuffed || (usr.stat || usr.equipped() != src))
+	if(usr.restrained() || (usr.stat || usr.equipped() != src))
 		return
 	if(href_list["make"])
 		if(amount < 1) del(src)
@@ -1524,7 +1889,7 @@
 		dat += "<A href='?src=\ref[src];read=\ref[P]'>[P:name]</A> <A href='?src=\ref[src];write=\ref[P]'>Write</A> <A href='?src=\ref[src];remove=\ref[P]'>Remove</A><BR>"
 	user << browse(dat, "window=clipboard")
 /obj/item/weapon/clipboard/Topic(href, href_list)
-	if(usr.stat || usr.handcuffed) return
+	if(usr.stat || usr.restrained()) return
 	if(usr.contents:Find(src))
 		usr.machine = src
 		if(href_list["pen"])
@@ -1661,8 +2026,7 @@
 /obj/item/weapon/paper/attackby(obj/P, mob/user)
 	if(istype(P, /obj/item/weapon/pen))
 		var/t = input(user, "What text do you wish to add?", "[name]") as message
-		if(user:equipped() != P) return
-		if(get_dist(src, usr) > 1 && (loc != user && !(istype(loc, /obj/item/weapon/clipboard) && loc:loc != user))) return
+		if(get_dist(src, usr) > 1 && (loc != user && (!istype(loc, /obj/item/weapon/clipboard) && (loc:loc != user && user:equipped() != P)))) return
 		t = html_encode(t)
 		t = dd_replacetext(t, "\n", "<BR>")
 		t = dd_replacetext(t, "\[b\]", "<B>")
@@ -1677,16 +2041,20 @@
 	else if(istype(P, /obj/item/weapon/weldingtool))
 		var/W = P
 		if(W:welding && W:weldfuel > 0)
-			oview(user) << "\red[user] burns [src] with the welding tool!"
+			for(var/mob/O in oview(user))
+				O:show_message("\red[user] burns [src] with the welding tool!", 1, "\red You hear a small burning noise", 2)
 			spawn(0) burn(5000)
 	else if(istype(P, /obj/item/weapon/igniter))
-		oview(user) << "\red[user] burns [src]with the igniter!"
+		for(var/mob/O in oview(user))
+			O:show_message("\red[user] burns [src] with the igniter!", 1, "\red You hear a small burning noise", 2)
 		spawn(0) burn(5000)
 	else if(istype(P, /obj/item/weapon/wirecutters))
-		oview(user) << "\red[user] starts cutting [src]!"
+		for(var/mob/O in oview(user))
+			O:show_message("\red[user] starts cutting [src]!", 1)
 		sleep(50)
-		if((loc == src || get_dist(src, user) <= 1) && (!user:stat && !user:handcuffed))
-			oview(user) << "\red[user] cuts [src] to pieces!"
+		if((loc == src || get_dist(src, user) <= 1) && (!user:stat && !user:restrained()))
+			for(var/mob/O in oview(user))
+				O:show_message("\red[user] cuts [src] to pieces!", 1)
 			del(src)
 /obj/item/weapon/paper/examine()
 	set src in view()
@@ -1958,6 +2326,7 @@ ENG: Engine"}
 /obj/item/weapon/healthanalyzer
 	icon_state = "healthanalyzer"
 	name = "Health Analyzer"
+	flags = 194
 	w_class = 1
 /obj/item/weapon/analyzer
 	desc = "Scans the environment gas levels."
@@ -1966,12 +2335,11 @@ ENG: Engine"}
 		user << "\red You don't have the dexterity to do this!"
 		return
 	for(var/mob/O in view(M))
-		if(O:client && !O:blinded)
-			O << "\red[user] has analyzed [M]'s vitals!"
-	user << "\blue Analyzing Results for [M]:\n\t Overall Status: [M:stat > 1 ? "dead" : "[M:health]% healthy"]"
-	user << "\blue\t Damage Specifics: [M:oxyloss]-[M:toxloss]-[M:fireloss]-[M:bruteloss]"
-	user << "\blue Key: Suffocation/Toxin/Burns/Brute"
-	if(M:rejuv) user << "\blue Bloodstream Analysis located [M:rejuv] units of rejuvenation chemicals."
+		O:show_message("\red[user] has analyzed [M]'s vitals!", 1)
+	user:show_message("\blue Analyzing Results for [M]:\n\t Overall Status: [M:stat > 1 ? "dead" : "[M:health]% healthy"]", 1)
+	user:show_message("\blue\t Damage Specifics: [M:oxyloss]-[M:toxloss]-[M:fireloss]-[M:bruteloss]", 1)
+	user:show_message("\blue Key: Suffocation/Toxin/Burns/Brute", 1)
+	if(M:rejuv) user:show_message("\blue Bloodstream Analysis located [M:rejuv] units of rejuvenation chemicals.", 1)
 	return
 /obj/item/weapon/analyzer
 	icon_state = "analyzer"
@@ -1986,8 +2354,10 @@ ENG: Engine"}
 	if(!istype(T, /turf)) return
 	if(locate(/obj/move) in T)
 		T = locate(/obj/move) in T
-	user << "\blue<B>Results:</B>"
-	user << "\blue\t Oxygen: [T:oxygen] Toxins: [T:poison] CO2: [T:co2] N2O [T:sl_gas]"
+	var/turf_total = T:co2 + T:oxygen + T:poison + T:sl_gas + T:n2
+	user:show_message("\blue<B>Results:</B>", 1)
+	user:show_message("\blue\t Oxygen: [T:oxygen] Toxins: [T:poison] CO2: [T:co2] N2O [T:sl_gas] N2 [T:n2]", 1)
+	user:show_message("\blue\t Temperature: [T:heat / turf_total + -254.7] C", 1)
 
 /obj/item/weapon/proc/dropped(mob/user)
 /obj/item/weapon/storage/lglo_kit
@@ -2005,6 +2375,44 @@ ENG: Engine"}
 	new /obj/item/weapon/clothing/gloves/latex(src)
 	new /obj/item/weapon/clothing/gloves/latex(src)
 	new /obj/item/weapon/clothing/gloves/latex(src)
+/obj/item/weapon/storage/flashbang_kit
+	icon_state = "flashbang_kit"
+	name = "Flashbangs (WARNING)"
+	desc = {"<FONT color=red><B>WARNING: Do not use without reading these preautions!</B></FONT>
+<B>These devices are extremely dangerous and can cause blindness or deafness if used incorrectly.</B>
+The chemicals contained in these devices have been tuned for maximal effectiveness and due to
+extreme safety precuaiotn shave been incased in a tamper-proof pack. DO NOT ATTEMPT TO OPEN
+FLASH WARNING: Do not use continually. Excercise extreme care when detonating in closed spaces.
+	Make attemtps not to detonate withing range of 2 meters of the intended target. It is imperative
+	that the targets visit a medical professional after usage. Damage to eyes increases extremely per
+	use and according to range. Glasses with flash resistant filters DO NOT always work on high powered
+	flash devices such as this. <B>EXERCISE CAUTION REGARDLESS OF CIRCUMSTANCES</B>
+SOUND WARNING: Do not use continually. Visit a medical professional if hearing is lost.
+	There is a slight chance per use of complete deafness. Exercise caution and restraint.
+STUN WARNING: If the intended or unintended target is too close to detonation the resulting sound
+	and flash have been known to cause extreme sensory overload resulting in temporary
+	incapacitation.
+<B>DO NOT USE CONTINUALLY</B>
+Operating Directions:
+	1. Pull detonnation pin. <B>ONCE THE PIN IS PULLED THE GRENADE CAN NOT BE DISARMED!</B>
+	2. Throw grenade. <B>NEVER HOLD A LIVE FLASHBANG</B>
+	3. The grenade will detonste 10 seconds hafter being primed. <B>EXCERCISE CAUTION</B>
+	-<B>Never prime another grenade until after the first is detonated</B>
+Note: Usage of this pyrotechnic device without authorization is an extreme offense and can
+result in severe punishment upwards of <B>10 years in prison per use</B>.
+
+Copyright of Nanotrasen Industries- Military Armnaments Division
+This device was created by Nanotrasen Labs a member of the Expert Advisor Corporation"}
+	s_istate = "syringe_kit"
+/obj/item/weapon/storage/flashbang_kit/New()
+	..()
+	new /obj/item/weapon/flashbang(src)
+	new /obj/item/weapon/flashbang(src)
+	new /obj/item/weapon/flashbang(src)
+	new /obj/item/weapon/flashbang(src)
+	new /obj/item/weapon/flashbang(src)
+	new /obj/item/weapon/flashbang(src)
+	new /obj/item/weapon/flashbang(src)
 /obj/item/weapon/storage/stma_kit
 	icon_state = "lglo_kit"
 	s_istate = "syringe_kit"
@@ -2044,6 +2452,23 @@ ENG: Engine"}
 	new /obj/item/weapon/card/id(src)
 	new /obj/item/weapon/card/id(src)
 	new /obj/item/weapon/card/id(src)
+/obj/item/weapon/storage/box
+	icon_state = "box"
+	name = "Box"
+	s_istate = "syringe_kit"
+/obj/item/weapon/storage/handcuff_kit
+	icon_state = "handcuff_kit"
+	name = "Spare Handcuffs"
+	s_istate = "syringe_kit"
+/obj/item/weapon/storage/handcuff_kit/New()
+	..()
+	new /obj/item/weapon/handcuffs(src)
+	new /obj/item/weapon/handcuffs(src)
+	new /obj/item/weapon/handcuffs(src)
+	new /obj/item/weapon/handcuffs(src)
+	new /obj/item/weapon/handcuffs(src)
+	new /obj/item/weapon/handcuffs(src)
+	new /obj/item/weapon/handcuffs(src)
 
 /obj/item/weapon/storage/disk_kit
 	icon_state = "id_kit"
@@ -2066,13 +2491,16 @@ ENG: Engine"}
 			D:loc = src
 /obj/item/weapon/storage/backpack
 	w_class = 4
+/obj/item/weapon/storage/backpack/New()
+	..()
+	new /obj/item/weapon/storage/box(src)
 /obj/item/weapon/storage/backpack/MouseDrop(obj/over_object)
 	if(loc != usr) return
 	if(istype(usr, /mob/human))
 		var/M = usr
 		if(!istype(over_object, /obj/screen))
 			return ..()
-		if(!M:handcuffed && (!M:stat && M:back == src))
+		if(!M:restrained() && (!M:stat && M:back == src))
 			M:u_equip(src)
 			if(over_object:name == "r_hand")
 				if(!M:r_hand) M:r_hand = src
@@ -2097,8 +2525,7 @@ ENG: Engine"}
 	orient2hud(user)
 	W:dropped()
 	for(var/mob/O in view(user))
-		if(O:client && !O:blinded)
-			O << "\blue[user] has added [W] to [src]!"
+		O:show_message("\blue[user] has added [W] to [src]!", 1)
 /obj/item/weapon/storage/attackby(obj/W, mob/user)
 	if(contents:len >= 7) return
 	if(W:w_class >= 3 || istype(W, /obj/item/weapon/storage)) return
@@ -2108,8 +2535,7 @@ ENG: Engine"}
 	orient2hud(user)
 	W:dropped()
 	for(var/mob/O in view(user))
-		if(O:client && !O:blinded)
-			O << "\blue[user] has added [W] to [src]!"
+		O:show_message("\blue[user] has added [W] to [src]!", 1)
 /obj/item/weapon/storage/proc/show_to(mob/user)
 	user:client:screen -= boxes
 	user:client:screen -= closer
@@ -2202,7 +2628,7 @@ ENG: Engine"}
 	if(prob(30) && M:stat < 2)
 		var/mob/human/H = M
 		if(istype(H, /mob/human) && (istype(H, /obj/item/weapon/clothing/head/helmet) && prob(80)))
-			M << "\red The helmet protects you from being hit hard in the head!"
+			M:show_message("\red The helmet protects you from being hit hard in the head!", 4)
 			return
 		var/time = rand(10, 120)
 		if(prob(90))
@@ -2213,9 +2639,9 @@ ENG: Engine"}
 				M:stunned = time
 		M:stat = 1
 		for(var/mob/O in view(M))
-			if(O:client && !O:blinded)
-				O << "\red<B>[M] has been knocked unconscious!</B>"
-		M << "\red<B>This was a [time * 100 / 120]% hit. Roleplay it! (personality/memory change if the hit was severe enough)</B>"
+			O:show_message("\red<B>[M] has been knocked unconscious!</B>", 1, "\red You hear someone fall.", 2)
+		M:show_message("\red<B>This was a [time * 100 / 120]% hit. Roleplay it! (personality/memory change if the hit was severe enough)</B>")
+
 /obj/item/weapon/storage
 	w_class = 3
 /obj/item/weapon/tile
@@ -2224,7 +2650,6 @@ ENG: Engine"}
 	name = "steel floor tile"
 	force = 6
 	var/amount = 1
-
 /obj/item/weapon/tile/New()
 	pixel_x = rand(1, 14)
 	pixel_y = rand(1, 14)
@@ -2298,8 +2723,8 @@ ENG: Engine"}
 	if(!istype(W, /obj/item/weapon/screwdriver)) return
 	status = !status
 	if(status)
-		user << "\blue The igniter is ready!"
-	else user << "\blue The igniter can now be attached!"
+		user:show_message("\blue The igniter is ready!")
+	else user:show_message("\blue The igniter can now be attached!")
 /obj/item/weapon/igniter/attack_self()
 	spawn(5) ignite()
 /obj/item/weapon/igniter/proc/ignite()
@@ -2316,8 +2741,8 @@ ENG: Engine"}
 	..()
 	if(get_dist(src, usr) <= 1 || loc == usr)
 		if(status)
-			usr << "The igniter is ready!"
-		else usr << "The igniter can be attached!"
+			usr.show_message("The igniter is ready!")
+		else usr.show_message("The igniter can be attached!")
 /obj/item/weapon/storage/firstaid
 	name = "First-Aid"
 /obj/item/weapon/radio
@@ -2325,14 +2750,14 @@ ENG: Engine"}
 	name = "Station Bounced Radio"
 	suffix = "\[3\]"
 	text = "R"
-	var/freq = 3
+	var/freq = 145.9
 	flags = 194
 
 
 /obj/item/weapon/radio/electropack
 	icon_state = "electropack0"
 
-	freq = 2
+	freq = 144.9
 	flags = 67
 	s_istate = "electropack"
 	name = "Electropack"
@@ -2343,12 +2768,17 @@ ENG: Engine"}
 	..()
 	if(get_dist(src, usr) <= 1 || loc == usr)
 		if(e_pads) usr << "\blue The electric pads are exposed!"
+/obj/item/weapon/radio/electropack/attack_hand(mob/user)
+	if(src == user:back)
+		user << "\blue You need help takng this off!"
+		return
+	else ..()
 /obj/item/weapon/radio/electropack/attackby(obj/W, mob/user)
 	if(istype(W, /obj/item/weapon/screwdriver))
 		e_pads = !e_pads
-		if(e_pads) user << "\blue The electric pads have been exposed!"
+		if(e_pads) user:show_message("\blue The electric pads have been exposed!")
 		else
-			user << "\blue The electric pads have been reinserted!"
+			user:show_message("\blue The electric pads have been reinserted!")
 	else if(istype(W, /obj/item/weapon/clothing/head/helmet))
 		var/A = new /obj/item/weapon/assembly/shock_kit(user)
 		W:loc = A
@@ -2376,9 +2806,15 @@ ENG: Engine"}
 	if(istype(usr, /mob/human) && usr.contents:Find(src) || (usr.contents:Find(master) || get_dist(src, usr) <= 1 && istype(loc, /turf)))
 		usr.machine = src
 		if(href_list["freq"])
-			freq = min(5, max(1, round(text2num(href_list["freq"]))))
+			freq += text2num(href_list["freq"])
+			if(freq * 10 % 2 == 0) freq += 0.1
+			freq = min(148.9, freq)
+			freq = max(144.1, freq)
 		else if(href_list["code"])
-			code = min(5, max(1, round(text2num(href_list["code"]))))
+			code += text2num(href_list["code"])
+			code = round(code)
+			code = min(100, code)
+			code = max(1, code)
 		else if(href_list["power"])
 			on = !on
 			icon_state = "electropack[on]"
@@ -2407,7 +2843,7 @@ ENG: Engine"}
 		var/T = M:loc
 		if(istype(T, /turf) || istype(T, /obj/move))
 			if(last_move) step(M, last_move)
-		M << "\red<B>You feel a sharp shock!</B>"
+		M:show_message("\red<B>You feel a sharp shock!</B>")
 		if(M:weakened < 10) M:weakened = 10
 	if(master && wires & 1)
 		master:r_signal(1)
@@ -2416,11 +2852,8 @@ ENG: Engine"}
 	user:machine = src
 	var/dat = {"<TT><A href='?src=\ref[src];power=1'>[on ? "Turn Off" : "Turn On"]</A><BR>
 <B>Frequency/Code</B> for electropack:<BR>
-[freq != 1 ? "<A href='?src=\ref[src];freq=1'>1</A>" : "1"] [code != 1 ? "<A href='?src=\ref[src];code=1'>1</A>" : "1"]<BR>
-[freq != 2 ? "<A href='?src=\ref[src];freq=2'>2</A>" : "2"] [code != 2 ? "<A href='?src=\ref[src];code=2'>2</A>" : "2"]<BR>
-[freq != 3 ? "<A href='?src=\ref[src];freq=3'>3</A>" : "3"] [code != 3 ? "<A href='?src=\ref[src];code=3'>3</A>" : "3"]<BR>
-[freq != 4 ? "<A href='?src=\ref[src];freq=4'>4</A>" : "4"] [code != 4 ? "<A href='?src=\ref[src];code=4'>4</A>" : "4"]<BR>
-[freq != 5 ? "<A href='?src=\ref[src];freq=5'>5</A>" : "5"] [code != 5 ? "<A href='?src=\ref[src];code=5'>5</A>" : "5"]<BR>
+Frequency: <A href='?src=\ref[src];freq=-1'>-</A><A href='?src=\ref[src];freq=-0.2'>-</A> [freq] <A href='?src=\ref[src];freq=0.2'>+</A><A href='?src=\ref[src];freq=1'>+</A><BR>
+Code: <A href='?src=\ref[src];code=-5'>-</A><A href='?src=\ref[src];code=-1'>-</A> [code] <A href='?src=\ref[src];code=1'>+</A><A href='?src=\ref[src];code=5'>+</A><BR>
 </TT>"}
 	user << browse(dat, "window=radio")
 /obj/item/weapon/igniter/flags = 66
@@ -2442,17 +2875,17 @@ ENG: Engine"}
 	set src in view()
 	..()
 	if(get_dist(src, usr) <= 1 || loc == usr)
-		if(b_stat) usr << "\blue The radio can be attached and modified!"
+		if(b_stat) usr.show_message("\blue The radio can be attached and modified!")
 		else
-			usr << "\blue The radio can not be modified or attached!"
+			usr.show_message("\blue The radio can not be modified or attached!")
 
 /obj/item/weapon/radio/attackby(obj/W, mob/user)
 	user:machine = src
 	if(!istype(W, /obj/item/weapon/screwdriver)) return
 	b_stat = !b_stat
-	if(b_stat) user << "\blue The radio can now be attached and modified!"
+	if(b_stat) user:show_message("\blue The radio can now be attached and modified!")
 	else
-		user << "\blue The radio can no longer be modified or attached!"
+		user:show_message("\blue The radio can no longer be modified or attached!")
 	for(var/mob/M in view(1, src))
 		if(M:client) attack_self(M)
 /obj/item/weapon/radio/headset{text = "RH"; icon_state = "headset"; name = "Radio Headset"}
@@ -2469,7 +2902,7 @@ ENG: Engine"}
 /obj/item/weapon/radio/beacon/text = "B"
 /obj/item/weapon/radio/beacon/verb/alter_signal(t as text)
 	set src in usr
-	if(usr.canmove && !usr.handcuffed)
+	if(usr.canmove && !usr.restrained())
 		code = t
 	if(!code) code = "beacon"
 
@@ -2478,8 +2911,8 @@ ENG: Engine"}
 	icon_state = "signaler"
 	text = "S"
 	w_class = 1
-	freq = 1
-	var/code = 1
+	freq = 145.7
+	var/code = 30
 /obj/item/weapon/radio/signaler/accept_rad(obj/R, message)
 	if(istype(R, /obj/item/weapon/radio/signaler) && (R:freq == freq && R:code == code))
 		return 1
@@ -2488,9 +2921,9 @@ ENG: Engine"}
 	set src in view()
 	..()
 	if(get_dist(src, usr) <= 1 || loc == usr)
-		if(b_stat) usr << "\blue The signaler can be attached and modified!"
+		if(b_stat) usr.show_message("\blue The signaler can be attached and modified!")
 		else
-			usr << "\blue The signaler can not be modified or attached!"
+			usr.show_message("\blue The signaler can not be modified or attached!")
 /obj/item/weapon/radio/signaler/attack_self(mob/user, flag1)
 	user:machine = src
 	var/t1
@@ -2505,11 +2938,8 @@ Blue Wire:  [wires & 1 ? "<A href='?src=\ref[src];wires=1'>Cut Wire</A>" : "<A h
 	var/dat = {"<TT>Speaker: [listening ? "<A href='?src=\ref[src];listen=0'>Engaged</A>" : "<A href='?src=\ref[src];listen=1'>Disengaged</A>"]<BR>
 <A href='?src=\ref[src];send=1'>Send Signal</A><BR>
 <B>Frequency/Code</B> for signaler:<BR>
-[freq != 1 ? "<A href='?src=\ref[src];freq=1'>1</A>" : "1"] [code != 1 ? "<A href='?src=\ref[src];code=1'>1</A>" : "1"]<BR>
-[freq != 2 ? "<A href='?src=\ref[src];freq=2'>2</A>" : "2"] [code != 2 ? "<A href='?src=\ref[src];code=2'>2</A>" : "2"]<BR>
-[freq != 3 ? "<A href='?src=\ref[src];freq=3'>3</A>" : "3"] [code != 3 ? "<A href='?src=\ref[src];code=3'>3</A>" : "3"]<BR>
-[freq != 4 ? "<A href='?src=\ref[src];freq=4'>4</A>" : "4"] [code != 4 ? "<A href='?src=\ref[src];code=4'>4</A>" : "4"]<BR>
-[freq != 5 ? "<A href='?src=\ref[src];freq=5'>5</A>" : "5"] [code != 5 ? "<A href='?src=\ref[src];code=5'>5</A>" : "5"]<BR>
+Frequency: <A href='?src=\ref[src];freq=-1'>-</A><A href='?src=\ref[src];freq=-0.2'>-</A> [freq] <A href='?src=\ref[src];freq=0.2'>+</A><A href='?src=\ref[src];freq=1'>+</A><BR>
+Code: <A href='?src=\ref[src];code=-5'>-</A><A href='?src=\ref[src];code=-1'>-</A> [code] <A href='?src=\ref[src];code=1'>+</A><A href='?src=\ref[src];code=5'>+</A><BR>
 [t1]</TT>"}
 	user << browse(dat, "window=radio")
 /obj/item/weapon/radio/signaler/hear_talk() return
@@ -2519,7 +2949,8 @@ Blue Wire:  [wires & 1 ? "<A href='?src=\ref[src];wires=1'>Cut Wire</A>" : "<A h
 	if(!(wires & 2)) return
 	if(master && wires & 1)
 		master:r_signal(signal)
-	view(1, loc) << "*beep* *beep*"
+	for(var/mob/O in view(1, loc))
+		O:show_message("\icon[src] *beep* *beep*", 3, "*beep* *beep*", 2)
 /obj/item/weapon/radio/signaler/proc/s_signal(signal = 1)
 	if(!(wires & 4)) return
 	for(var/obj/item/weapon/radio/R in world)
@@ -2530,9 +2961,15 @@ Blue Wire:  [wires & 1 ? "<A href='?src=\ref[src];wires=1'>Cut Wire</A>" : "<A h
 	if(usr.contents:Find(src) || (usr.contents:Find(master) || get_dist(src, usr) <= 1 && istype(loc, /turf)))
 		usr.machine = src
 		if(href_list["freq"])
-			freq = min(5, max(1, round(text2num(href_list["freq"]))))
+			freq += text2num(href_list["freq"])
+			if(freq * 10 % 2 == 0) freq += 0.1
+			freq = min(148.9, freq)
+			freq = max(144.1, freq)
 		else if(href_list["code"])
-			code = min(5, max(1, round(text2num(href_list["code"]))))
+			code += text2num(href_list["code"])
+			code = round(code)
+			code = min(100, code)
+			code = max(1, code)
 		else if(href_list["send"])
 			var/t1 = round(text2num(href_list["send"]))
 			spawn(0) s_signal(t1)
@@ -2609,14 +3046,15 @@ Blue Wire:  [wires & 1 ? "<A href='?src=\ref[src];wires=1'>Cut Wire</A>" : "<A h
 		t1 = "-------"
 	var/dat = {"<TT>Microphone: [broadcasting ? "<A href='?src=\ref[src];talk=0'>Engaged</A>" : "<A href='?src=\ref[src];talk=1'>Disengaged</A>"]<BR>
 Speaker: [listening ? "<A href='?src=\ref[src];listen=0'>Engaged</A>" : "<A href='?src=\ref[src];listen=1'>Disengaged</A>"]<BR>
-<B>Frequency</B> for radio:<BR>
-[freq != 0 ? "<A href='?src=\ref[src];freq=0'>rotate</A>" : "rotating"]<BR>
-[freq != 1 ? "<A href='?src=\ref[src];freq=1'>1</A>" : "1"]<BR>
-[freq != 2 ? "<A href='?src=\ref[src];freq=2'>2</A>" : "2"]<BR>
-[freq != 3 ? "<A href='?src=\ref[src];freq=3'>3</A>" : "3"]<BR>
-[freq != 4 ? "<A href='?src=\ref[src];freq=4'>4</A>" : "4"]<BR>
-[freq != 5 ? "<A href='?src=\ref[src];freq=5'>PA</A>" : "PA"]<BR>
+Frequency: <A href='?src=\ref[src];freq=-1'>-</A><A href='?src=\ref[src];freq=-0.2'>-</A> [freq] <A href='?src=\ref[src];freq=0.2'>+</A><A href='?src=\ref[src];freq=1'>+</A><BR>
 [t1]</TT>"}
+
+
+
+
+
+
+
 	user << browse(dat, "window=radio")
 
 /obj/item/weapon/radio{var/broadcasting; var/listening = 1}
@@ -2625,7 +3063,10 @@ Speaker: [listening ? "<A href='?src=\ref[src];listen=0'>Engaged</A>" : "<A href
 	if(usr.contents:Find(src) || get_dist(src, usr) <= 1 && istype(loc, /turf))
 		usr.machine = src
 		if(href_list["freq"])
-			freq = text2num(href_list["freq"])
+			freq += text2num(href_list["freq"])
+			if(freq * 10 % 2 == 0) freq += 0.1
+			freq = min(148.9, freq)
+			freq = max(144.1, freq)
 		else if(href_list["talk"])
 			broadcasting = text2num(href_list["talk"])
 		else if(href_list["listen"])
@@ -2677,20 +3118,19 @@ Speaker: [listening ? "<A href='?src=\ref[src];listen=0'>Engaged</A>" : "<A href
 				crackle += i
 	for(var/mob/i in receive)
 		crackle -= i
-	crackle << "\icon[src] <I>Crackle,Crackle</I>"
+	for(var/mob/O in crackle)
+		O:show_message("\icon[src] <I>Crackle,Crackle</I>", 2)
 	for(var/mob/O in receive)
-		if(!(M:sdisabilities & 4))
-			if(istype(M, O))
-				O << "<B>[M]-\icon[src]\[[freq]\]-broadcasts</B>: <I>[msg]</I>"
-			else
-				O << "<B>[M]-\icon[src]\[[freq]\]-broadcasts</B>: <I>[stars(msg)]</I>"
+		if(istype(M, O))
+			O:show_message("<B>[M:rname]-\icon[src]\[[freq]\]-broadcasts</B>: <I>[msg]</I>", 2)
+		else
+			O:show_message("<B>[M:rname]-\icon[src]\[[freq]\]-broadcasts</B>: <I>[stars(msg)]</I>", 2)
 	if(freq == 5)
 		for(var/mob/O in receive)
-			if(!(M:sdisabilities & 4))
-				if(istype(M, O))
-					O << "<B>[M]-\icon[src]\[[freq]\]-broadcasts (over PA)</B>: <I>[msg]</I>"
-				else
-					O << "<B>[M]-\icon[src]\[[freq]\]-broadcasts (over PA)</B>: <I>[stars(msg)]</I>"
+			if(istype(M, O))
+				O:show_message("<B>[M:rname]-\icon[src]\[[freq]\]-broadcasts (over PA)</B>: <I>[msg]</I>", 2)
+			else
+				O:show_message("<B>[M:rname]-\icon[src]\[[freq]\]-broadcasts (over PA)</B>: <I>[stars(msg)]</I>", 2)
 /obj/item/weapon/radio/hear_talk(mob/M, msg)
 	if(broadcasting) talk_into(M, msg)
 
@@ -2727,17 +3167,16 @@ Speaker: [listening ? "<A href='?src=\ref[src];listen=0'>Engaged</A>" : "<A href
 	return
 /obj/item/weapon/proc/attack(mob/M, mob/user)
 	for(var/mob/O in view(M))
-		if(O:client && !O:blinded)
-			O << "\red<B>[M] has been attacked with [src][user ? " by [user]." : "."] </B>"
+		O:show_message("\red<B>[M] has been attacked with [src][user ? " by [user]." : "."] </B>", 1)
 	var/power = force
 	if(istype(M, /mob/human))
 		var/H = M
 		if(istype(H:wear_suit, /obj/item/weapon/clothing/suit/armor))
 			if(prob(40))
-				H << "\red Your armor deflects the blow!"
+				H:show_message("\red Your armor deflects the blow!", 4)
 				return
 			else if(prob(40) && damtype == "brute")
-				H << "\red Your armor only softens the blow!"
+				H:show_message("\red Your armor only softens the blow!", 4)
 				if(prob(20)) power = power / 2
 				power = power / 2
 	if(M:health >= -10)
@@ -2777,13 +3216,11 @@ Speaker: [listening ? "<A href='?src=\ref[src];listen=0'>Engaged</A>" : "<A href
 		if(istype(M, /obj))
 			var/O = M
 			for(var/mob/B in view(M))
-				if(B:client && !B:blinded)
-					B << "\red[M] has been hit by [src]."
+				B:show_message("\red[M] has been hit by [src].", 1)
 			O:hitby(src)
 		if(!istype(M, /mob)) return
 		for(var/mob/O in view(M))
-			if(O:client && !O:blinded)
-				O << "\red[M] has been hit by [src]."
+			O:show_message("\red[M] has been hit by [src].", 1)
 		if(M:health > -100)
 			M:health -= throwforce
 			M:bruteloss += throwforce
@@ -2799,7 +3236,7 @@ Speaker: [listening ? "<A href='?src=\ref[src];listen=0'>Engaged</A>" : "<A href
 	if(prob(30) && M:stat < 2)
 		var/mob/human/H = M
 		if(istype(H, /mob/human) && (istype(H, /obj/item/weapon/clothing/head/helmet) && prob(80)))
-			M << "\red The helmet protects you from being hit hard in the head!"
+			M:show_message("\red The helmet protects you from being hit hard in the head!", 4)
 			return
 		var/time = rand(10, 120)
 		if(prob(90))
@@ -2810,9 +3247,8 @@ Speaker: [listening ? "<A href='?src=\ref[src];listen=0'>Engaged</A>" : "<A href
 				M:stunned = time
 		M:stat = 1
 		for(var/mob/O in view(M))
-			if(O:client && !O:blinded)
-				O << "\red<B>[M] has been knocked unconscious!</B>"
-		M << "\red<B>This was a [time * 100 / 120]% hit. Roleplay it! (personality/memory change if the hit was severe enough)</B>"
+			O:show_message("\red<B>[M] has been knocked unconscious!</B>", 1, "\red You hear someone fall.", 2)
+		M:show_message("\red<B>This was a [time * 100 / 120]% hit. Roleplay it! (personality/memory change if the hit was severe enough)</B>")
 /obj/item/weapon/wrench
 	icon_state = "wrench"
 	flags = 66
@@ -2827,7 +3263,7 @@ Speaker: [listening ? "<A href='?src=\ref[src];listen=0'>Engaged</A>" : "<A href
 	if(prob(30) && M:stat < 2)
 		var/mob/human/H = M
 		if(istype(H, /mob/human) && (istype(H, /obj/item/weapon/clothing/head/helmet) && prob(80)))
-			M << "\red The helmet protects you from being hit hard in the head!"
+			M:show_message("\red The helmet protects you from being hit hard in the head!", 4)
 			return
 		var/time = rand(10, 120)
 		if(prob(90))
@@ -2838,9 +3274,8 @@ Speaker: [listening ? "<A href='?src=\ref[src];listen=0'>Engaged</A>" : "<A href
 				M:stunned = time
 		M:stat = 1
 		for(var/mob/O in view(M))
-			if(O:client && !O:blinded)
-				O << "\red<B>[M] has been knocked unconscious!</B>"
-		M << "\red<B>This was a [time * 100 / 120]% hit. Roleplay it! (personality/memory change if the hit was severe enough)</B>"
+			O:show_message("\red<B>[M] has been knocked unconscious!</B>", 1, "\red You hear someone fall.", 2)
+		M:show_message("\red<B>This was a [time * 100 / 120]% hit. Roleplay it! (personality/memory change if the hit was severe enough)</B>")
 /obj/item/weapon/screwdriver
 	icon_state = "screwdriver"
 	flags = 66
@@ -2853,6 +3288,49 @@ Speaker: [listening ? "<A href='?src=\ref[src];listen=0'>Engaged</A>" : "<A href
 		pixel_y = rand(0, 16)
 
 
+
+/obj/item/weapon/dropper
+	icon_state = "dropper_0"; var/obj/substance/chemical/chem; var/mode = "inject"
+/obj/item/weapon/dropper/attack_hand()
+	..()
+	update_is()
+/obj/item/weapon/dropper/proc/update_is()
+	var/t1 = round(chem:contains())
+	if(istype(loc, /mob))
+		if(mode == "inject")
+			icon_state = "dropper_[t1]_I"
+		else
+			icon_state = "dropper_[t1]_d"
+	else icon_state = "dropper_[t1]"
+	s_istate = "dropper"
+/obj/item/weapon/dropper/dropped()
+	..()
+	update_is()
+
+/obj/item/weapon/dropper/attack_self()
+	if(mode == "inject")
+		mode = "draw"
+	else
+		mode = "inject"
+	update_is()
+/obj/item/weapon/dropper/New()
+	chem = new /obj/substance/chemical()
+	chem:maximum = 5
+	..()
+/obj/item/weapon/dropper/attack(mob/M, mob/user)
+	if(!istype(M, /mob)) return
+	if(!istype(user, /mob/human))
+		user << "\red You don't have the dexterity to do this!"
+		return
+	if(user)
+		for(var/mob/O in view(M))
+			O:show_message("\red[M] has been eyedropped with [src] by [user].", 1)
+		var/amount = chem:dropper_mob(M, 1)
+		update_is()
+		user:show_message("\red You drop [amount] units into [M]'s eyes. The droper contains [chem:contains()] units.")
+/obj/item/weapon/dropper
+	throwspeed = 5
+	w_class = 1
 /obj/item/weapon/syringe/icon_state = "syringe_0"
 /obj/item/weapon/syringe{var/chem; var/mode = "inject"}
 
@@ -2932,11 +3410,10 @@ Speaker: [listening ? "<A href='?src=\ref[src];listen=0'>Engaged</A>" : "<A href
 			spawn(0) O:process()
 		else
 			for(var/mob/O in view(M))
-				if(O:client && !O:blinded)
-					O << "\red[M] has been injected with [src] by [user]."
+				O:show_message("\red[M] has been injected with [src] by [user].", 1)
 			var/amount = chem:transfer_mob(M, 5)
 			update_is()
-			user << "\red You inject [amount] units into the [M]. The syringe contains [chem:contains()] units."
+			user:show_message("\red You inject [amount] units into the [M]. The syringe contains [chem:contains()] units.")
 
 
 
@@ -2951,6 +3428,9 @@ Speaker: [listening ? "<A href='?src=\ref[src];listen=0'>Engaged</A>" : "<A href
 	new /obj/item/weapon/ointment(src)
 	new /obj/item/weapon/ointment(src)
 	new /obj/item/weapon/healthanalyzer(src)
+	var/S = new /obj/item/weapon/syringe(src)
+	S:chem:rejuv = 15
+	S:icon_state = "syringe_15"
 /obj/item/weapon/storage/firstaid/syringes
 	icon_state = "syringe_kit"
 	name = "Syringes (Biohazard Alert)"
@@ -2974,14 +3454,16 @@ Speaker: [listening ? "<A href='?src=\ref[src];listen=0'>Engaged</A>" : "<A href
 	new /obj/item/weapon/ointment(src)
 	new /obj/item/weapon/healthanalyzer(src)
 	var/S = new /obj/item/weapon/syringe(src)
-	S:chem:pl_coag = 15
+	S:chem:rejuv = 15
 	S:icon_state = "syringe_15"
 /obj/item/weapon/storage/firstaid/toxin
 	icon_state = "firstaid-toxin"
 	name = "Toxin First Aid"
 /obj/item/weapon/storage/firstaid/toxin/New()
 	..()
-	for(var/t = 1, t <= 6, t++)
+	new /obj/item/weapon/pill_canister/antitoxin(src)
+	new /obj/item/weapon/pill_canister/antitoxin(src)
+	for(var/t = 1, t <= 4, t++)
 		var/S = new /obj/item/weapon/syringe(src)
 		S:chem:pl_coag = 15
 		S:icon_state = "syringe_15"
@@ -3003,8 +3485,7 @@ Speaker: [listening ? "<A href='?src=\ref[src];listen=0'>Engaged</A>" : "<A href
 		return
 	if(user)
 		for(var/mob/O in view(M))
-			if(O:client && !O:blinded)
-				O << "\red[M] has been applied with [src] by [user]"
+			O:show_message("\red[M] has been applied with [src] by [user]", 1)
 	if(60 >= M:bruteloss)
 		M:health += M:bruteloss
 		M:bruteloss = 0
@@ -3039,7 +3520,7 @@ Speaker: [listening ? "<A href='?src=\ref[src];listen=0'>Engaged</A>" : "<A href
 	if(user)
 		for(var/mob/O in view(M))
 			if(O:client && !O:blinded)
-				O << "\red[M] has been applied with [src] by [user]"
+				O:show_message("\red[M] has been applied with [src] by [user]", 1)
 	if(40 >= M:fireloss)
 		M:health += M:fireloss
 		M:fireloss = 0
@@ -3073,16 +3554,25 @@ Speaker: [listening ? "<A href='?src=\ref[src];listen=0'>Engaged</A>" : "<A href
 /obj/item/weapon/bottle/attackby(obj/item/weapon/syringe/B, mob/user)
 	if(istype(B, /obj/item/weapon/bottle))
 		var/t1 = B:chem:transfer_from(chem, chem:maximum)
-		if(t1) user << "\blue You pour [t1] unit\s into the bottle. The bottle now contains [chem:contains()] units."
-	if(!istype(B, /obj/item/weapon/syringe)) return
-	if(B:mode == "inject")
-		var/obj/t1 = B:chem:transfer_from(chem, 5)
-		B:update_is()
-		if(t1) user << "\blue You inject [t1] unit\s into the bottle. The syringe contains [B:chem:contains()] units."
-	else
-		var/t1 = chem:transfer_from(B:chem, 5)
-		B:update_is()
-		if(t1) user << "\blue You draw [t1] unit\s from the bottle. The syringe contains [B:chem:contains()] units."
+		if(t1) user:show_message("\blue You pour [t1] unit\s into the bottle. The bottle now contains [chem:contains()] units.")
+	if(istype(B, /obj/item/weapon/syringe))
+		if(B:mode == "inject")
+			var/obj/t1 = B:chem:transfer_from(chem, 5)
+			B:update_is()
+			if(t1) user:show_message("\blue You inject [t1] unit\s into the bottle. The syringe contains [B:chem:contains()] units.")
+		else
+			var/t1 = chem:transfer_from(B:chem, 5)
+			B:update_is()
+			if(t1) user:show_message("\blue You draw [t1] unit\s from the bottle. The syringe contains [B:chem:contains()] units.")
+	else if(istype(B, /obj/item/weapon/dropper))
+		if(B:mode == "inject")
+			var/obj/t1 = B:chem:transfer_from(chem, 1)
+			B:update_is()
+			if(t1) user:show_message("\blue You deposit [t1] unit\s into the bottle. The dropper contains [B:chem:contains()] units.")
+		else
+			var/t1 = chem:transfer_from(B:chem, 1)
+			B:update_is()
+			if(t1) user:show_message("\blue You extract [t1] unit\s from the bottle. The dropper contains [B:chem:contains()] units.")
 /obj/item/weapon/ointment/w_class = 1
 /obj/item/weapon/bottle/toxins/New()
 	..()
@@ -3156,7 +3646,7 @@ Speaker: [listening ? "<A href='?src=\ref[src];listen=0'>Engaged</A>" : "<A href
 	if(prob(30) && (!welding && M:stat < 2))
 		var/mob/human/H = M
 		if(istype(H, /mob/human) && (istype(H, /obj/item/weapon/clothing/head/helmet) && prob(80)))
-			M << "\red The helmet protects you from being hit hard in the head!"
+			M:show_message("\red The helmet protects you from being hit hard in the head!", 4)
 			return
 		var/time = rand(10, 120)
 		if(prob(90))
@@ -3167,9 +3657,8 @@ Speaker: [listening ? "<A href='?src=\ref[src];listen=0'>Engaged</A>" : "<A href
 				M:stunned = time
 		M:stat = 1
 		for(var/mob/O in view(M))
-			if(O:client && !O:blinded)
-				O << "\red<B>[M] has been knocked unconscious!</B>"
-		M << "\red<B>This was a [time * 100 / 120]% hit. Roleplay it! (personality/memory change if the hit was severe enough)</B>"
+			O:show_message("\red<B>[M] has been knocked unconscious!</B>", 1, "\red You hear someone fall.", 2)
+		M:show_message("\red<B>This was a [time * 100 / 120]% hit. Roleplay it! (personality/memory change if the hit was severe enough)</B>")
 /obj/item/weapon/brutepack/throwspeed = 20
 /obj/item/weapon/weldingtool/attack_self(mob/user)
 	welding = !welding

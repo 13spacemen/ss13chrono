@@ -263,7 +263,6 @@
 
 
 
-
 /obj/machinery/atmoalter/siphs/fullairsiphon/port
 	name = "Portable Siphon"
 	icon = 'stationobjs.dmi'
@@ -275,6 +274,7 @@
 	icon_state = "vent"
 	density = 0
 	t_status = 4
+	alterable = 0
 /obj/machinery/atmoalter/siphs/fullairsiphon/port/reset(valve, auto)
 	if(valve < 0)
 		t_per = -valve
@@ -285,6 +285,7 @@
 	else t_status = 3
 	if(auto) t_status = 4
 	icon_state = "siphon:[t_status != 3 ? "1" : "0"]"
+
 
 
 /obj/machinery/atmoalter/siphs/fullairsiphon/air_vent/attackby(obj/W, mob/user)
@@ -370,6 +371,7 @@
 	setstate()
 
 
+
 /obj/machinery/atmoalter/siphs/scrubbers/air_filter/setstate()
 /obj/machinery/atmoalter/siphs/scrubbers/air_filter/attackby(obj/W, mob/user)
 	if(istype(W, /obj/item/weapon/screwdriver))
@@ -423,7 +425,6 @@
 
 
 
-
 /obj/machinery/atmoalter/siphs
 	var/holding
 	var/t_status = 3
@@ -437,6 +438,7 @@
 	icon_state = "vent"
 	density = 0
 	t_status = 4
+	alterable = 0
 /obj/machinery/atmoalter/siphs/scrubbers/port/icon = 'stationobjs.dmi'
 /obj/machinery/atmoalter/siphs/scrubbers/port/anchored = 0
 /obj/machinery/atmoalter/siphs/proc/setstate()
@@ -607,3 +609,7 @@
 			c_status = 3
 	else if(istype(W, /obj/item/weapon/wrench))
 		alterable = !alterable
+		if(alterable)
+			user << "\blue You unlock the interface!"
+		else
+			user << "\blue You lock the interface!"

@@ -32,6 +32,21 @@
 			medical += R
 /turf{var/updatecell}
 
+/turf/space/attack_hand(mob/user)
+	if(user:restrained() || !user:pulling) return
+	if(user:pulling:anchored) return
+	if(user:pulling:loc != user:loc && get_dist(user, user:pulling) > 1) return
+
+
+
+	if(ismob(user:pulling))
+		var/M = user:pulling
+		var/t = M:pulling
+		M:pulling = null
+		step(user:pulling, get_dir(user:pulling:loc, src))
+		M:pulling = t
+	else
+		step(user:pulling, get_dir(user:pulling:loc, src))
 
 
 
@@ -50,7 +65,7 @@
 	if(locate(/obj/move) in src) return 1
 	if(ismob(A) && (x > 2 && x < world.maxx - 2))
 		var/M = A
-		if(!M:handcuffed && M:canmove)
+		if(!M:restrained() && M:canmove)
 			var/t1 = 5
 			if(locate(/obj/grille) in oview(1, M))
 				if(!M:l_hand)
@@ -402,7 +417,7 @@ Confirm Identity: <A href='?src=\ref[src];scan=1'>[scan ? "[scan:name]" : "-----
 	if(!istype(usr, /mob/human))
 		usr << "\red You don't have the dexterity to do this!"
 		return
-	if(usr.stat || usr.handcuffed) return
+	if(usr.stat || usr.restrained()) return
 	if(get_dist(src, usr) <= 1 && istype(loc, /turf))
 		usr.machine = src
 		if(href_list["modify"])
@@ -633,7 +648,7 @@ Power Level: [temp]<BR>
 	if(!istype(usr, /mob/human))
 		usr << "\red You don't have the dexterity to do this!"
 		return
-	if(usr.stat || usr.handcuffed) return
+	if(usr.stat || usr.restrained()) return
 	if(usr.contents:Find(src) || get_dist(src, usr) <= 1 && istype(loc, /turf))
 		usr.machine = src
 		if(href_list["power"])

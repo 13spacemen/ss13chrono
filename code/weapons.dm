@@ -103,8 +103,6 @@
 /obj/beam/i_beam/Del()
 	del(src.next)
 	..()
-/obj/beam/i_beam/examine()
-	usr << next
 
 /obj/beam/i_beam/proc/vis_spread(v)
 	src.visible = v
@@ -210,7 +208,8 @@
 	if(master)
 		spawn(0) master:r_signal(1, src)
 	else
-		view() << "*beep* *beep*"
+		for(var/mob/O in view())
+			O:show_message("\icon[src] *beep* *beep*", 3, "*beep* *beep*", 2)
 /obj/item/weapon/infra/attackby(obj/S, mob/user)
 	if(!istype(S, /obj/item/weapon/radio/signaler) || !S:b_stat) return
 	var/R = new /obj/item/weapon/assembly/rad_infra(user)
@@ -321,7 +320,8 @@
 	if(master)
 		spawn(0) master:r_signal(1, src)
 	else
-		view() << "*beep* *beep*"
+		for(var/mob/O in view())
+			O:show_message("\icon[src] *beep* *beep*", 3, "*beep* *beep*", 2)
 /obj/item/weapon/timer/attackby(obj/S, mob/user)
 	if(!istype(S, /obj/item/weapon/radio/signaler) || !S:b_stat) return
 	var/R = new /obj/item/weapon/assembly/rad_time(user)
@@ -441,8 +441,8 @@
 	if(!istype(W, /obj/item/weapon/screwdriver)) return
 	status = !status
 	if(status)
-		user << "\blue The shock pack is now secured!"
-	else user << "\blue The shock pack is now unsecured!"
+		user:show_message("\blue The shock pack is now secured!", 1)
+	else user:show_message("\blue The shock pack is now unsecured!", 1)
 /obj/item/weapon/assembly/shock_kit/attack_self(mob/user)
 	part1:attack_self(user, status)
 	part2:attack_self(user, status)
@@ -476,8 +476,8 @@
 	if(!istype(W, /obj/item/weapon/screwdriver)) return
 	status = !status
 	if(status)
-		user << "\blue The signaler is now secured!"
-	else user << "\blue The signaler is now unsecured!"
+		user:show_message("\blue The signaler is now secured!", 1)
+	else user:show_message("\blue The signaler is now unsecured!", 1)
 	part1:b_stat = !status
 /obj/item/weapon/assembly/rad_time/attack_self(mob/user)
 	part1:attack_self(user, status)
@@ -513,8 +513,8 @@
 	if(!istype(W, /obj/item/weapon/screwdriver)) return
 	status = !status
 	if(status)
-		user << "\blue The infrared laser is now secured!"
-	else user << "\blue The infrared laser is now unsecured!"
+		user:show_message("\blue The infrared laser is now secured!", 1)
+	else user:show_message("\blue The infrared laser is now unsecured!", 1)
 	part1:b_stat = !status
 /obj/item/weapon/assembly/rad_infra/attack_self(mob/user)
 	part1:attack_self(user, status)
@@ -561,14 +561,15 @@
 	if(!istype(W, /obj/item/weapon/screwdriver)) return
 	status = !status
 	if(status)
-		user << "\blue The radio is now secured! The igniter now works!"
-	else user << "\blue The radio is now unsecured! The igniter will not work."
+		user:show_message("\blue The radio is now secured! The igniter now works!", 1)
+	else user:show_message("\blue The radio is now unsecured! The igniter will not work.", 1)
 	part2:status = status
 	part1:b_stat = !status
 /obj/item/weapon/assembly/rad_ignite/attack_self(mob/user)
 	part1:attack_self(user, status)
 /obj/item/weapon/assembly/rad_ignite/r_signal()
-	view(1, loc) << "*beep* *beep*"
+	for(var/mob/O in view(1, loc))
+		O:show_message("\icon[src] *beep* *beep*", 3, "*beep* *beep*", 2)
 	part2:ignite()
 /obj/item/weapon/assembly/rad_ignite
 	var/part1
@@ -615,7 +616,9 @@
 	if(!istype(W, /obj/item/weapon/weldingtool)) return
 	if(!status)
 		status = 1
-		user << "\blue A pressure hole has been bored to the plasma tank valve. The plasma tank can now be ignited."
+		bombers -= user:ckey
+		bombers += user:ckey
+		user:show_message("\blue A pressure hole has been bored to the plasma tank valve. The plasma tank can now be ignited.", 1)
 	else
 		status = 0
 		user << "\blue The hole has been closed."
@@ -624,7 +627,8 @@
 /obj/item/weapon/assembly/r_i_ptank/attack_self(mob/user)
 	part1:attack_self(user, 1)
 /obj/item/weapon/assembly/r_i_ptank/r_signal()
-	view(1) << "*beep* *beep*"
+	for(var/mob/O in view(1))
+		O:show_message("\icon[src] *beep* *beep*", 3, "*beep* *beep*", 2)
 	if(status && prob(90)) part3:ignite()
 
 /obj/beam/i_beam

@@ -335,7 +335,7 @@ var/reg_dna = list()
 	if(!istype(usr, /mob/human))
 		usr << "\red You don't have the dexterity to do this!"
 		return
-	if(usr.stat || usr.handcuffed) return
+	if(usr.stat || usr.restrained()) return
 	if(usr.contents:Find(src) || get_dist(src, usr) <= 1 && istype(loc, /turf))
 		usr.machine = src
 		if(href_list["locked"])
@@ -415,7 +415,7 @@ var/reg_dna = list()
 	if(!istype(usr, /mob/human))
 		usr << "\red You don't have the dexterity to do this!"
 		return
-	if(usr.stat || usr.handcuffed) return
+	if(usr.stat || usr.restrained()) return
 	if(usr.contents:Find(src) || get_dist(src, usr) <= 1 && istype(loc, /turf))
 		usr.machine = src
 		if(href_list["modify"])
@@ -573,7 +573,7 @@ var/reg_dna = list()
 							var/dat = input(usr, ">", "[name]") as text
 							var/obj/item/weapon/card/data/s = scan
 							var/obj/item/weapon/card/data/m = modify
-							if(usr.stat || (usr.handcuffed || (modify != m || scan != s))) return
+							if(usr.stat || (usr.restrained() || (modify != m || scan != s))) return
 							if(get_dist(src, usr) <= 1 && istype(loc, /turf))
 								modify:data = dat
 						else
@@ -739,12 +739,17 @@ var/reg_dna = list()
 			var/ears = length(occupant:primary:struc_enzyme) >= 10 ? hex2num(copytext(occupant:primary:struc_enzyme, 7, 10)) : 9999
 			var/vision = length(occupant:primary:struc_enzyme) >= 16 ? hex2num(copytext(occupant:primary:struc_enzyme, 13, 16)) : 1
 			var/mental1 = length(occupant:primary:struc_enzyme) >= 31 ? hex2num(copytext(occupant:primary:struc_enzyme, 28, 31)) : 1
+			var/mental2 = length(occupant:primary:struc_enzyme) >= 28 ? hex2num(copytext(occupant:primary:struc_enzyme, 25, 28)) : 1
+			var/speak2 = length(occupant:primary:struc_enzyme) >= 22 ? hex2num(copytext(occupant:primary:struc_enzyme, 19, 22)) : 1
 			occupant:sdisabilities = 0
 			occupant:disabilities = 0
 			if(speak < 3776)
 				occupant:disabilities = occupant:disabilities | 4
 			else if(speak > 3776)
 				occupant:sdisabilities = occupant:sdisabilities | 2
+
+			if(speak2 < 2640)
+				occupant:disabilities = occupant:disabilities | 16
 
 			if(ears > 3226)
 				occupant:sdisabilities = occupant:sdisabilities | 4
@@ -756,6 +761,10 @@ var/reg_dna = list()
 
 			if(mental1 < 1742)
 				occupant:disabilities = occupant:disabilities | 2
+
+			if(mental2 < 1452)
+				occupant:disabilities = occupant:disabilities | 8
+
 
 
 

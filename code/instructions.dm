@@ -2,15 +2,35 @@
 
 
 /turf/station/command/floor
-	icon_state = "Floor2"
+	name = "floor"; icon_state = "Floor2"
 	icon = 'Icons.dmi'
 	updatecell = 1
+/turf/station/command/floor/other
+	icon_state = "Floor"
 /turf/station/command/floor/updatecell()
 	oxygen = 1000
 	firelevel = 0
 	co2 = 0
 	poison = 0
 	sl_gas = 0
+	n2 = 0
+/turf/station/command/floor/attack_hand(mob/user)
+	if(!user:canmove || (user:restrained() || !user:pulling)) return
+	if(user:pulling:anchored) return
+	if(user:pulling:loc != user:loc && get_dist(user, user:pulling) > 1) return
+
+
+
+	if(ismob(user:pulling))
+		var/M = user:pulling
+		var/t = M:pulling
+		M:pulling = null
+		step(user:pulling, get_dir(user:pulling:loc, src))
+		M:pulling = t
+	else
+		step(user:pulling, get_dir(user:pulling:loc, src))
+
+
 
 
 
@@ -42,6 +62,9 @@
 	opacity = 1
 	density = 1
 	updatecell = 0
+/turf/station/command/wall/other
+	icon = 'wall.dmi'
+	icon_state = "r_wall"
 /obj/begin/verb/ready()
 	set src in usr.loc
 	if(!istype(usr, /mob/human) || usr.start)
@@ -140,7 +163,9 @@
 		var/cough
 		var/epil
 		var/b_vis
-		if(prob(10) || M:need_gl)
+		var/Tourette
+		var/stutter
+		if(prob(5) || M:need_gl)
 			b_vis = add_zero("[num2hex(rand(10, 1400))]", 3)
 			M:disabilities = M:disabilities | 1
 			M << "\blue You need glasses!"
@@ -152,13 +177,25 @@
 			M << "\blue You are epileptic!"
 		else
 			epil = "6CE"
-		if(prob(10) || M:be_cough)
+		if(prob(5) || M:be_cough)
 			cough = add_zero("[num2hex(rand(10, 1400))]", 3)
 			M:disabilities = M:disabilities | 4
 			M << "\blue You have a chronic coughing syndrome!"
 		else
 			cough = "EC0"
-		M:primary:struc_enzyme = "CDE375C9A6C2[b_vis]DBDA50[cough]5AC[epil]B63"
+		if(prob(1) || M:be_tur)
+			epil = add_zero("[num2hex(rand(10, 1400))]", 3)
+			M:disabilities = M:disabilities | 8
+			M << "\blue You have Tourette syndrome! At least your special..."
+		else
+			Tourette = "5AC"
+		if(prob(1) || M:be_stut)
+			stutter = add_zero("[num2hex(rand(10, 1400))]", 3)
+			M:disabilities = M:disabilities | 16
+			M << "\blue You have a stuttering problem!"
+		else
+			stutter = "A50"
+		M:primary:struc_enzyme = "CDE375C9A6C2[b_vis]DBD[stutter][cough][Tourette][epil]B63"
 		M:primary:use_enzyme = "493DB249EB6D13236100A37000800AB71"
 		M:primary:n_chromo = 28
 	if(!M:w_uniform && !ticker)
@@ -265,6 +302,8 @@
 	var/need_gl = 0
 	var/be_epil = 0
 	var/be_cough = 0
+	var/be_tur = 0
+	var/be_stut = 0
 	var/r_hair = 0
 	var/g_hair = 0
 	var/b_hair = 0

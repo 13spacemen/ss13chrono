@@ -1,13 +1,28 @@
 /turf/station/engine
 	icon = 'engine.dmi'
-/turf/station/engine/floor
-	icon_state = "floor"
-	updatecell = 1
 /area/engine
 /area/decontamination
 /area/medical
 /area/airintake
 /area/engine_access
+/area/oxygen_storage
+/turf/station/engine/attack_hand(mob/user)
+	if(!user:canmove || (user:restrained() || !user:pulling)) return
+	if(user:pulling:anchored) return
+	if(user:pulling:loc != user:loc && get_dist(user, user:pulling) > 1) return
+
+
+
+	if(ismob(user:pulling))
+		var/M = user:pulling
+		var/t = M:pulling
+		M:pulling = null
+		step(user:pulling, get_dir(user:pulling:loc, src))
+		M:pulling = t
+	else
+		step(user:pulling, get_dir(user:pulling:loc, src))
+/area/testlab1
+/area/testlab2
 /turf/station/engine/floor/ex_act(severity)
 	switch(severity)
 		if(1)
@@ -15,9 +30,9 @@
 		if(2)
 			if(prob(50))
 				del(src)
-/area/oxygen_storage
-/area/testlab1
-/area/testlab2
+/turf/station/engine/floor
+	icon_state = "floor"
+	updatecell = 1
 /datum/engine_eject
 	var/status = 0
 	var/resetting
@@ -65,10 +80,13 @@
 			S:oldco2 = T:oldco2
 			S:tmpco2 = T:tmpco2
 
-
 			S:sl_gas = T:sl_gas
 			S:osl_gas = T:osl_gas
 			S:tsl_gas = T:tsl_gas
+
+			S:n2 = T:n2
+			S:on2 = T:on2
+			S:tn2 = T:tn2
 		A:contents += S
 		var/P = new T:type(locate(T:x, T:y, T:z))
 		var/D = locate(/area/dummy)

@@ -7,7 +7,7 @@
 	icon_state = "heater1"
 	var/h_status = 0
 	var/t_per = 50
-	var/h_tar = 60
+	var/h_tar = 10
 	var/c_per = 50
 	var/c_status = 0
 	var/holding
@@ -94,7 +94,7 @@
 <FONT color = 'blue'><B>Contains/Capacity</B> [gas:tot_gas()] / [maximum]</FONT><BR>
 Upper Valve Status: [tt][holding ? "<BR><A href='?src=\ref[src];tank=1'>Tank ([holding:gas:tot_gas()]</A>)" : null]<BR>
 \t<A href='?src=\ref[src];tp=-50'>-</A> <A href='?src=\ref[src];tp=-5'>-</A> <A href='?src=\ref[src];tp=-1'>-</A> [t_per] <A href='?src=\ref[src];tp=1'>+</A> <A href='?src=\ref[src];tp=5'>+</A> <A href='?src=\ref[src];tp=50'>+</A><BR>
-Heater Status: [ht] - [gas:tot_gas() ? gas:temperature : 60]<BR>
+Heater Status: [ht] - [gas:tot_gas() ? gas:temperature : 10]<BR>
 \tTrg Tmp: <A href='?src=\ref[src];ht=-50'>-</A> <A href='?src=\ref[src];ht=-5'>-</A> <A href='?src=\ref[src];ht=-1'>-</A> [h_tar] <A href='?src=\ref[src];ht=1'>+</A> <A href='?src=\ref[src];ht=5'>+</A> <A href='?src=\ref[src];ht=50'>+</A><BR>
 Pipe Valve Status: [ct]<BR>
 \t<A href='?src=\ref[src];cp=-50'>-</A> <A href='?src=\ref[src];cp=-5'>-</A> <A href='?src=\ref[src];cp=-1'>-</A> [c_per] <A href='?src=\ref[src];cp=1'>+</A> <A href='?src=\ref[src];cp=5'>+</A> <A href='?src=\ref[src];cp=50'>+</A><BR>

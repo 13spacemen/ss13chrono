@@ -203,6 +203,13 @@ var/shuttles = list()
 /obj/secloset/personal
 	name = "Personal Closet"
 	desc = "The first card swiped gains control."
+/obj/secloset/personal/New()
+	..()
+	sleep(2)
+	new /obj/item/weapon/storage/backpack(src)
+	new /obj/item/weapon/radio/headset(src)
+	new /obj/item/weapon/radio/signaler(src)
+	new /obj/item/weapon/pen(src)
 /obj/secloset/personal/attackby(W as obj, mob/user)
 	if(opened)
 		user:drop_item()
@@ -225,10 +232,12 @@ var/shuttles = list()
 	else
 		user << "\red It's closed..."
 /obj/secloset/security1
-	allowed = "Security Officer,Captain,Head of Personnel,Head of Research"
+	allowed = "Prison Security,Prison Warden,Security Officer,Captain,Head of Personnel,Head of Research"
 /obj/secloset/security1/New()
 	..()
 	sleep(2)
+	new /obj/item/weapon/storage/flashbang_kit(src)
+	new /obj/item/weapon/storage/handcuff_kit(src)
 	new /obj/item/weapon/gun/taser_gun(src)
 	new /obj/item/weapon/flash(src)
 	new /obj/item/weapon/clothing/under/red(src)
@@ -243,12 +252,15 @@ var/shuttles = list()
 	..()
 	sleep(2)
 	new /obj/item/weapon/gun/laser_gun(src)
+	new /obj/item/weapon/gun/taser_gun(src)
 
 	new /obj/item/weapon/flash(src)
 	new /obj/item/weapon/storage/id_kit(src)
 	new /obj/item/weapon/clothing/under/green(src)
 	new /obj/item/weapon/clothing/shoes/brown(src)
 	new /obj/item/weapon/clothing/glasses/sunglasses(src)
+	new /obj/item/weapon/clothing/suit/armor(src)
+	new /obj/item/weapon/clothing/head/helmet(src)
 /obj/secloset/animal
 	name = "Animal Control"
 	allowed = null
@@ -263,21 +275,28 @@ var/shuttles = list()
 	new /obj/item/weapon/radio/electropack(src)
 /obj/secloset/medical1
 	name = "Medicine Closet"
-	allowed = "Medical Researcher,Medical Doctor,Captain,Head of Research"
+	allowed = "Medical Researcher,Prison Doctor,Medical Doctor,Captain,Head of Research"
 /obj/secloset/medical1/New()
 	..()
 	sleep(2)
 	new /obj/item/weapon/bottle/toxins(src)
 	new /obj/item/weapon/bottle/rejuvenators(src)
 	new /obj/item/weapon/bottle/s_tox(src)
-	new /obj/item/weapon/bottle/toxins(src)
+	new /obj/item/weapon/bottle/s_tox(src)
 	new /obj/item/weapon/bottle/toxins(src)
 	new /obj/item/weapon/bottle/r_epil(src)
 	new /obj/item/weapon/bottle/r_ch_cough(src)
+	new /obj/item/weapon/pill_canister/Tourette(src)
+	new /obj/item/weapon/pill_canister/cough(src)
+	new /obj/item/weapon/pill_canister/epilepsy(src)
+	new /obj/item/weapon/pill_canister/sleep(src)
+	new /obj/item/weapon/pill_canister/antitoxin(src)
+	new /obj/item/weapon/pill_canister/placebo(src)
 	new /obj/item/weapon/storage/firstaid/syringes(src)
 	new /obj/item/weapon/storage/gl_kit(src)
+	new /obj/item/weapon/dropper(src)
 /obj/secloset/medical2
-	allowed = "Medical Researcher,Medical Doctor,Captain,Head of Research"
+	allowed = "Medical Researcher,Prison Doctor,Medical Doctor,Captain,Head of Research"
 	name = "Anesthetic"
 /obj/secloset/medical2/New()
 	..()
@@ -934,7 +953,7 @@ var/shuttles = list()
 		del(src)
 /obj/stool/chair/e_chair/verb/toggle_power()
 	set src in oview(1)
-	if(usr.stat || (usr.handcuffed || (!usr.canmove || usr.lying))) return
+	if(usr.stat || (usr.restrained() || (!usr.canmove || usr.lying))) return
 	on = !on
 	icon_state = "e_chair[on]"
 	overl:icon_state = "e_chairo[on]"
@@ -993,7 +1012,7 @@ var/shuttles = list()
 
 
 /obj/stool/chair/MouseDrop_T(mob/M, mob/user)
-	if(!istype(M, /mob) || (get_dist(src, user) > 1 || (M:loc != loc || (user:handcuffed || usr.stat)))) return
+	if(!istype(M, /mob) || (get_dist(src, user) > 1 || (M:loc != loc || (user:restrained() || usr.stat)))) return
 	if(M == usr)
 		for(var/mob/O in view(user))
 			if(O:client && !O:blinded)
@@ -1039,6 +1058,7 @@ var/shuttles = list()
 	var/fb_filter = 0
 	var/h_filter = 0
 	var/s_fire = 0
+	var/see_face = 1
 /obj/item/weapon/clothing/head/helmet
 	icon_state = "helmet"
 	s_istate = "helmet"
@@ -1047,6 +1067,7 @@ var/shuttles = list()
 	icon_state = "bio_hood"
 	fb_filter = 9
 	flags = 6
+	see_face = 0
 /obj/item/weapon/clothing/head/bio_hood/burn(fi_amount)
 	if(fi_amount > 2500)
 		spawn(0)
@@ -1059,6 +1080,7 @@ var/shuttles = list()
 /obj/item/weapon/clothing/head/s_helmet
 	icon_state = "s_helmet"
 	flags = 6
+	see_face = 0
 	s_istate = "s_helmet"
 	s_fire = 56250
 /obj/item/weapon/clothing/head/s_helmet/burn(fi_amount)
@@ -1257,6 +1279,10 @@ var/shuttles = list()
 			flick("[t]", src)
 			spawn(14)
 				del(src)
+/obj/item/weapon/clothing/suit/straight_jacket
+	icon_state = "straight_jacket"
+	s_istate = "straight_jacket"
+	s_fire = 18750
 /obj/item/weapon/clothing/suit/armor
 	icon_state = "armor"
 	s_istate = "armor"
@@ -1321,6 +1347,7 @@ var/shuttles = list()
 	w_class = 3
 	fb_filter = 5
 	a_filter = 6
+	see_face = 0
 	name = "Robot Mask"
 	icon_state = "r_head"
 	s_istate = "r_head"
@@ -1329,6 +1356,7 @@ var/shuttles = list()
 	w_class = 3
 	fb_filter = 5
 	a_filter = 6
+	see_face = 0
 	s_istate = "gas_mask"
 	s_fire = 75000
 	icon_state = "mask"
@@ -1438,6 +1466,7 @@ Interals Valve: <A href='?src=\ref[src];stat=1'>[loc == user && user:internal ==
 		var/inoxy = gas:oxygen * amount / total
 		var/inpoison = gas:plasma * amount / total
 		var/ingas = gas:sl_gas * amount / total
+
 		var/t1 = inoxy / 2
 		gas:plasma -= inpoison
 		gas:sl_gas -= ingas
@@ -1828,14 +1857,14 @@ Time Left: [minute ? "[minute]:" : null][second] <A href='?src=\ref[src];tp=-30'
 		var/direct = get_dir(O, target)
 		if(direct == NORTH && dir & 12)
 			return 0
-		else if(direct == WEST && dir == SOUTH) return 0
+		else if(direct == WEST && dir & 3) return 0
 	return 1
 /obj/machinery/door/window/CheckExit(O as mob|obj, turf/target)
 	if(density)
 		var/direct = get_dir(O, target)
 		if(direct == SOUTH && dir & 12)
 			return 0
-		else if(direct == EAST && dir == SOUTH) return 0
+		else if(direct == EAST && dir & 3) return 0
 	return 1
 /obj/machinery/door/window/attack_to(mob/attacker, target as mob|obj|turf|area)
 	return CheckPass(attacker, target)
@@ -2535,6 +2564,21 @@ Black Wire:  [wires & 1 ? "<A href='?src=\ref[src];wires=1'>Cut Wire</A>" : "<A 
 
 
 
+/turf/station/floor/attack_hand(mob/user)
+	if(!user:canmove || (user:restrained() || !user:pulling)) return
+	if(user:pulling:anchored) return
+	if(user:pulling:loc != user:loc && get_dist(user, user:pulling) > 1) return
+
+
+
+	if(ismob(user:pulling))
+		var/M = user:pulling
+		var/t = M:pulling
+		M:pulling = null
+		step(user:pulling, get_dir(user:pulling:loc, src))
+		M:pulling = t
+	else
+		step(user:pulling, get_dir(user:pulling:loc, src))
 /turf/station/floor/attackby(obj/C, mob/user)
 	if(istype(C, /obj/item/weapon/crowbar))
 		if(health > 100)

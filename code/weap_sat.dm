@@ -65,7 +65,8 @@
 	if(!com) return
 	target = com:locked
 	if(!com:locked)
-		oview(src) << "\red Failure: Cannot authenticate locked on coordinates. Please reinstantiat coordinate matrix."
+		for(var/mob/O in oview(src))
+			O:show_message("\red Failure: Cannot authenticate locked on coordinates. Please reinstantiat coordinate matrix.", 1, "\red Error!", 2)
 		return
 	var/obj/effects/sparks/O = new /obj/effects/sparks(target)
 	O:dir = pick(1, 2, 4, 8)
@@ -74,7 +75,9 @@
 		var/tx = target:x + rand(-2, 2)
 		var/ty = target:y + rand(-2, 2)
 		M:loc = locate(tx, ty, target:z)
-	else usr << "\blue Test fire completed."
+	else
+		for(var/mob/B in oview(src))
+			B:show_message("\blue Test fire completed.", 2)
 /obj/machinery/teleport/station
 	icon_state = "controller"
 /obj/machinery/teleport/station/verb/engage()
@@ -83,20 +86,23 @@
 	var/com = locate(/obj/machinery/teleport/hub) in locate(l:x + 1, l:y, l:z)
 	if(com)
 		com:icon_state = "tele1"
-		oview(src) << "\blue Teleporter engaged!"
+		for(var/mob/O in oview(src))
+			O:show_message("\blue Teleporter engaged!", 2)
 /obj/machinery/teleport/station/verb/disengage()
 	set src in oview(1)
 	var/turf/l = loc
 	var/com = locate(/obj/machinery/teleport/hub) in locate(l:x + 1, l:y, l:z)
 	if(com)
 		com:icon_state = "tele0"
-		oview(src) << "\blue Teleporter disengaged!"
+		for(var/mob/O in oview(src))
+			O:show_message("\blue Teleporter disengaged!", 2)
 /obj/machinery/teleport/station/verb/testfire()
 	set src in oview(1)
 	var/turf/l = loc
 	var/obj/machinery/teleport/hub/com = locate(/obj/machinery/teleport/hub) in locate(l:x + 1, l:y, l:z)
 	if(com)
-		oview(src) << "\blue Test firing!"
+		for(var/mob/O in oview(src))
+			O:show_message("\blue Test firing!", 2)
 		com:teleport()
 
 
@@ -139,7 +145,8 @@
 			R = L["[pick(L)]"]
 			locked = find_loc(R)
 		else locked = null
-	oview(src) << "\blue Locked In"
+	for(var/mob/O in oview(src))
+		O:show_message("\blue Locked In", 2)
 /obj/machinery/computer/teleporter/proc/find_loc(obj/R)
 	if(!R) return null
 	var/T = R:loc

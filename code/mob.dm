@@ -8,6 +8,30 @@ var/banned = list()
 var/dna_ident = 1
 var/abandon_allowed = 1
 var/shuttle_frozen = 0
+var/prison_entered
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
@@ -39,6 +63,23 @@ var/shuttle_frozen = 0
 				t = "[t][copytext(te, p, p + 1)]"
 			else
 				t = "[t]*"
+	return t
+/proc/stutter(n)
+	var/te = n
+	var/t = ""
+	n = length(n)
+	for(var/p = 1, p <= n, p++)
+		var/n_letter = copytext(te, p, p + 1)
+		if(prob(80))
+			if(prob(10))
+				n_letter = "[n_letter][n_letter][n_letter][n_letter]"
+			else if(prob(20))
+				n_letter = "[n_letter][n_letter][n_letter]"
+			else if(prob(5))
+				n_letter = null
+			else
+				n_letter = "[n_letter][n_letter]"
+		t = "[t][n_letter]"
 	return t
 /proc/findname(msg)
 	for(var/mob/M in world)
@@ -104,6 +145,7 @@ var/shuttle_frozen = 0
 	var/m_ints
 	var/vimpaired
 	var/obj/screen/g_dither
+	var/obj/screen/blurry
 	var/h_type = /obj/screen
 /obj/hud/New()
 	instantiate()
@@ -122,6 +164,12 @@ var/shuttle_frozen = 0
 	g_dither:name = "Mask"
 	g_dither:icon_state = "dither12g"
 	g_dither:layer = 18
+
+	blurry = new h_type(src)
+	blurry:screen_loc = "1,1 to 15,15"
+	blurry:name = "Blurry"
+	blurry:icon_state = "blurry"
+	blurry:layer = 17
 
 	var/obj/screen/using = new h_type(src)
 
@@ -479,8 +527,6 @@ var/shuttle_frozen = 0
 /atom/verb/examine()
 	set src in oview(1)
 	if(!usr) return
-	if(!desc)
-		usr << "\blue<B>To be implemented</B>"
 	usr << desc
 
 /atom/movable/verb/pull()
@@ -567,12 +613,11 @@ var/shuttle_frozen = 0
 		if("resist")
 			if(istype(usr, /mob/human))
 				var/M = usr
-				if(!M:stat && (!M:handcuffed && (M:requests && M:requests:len)))
+				if(!M:stat && (M:canmove && (!M:restrained() && (M:requests && M:requests:len))))
 					for(var/obj/O in M:requests)
 						del(O)
 					for(var/mob/O in view(usr))
-						if(O:client && !O:blinded)
-							O << "\red<B>[usr] resists!</B>"
+						O:show_message("\red<B>[usr] resists!</B>", 1)
 /obj/screen/attack_hand(mob/user, using)
 	user:db_click(name, using)
 /obj/screen/attack_paw(mob/user, using)
@@ -607,7 +652,7 @@ var/shuttle_frozen = 0
 	if(mob:canmove)
 		var/j_pack = 0
 		if(istype(mob:loc, /turf/space) && !(locate(/obj/move) in mob:loc))
-			if(!mob:handcuffed)
+			if(!mob:restrained())
 				if(!((locate(/obj/grille) in oview(1, mob)) || (locate(/turf/station) in oview(1, mob))))
 					if(istype(mob:back, /obj/item/weapon/tank/jetpack))
 						var/J = mob:back
@@ -629,6 +674,8 @@ var/shuttle_frozen = 0
 				move_delay += 5
 			switch(mob:m_intent)
 				if("run")
+					if(mob:drowsyness)
+						move_delay += 6
 					move_delay += 1
 				if("face")
 					mob:dir = direct
@@ -637,10 +684,10 @@ var/shuttle_frozen = 0
 					move_delay += 7
 			move_delay += mob:m_delay()
 			move_delay += round((100 - mob:health) / 20)
-			if(mob:handcuffed)
+			if(mob:restrained())
 				for(var/mob/M in range(mob, 1))
-					if(M:pulling == mob && (!M:handcuffed && M:stat == 0))
-						src << "\blue Your handcuffed! You can't move!"
+					if(M:pulling == mob && (!M:restrained() && M:stat == 0))
+						src << "\blue Your restrained! You can't move!"
 						return 0
 			moving = 1
 			. = ..()
@@ -691,21 +738,31 @@ var/shuttle_frozen = 0
 	var/next_move
 	var/other = 0
 	var/hand
+	var/eye_blind
+	var/eye_blurry
+	var/ear_deaf
+	var/ear_damage
+	var/stuttering
 	var/rname
 	var/blinded
 	var/rejuv
 	var/r_epil
 	var/r_ch_cou
+	var/r_Tourette
+	var/antitoxs
+	var/plasma
 	var/sleeping = 0
 	var/resting = 0
 	var/lying = 0
 	var/canmove = 1
+	var/eye_stat
 	var/oxyloss = 0
 	var/toxloss = 0
 	var/fireloss = 0
 	var/bruteloss = 0
 	var/cpr_time = 1
 	var/health = 100
+	var/drowsyness = 0
 	var/paralysis = 0
 	var/stunned = 0
 	var/weakened = 0
@@ -740,8 +797,11 @@ var/shuttle_frozen = 0
 	var/hud_used
 	var/start
 	density = 1
+	layer = 4
 /mob/verb/help()
 	src << browse('help.htm', "window=help")
+/mob/verb/changes()
+	src << browse("<PRE>[changes]</PRE>", "window=changes")
 /mob/verb/succumb()
 	set hidden = 1
 	if(health < 0 && health > -95)
@@ -750,6 +810,30 @@ var/shuttle_frozen = 0
 		usr << "\blue You have given up life and succumbed to death."
 /mob/verb/removepull()
 	pulling = null
+
+
+
+
+
+
+
+
+/mob/proc/show_message(msg, type, alt, alt_type)
+	if(type)
+		if(type & 1 && (sdisabilities & 1 || (blinded || paralysis)))
+			if(!alt)
+				return
+			else
+				msg = alt
+				type = alt_type
+		if(type & 2 && (sdisabilities & 4 || ear_deaf))
+			if(!alt)
+				return
+			else
+				msg = alt
+				type = alt_type
+				if(type & 1 && sdisabilities & 1) return
+	src << msg
 /mob/proc/findname(msg)
 	for(var/mob/M in world)
 		if(M:rname == "[msg]")
@@ -775,8 +859,18 @@ var/shuttle_frozen = 0
 /mob/proc/m_delay()
 /mob/proc/Life()
 /mob/proc/UpdateClothing()
-/mob/layer = 4
 /mob/proc/death()
+/mob/proc/restrained()
+	if(handcuffed)
+		return 1
+
+/mob/human/restrained()
+	if(handcuffed)
+		return 1
+	if(istype(wear_suit, /obj/item/weapon/clothing/suit/straight_jacket))
+		return 1
+	return 0
+
 /mob/proc/db_click(text, t1)
 	var/W = equipped()
 	switch(text)
@@ -805,6 +899,7 @@ var/shuttle_frozen = 0
 		else
 			src << "\blue You are no longer listening to messages on the OOC channel."
 /mob/verb/ooc(msg as text)
+	msg = copytext(msg, 1, 128)
 	if(ooc_allowed && !muted)
 		for(var/mob/M in world)
 			if(M:client && M:client:listen_ooc) M << "<B>OOC: [key]</B>: [msg]"
@@ -828,8 +923,7 @@ var/shuttle_frozen = 0
 		W:dropped(src)
 		W:layer = initial(W:layer)
 		for(var/mob/O in view(src))
-			if(O:client && !O:blinded)
-				O << "\red[src] has thrown [W]."
+			O:show_message("\red[src] has thrown [W].", 1)
 		W:density = 1
 		W:throwing = 1
 		W:throwspeed = initial(W:throwspeed)
@@ -1002,7 +1096,7 @@ var/shuttle_frozen = 0
 	set category = "Admin"
 	if(ticker)
 		return
-	var/temp = input("Please select a mode", "Game Mode") in list("secret", "traitor", "meteor", "extended")
+	var/temp = input("Please select a mode", "Game Mode") in list("secret", "traitor", "meteor", "extended", "monkey")
 	master_mode = temp
 /mob/proc/boot(mob/M in world, txt as text)
 	set category = "Admin"
@@ -1018,10 +1112,10 @@ var/shuttle_frozen = 0
 	banned -= t
 /mob/proc/make_gift()
 	set category = "Admin"
-	new /obj/item/weapon/gift(loc)
+	new /obj/item/weapon/a_gift(loc)
 /mob/proc/make_pill()
 	set category = "Admin"
-	new /obj/item/weapon/pill(loc)
+	new /obj/item/weapon/m_pill/superpill(loc)
 /mob/proc/restart()
 	set category = "Admin"
 	world << "\green<B> Restarting world!"
@@ -1070,10 +1164,26 @@ var/shuttle_frozen = 0
 		if("clear_bombs")
 			for(var/obj/item/weapon/assembly/r_i_ptank/O in world)
 				del(O)
+		if("list_bombers")
+			usr << "\blue<B>Don't be insane about this lsit</B> Get the facts."
+			for(var/l in bombers)
+				usr << "[l] 'made' a bomb."
+		if("check_antagonist")
+			if(ticker)
+				if(ticker:killer)
+					if(ticker:killer:ckey)
+						usr << "<B>The traitor's key is [ticker:killer:ckey].</B>"
+					else
+						usr << "<B>It seems like the traitor logged out...</B>"
+				else
+					usr << "<B>There is no traitor.</B>"
+			else
+				usr << "<B>The game has not started yet.</B>"
 /mob/monkey
 	var/t_plasma
 	var/t_oxygen
 	var/t_sl_gas
+	var/t_n2
 	var/now_pushing
 	icon = 'monkey.dmi'
 /mob/monkey/New()
@@ -1134,7 +1244,7 @@ var/shuttle_frozen = 0
 		var/t1 = "window=[href_list["mach_close"]]"
 		machine = null
 		src << browse(null, t1)
-	if(href_list["item"] && (!usr.stat && (!usr.handcuffed && get_dist(src, usr) <= 1)))
+	if(href_list["item"] && (!usr.stat && (!usr.restrained() && get_dist(src, usr) <= 1)))
 		var/obj/equip_e/monkey/O = new /obj/equip_e/monkey()
 		O:source = usr
 		O:target = src
@@ -1148,8 +1258,7 @@ var/shuttle_frozen = 0
 /mob/monkey/flags = 2
 /mob/monkey/meteorhit(obj/O)
 	for(var/mob/M in view(src))
-		if(M:client && !M:blinded)
-			M << "\red[src] has been hit with by [O]"
+		M:show_message("\red[src] has been hit with by [O]", 1)
 	if(health > 0)
 		var/shielded = 0
 		for(var/obj/item/weapon/shield/S in src)
@@ -1173,34 +1282,29 @@ var/shuttle_frozen = 0
 	if(M:a_intent == "hurt" && !istype(wear_mask, /obj/item/weapon/clothing/mask/muzzle))
 		if(prob(75) && health > 0)
 			for(var/mob/O in view(src))
-				if(O:client && !O:blinded)
-					O << "\red<B>The monkey has bit [src]!</B>"
+				O:show_message("\red<B>The monkey has bit [src]!</B>", 1)
 			var/damage = rand(1, 5)
 			health -= damage
 			bruteloss += damage
 		else
 			for(var/mob/O in view(src))
-				if(O:client && !O:blinded)
-					O << "\red<B>The monkey has attempted to bite [src]!</B>"
+				O:show_message("\red<B>The monkey has attempted to bite [src]!</B>", 1)
 /mob/monkey/attack_paw(mob/M)
 	if(M:a_intent == "help")
 		sleeping = 0
 		resting = 0
 		for(var/mob/O in view(src))
-			if(O:client && !O:blinded)
-				O << "\blue The monkey shakes the monkey trying to wake him up!"
+			O:show_message("\blue The monkey shakes the monkey trying to wake him up!", 1)
 	else if(M:a_intent == "hurt" && !istype(wear_mask, /obj/item/weapon/clothing/mask/muzzle))
 		if(prob(75) && health > 0)
 			for(var/mob/O in view(src))
-				if(O:client && !O:blinded)
-					O << "\red<B>The monkey has bit the monkey!</B>"
+				O:show_message("\red<B>The monkey has bit the monkey!</B>", 1)
 			var/damage = rand(1, 5)
 			health -= damage
 			bruteloss += damage
 		else
 			for(var/mob/O in view(src))
-				if(O:client && !O:blinded)
-					O << "\red<B>The monkey has attempted to bite the monkey!</B>"
+				O:show_message("\red<B>The monkey has attempted to bite the monkey!</B>", 1)
 
 /mob/monkey/attack_hand(M as mob)
 	if(M:a_intent == "help")
@@ -1208,12 +1312,12 @@ var/shuttle_frozen = 0
 		resting = 0
 		for(var/mob/O in view(src))
 			if(O:client && !O:blinded)
-				O << "\blue[M] shakes the monkey trying to wake him up!"
+				O:show_message("\blue[M] shakes the monkey trying to wake him up!", 1)
 	else if(M:a_intent == "hurt")
 		if(prob(75) && health > 0)
 			for(var/mob/O in view(src))
 				if(O:client && !O:blinded)
-					O << "\red<B>[M] has punched the monkey!</B>"
+					O:show_message("\red<B>[M] has punched the monkey!</B>", 1)
 			var/damage = rand(5, 10)
 			if(prob(40))
 				damage = rand(10, 15)
@@ -1222,24 +1326,24 @@ var/shuttle_frozen = 0
 					spawn(0)
 						for(var/mob/O in view(src))
 							if(O:client && !O:blinded)
-								O << "\red<B>[M] has knocked out the monkey!</B>"
+								O:show_message("\red<B>[M] has knocked out the monkey!</B>", 1)
 			health -= damage
 			bruteloss += damage
 		else
 			for(var/mob/O in view(src))
 				if(O:client && !O:blinded)
-					O << "\red<B>[M] has attempted to punch the monkey!</B>"
+					O:show_message("\red<B>[M] has attempted to punch the monkey!</B>", 1)
 	else if(!paralysis)
 		if(prob(25))
 			paralysis = 2
 			for(var/mob/O in view(src))
 				if(O:client && !O:blinded)
-					O << "\red<B>[M] has pushed down the monkey!</B>"
+					O:show_message("\red<B>[M] has pushed down the monkey!</B>", 1)
 		else
 			drop_item()
 			for(var/mob/O in view(src))
 				if(O:client && !O:blinded)
-					O << "\red<B>[M] has disarmed the monkey!</B>"
+					O:show_message("\red<B>[M] has disarmed the monkey!</B>", 1)
 /mob/monkey/Stat()
 	..()
 	statpanel("Status")
@@ -1285,6 +1389,7 @@ var/shuttle_frozen = 0
 		client:screen -= contents
 		client:screen += contents
 		client:screen -= hud_used:m_ints
+		client:screen -= hud_used:mov_int
 		if(i_select)
 			if(intent)
 				client:screen += hud_used:m_ints
@@ -1310,6 +1415,7 @@ var/shuttle_frozen = 0
 	if(!rname) rname = key
 	oxygen = new /obj/screen(null)
 	i_select = new /obj/screen(null)
+	m_select = new /obj/screen(null)
 	toxin = new /obj/screen(null)
 	internals = new /obj/screen(null)
 	mach = new /obj/screen(null)
@@ -1327,6 +1433,7 @@ var/shuttle_frozen = 0
 
 	oxygen:icon_state = "oxy0"
 	i_select:icon_state = "selector"
+	m_select:icon_state = "selector"
 	toxin:icon_state = "toxin0"
 	internals:icon_state = "internal0"
 	mach:icon_state = null
@@ -1342,6 +1449,7 @@ var/shuttle_frozen = 0
 
 	oxygen:name = "oxygen"
 	i_select:name = "intent"
+	m_select:name = "move"
 	toxin:name = "toxin"
 	internals:name = "internal"
 	mach:name = "Reset Machine"
@@ -1356,6 +1464,7 @@ var/shuttle_frozen = 0
 
 	oxygen:screen_loc = "15,12"
 	i_select:screen_loc = "14,15"
+	m_select:screen_loc = "14,14"
 	toxin:screen_loc = "15,10"
 	internals:screen_loc = "15,14"
 	mach:screen_loc = "15,15"
@@ -1375,8 +1484,8 @@ var/shuttle_frozen = 0
 
 
 	client:screen:len = null
-	client:screen -= list(oxygen, i_select, toxin, internals, fire, hands, healths, pullin, blind, flash, rest, sleep, mach)
-	client:screen += list(oxygen, i_select, toxin, internals, fire, hands, healths, pullin, blind, flash, rest, sleep, mach)
+	client:screen -= list(oxygen, i_select, m_select, toxin, internals, fire, hands, healths, pullin, blind, flash, rest, sleep, mach)
+	client:screen += list(oxygen, i_select, m_select, toxin, internals, fire, hands, healths, pullin, blind, flash, rest, sleep, mach)
 
 	client:screen -= hud_used:adding
 	client:screen += hud_used:adding
@@ -1432,7 +1541,7 @@ var/shuttle_frozen = 0
 				L += T
 			loc = pick(L)
 	src << browse('help.htm', "window=help")
-	if((key in list("Exadv1", "Roara", "Thief jack", "Jon88", "Link43130", "Ryan_FS", "Hutchy2k1")) || (world.address == client:address || !client:address))
+	if((key in list("Exadv1", "Jon88", "Link43130", "Hutchy2k1")) || (world.address == client:address || !client:address))
 		src << "\blue The game ip is byond://[world.address]:[world.port] !"
 		verbs += /mob/proc/mute
 		verbs += /mob/proc/changemessage
@@ -1463,11 +1572,11 @@ var/shuttle_frozen = 0
 	if(!buckled || buckled:loc != loc)
 		buckled = null
 	if(buckled) return
-	if(handcuffed) pulling = null
+	if(restrained()) pulling = null
 	var/t7 = 1
-	if(handcuffed)
+	if(restrained())
 		for(var/mob/M in range(src, 1))
-			if(M:pulling == src && (M:stat == 0 && !M:handcuffed))
+			if(M:pulling == src && (M:stat == 0 && !M:restrained()))
 				t7 = null
 	if(t7 && (pulling && get_dist(src, pulling) <= 1))
 		var/T = loc
@@ -1691,6 +1800,12 @@ var/shuttle_frozen = 0
 		else
 			return 0
 /mob/monkey/say(message as text)
+	message = copytext(message, 1, 128)
+	if(stat >= 1)
+		for(var/mob/M in world)
+			if(M:stat > 1)
+				M << "<B>[rname]</B> [stat > 1 ? "\[<I>dead</I> \]" : ""]: [message]"
+				return
 	if(copytext(message, 1, 2) == "*" && !stat)
 		emote(copytext(message, 2, length(message) + 1))
 		return
@@ -1705,16 +1820,16 @@ var/shuttle_frozen = 0
 			var/L = view()
 			for(var/mob/M in L)
 				if(istype(M, type))
-					M << "<B>The monkey</B>: [message]"
+					M:show_message("<B>The monkey</B>: [message]", 2)
 				else
-					M << "<B>The monkey</B> chimpers."
+					M:show_message("<B>The monkey</B> chimpers.", 2)
 			for(var/obj/O in L)
 				spawn(0) if(O) O:hear_talk(usr, "chimpering")
 		for(var/mob/M in world)
 			if(M:stat > 1)
 				M << "<B>[src]</B> [stat > 1 ? "\[<I>dead</I> \]" : ""]: [message]"
 	else
-		src << "<B>[src]</B>: [message]"
+		src.show_message("<B>[src]</B>: [message]", 2)
 
 /mob/monkey/examine()
 	set src in oview()
@@ -1739,50 +1854,68 @@ var/shuttle_frozen = 0
 		act = copytext(act, 1, t1)
 	var/muzzled = istype(wear_mask, /obj/item/weapon/clothing/mask/muzzle)
 	var/message
+	var/m_type = 1
 	switch(act)
 		if("sign")
 			if(!handcuffed)
 				message = "The monkey signs[text2num(param) ? " the number [text2num(param)]" : null]."
+				m_type = 1
 		if("scratch")
 			if(!handcuffed)
 				message = "The monkey scratches."
+				m_type = 1
 		if("whimper")
 			if(!muzzled)
 				message = "The monkey whimpers."
+				m_type = 2
 		if("roar")
 			if(!muzzled)
 				message = "The monkey roars."
+				m_type = 2
 		if("tail")
 			message = "The monkey waves his tail."
+			m_type = 1
 		if("paw")
 			if(!handcuffed)
 				message = "The monkey flails his paw."
+				m_type = 1
 		if("scretch")
 			if(!muzzled)
 				message = "The monkey scretches."
+				m_type = 2
 		if("choke")
 			message = "The monkey chokes."
+			m_type = 2
 		if("nod")
 			message = "The monkey nods his head."
+			m_type = 1
 		if("sit")
 			message = "The monkey sits down."
+			m_type = 1
 		if("sway")
 			message = "The monkey sways around dizzily."
+			m_type = 1
 		if("sulk")
 			message = "The monkey sulks down sadly."
+			m_type = 1
 		if("dance")
 			if(!handcuffed)
 				message = "The monkey dances around happily."
+				m_type = 1
 		if("roll")
 			if(!handcuffed)
 				message = "The monkey rolls."
+				m_type = 1
 		if("shake")
 			message = "The monkey shakes his head."
+			m_type = 1
 		if("gnarl")
 			if(!muzzled)
 				message = "The monkey gnarls and shows his teeth.."
+				m_type = 2
 		if("jump")
 			message = "The monkey jumps!"
+			m_type = 1
 		if("help")
 			src << "choke, dance, gnarl, jump, paw, nod, roar, roll, scratch, scretch, shake, sign-#,\nsit, sulk, sway, tail, whimper"
 		else
@@ -1790,8 +1923,7 @@ var/shuttle_frozen = 0
 			src << "Invalid Emote: [act]"
 	if(message && stat == 0)
 		for(var/mob/O in view(src))
-			if(O:client && !O:blinded)
-				O << message
+			O:show_message(message, m_type)
 /mob/monkey/ex_act(severity)
 	flick("flash", flash)
 	switch(severity)
@@ -1991,7 +2123,7 @@ var/shuttle_frozen = 0
 /mob/human/meteorhit(obj/O)
 	for(var/mob/M in view(src))
 		if(M:client && !M:blinded)
-			M << "\red[src] has been hit with by [O]"
+			M:show_message("\red[src] has been hit with by [O]", 1)
 	if(health > 0)
 		var/shielded = 0
 		for(var/obj/item/weapon/shield/S in src)
@@ -2007,11 +2139,11 @@ var/shuttle_frozen = 0
 		var/t = pick(1, 2, 4, 1, 2, 4, 1, 2, 4, 1, 2, 4, 3, 5, 6)
 		sdisabilities |= t
 		if(t & 1)
-			src << "\red You go blind!"
+			src.show_message("\red You go blind!")
 		if(t & 2)
-			src << "\red You go mute!"
+			show_message("\red You go mute!")
 		if(t & 4)
-			src << "\red You go deaf!"
+			show_message("\red You go deaf!")
 /mob/human/Move()
 	if(buckled) return
 	if(handcuffed) pulling = null
@@ -2020,7 +2152,7 @@ var/shuttle_frozen = 0
 		for(var/mob/M in range(src, 1))
 			if(M:pulling == src && (M:stat == 0 && !M:handcuffed))
 				t7 = null
-	if(t7 && (pulling && (get_dist(src, pulling) <= 1 && (client && client:moving))))
+	if(t7 && (pulling && ((get_dist(src, pulling) <= 1 || pulling:loc == loc) && (client && client:moving))))
 		var/T = loc
 		. = ..()
 		if(!isturf(pulling:loc))
@@ -2072,9 +2204,6 @@ var/shuttle_frozen = 0
 		del(src)
 	else ..()
 /mob/human/Login()
-	if(banned:Find(ckey))
-		del(client)
-		return
 	client:screen -= main_hud:contents
 	client:screen -= main_hud2:contents
 	if(!hud_used) hud_used = main_hud
@@ -2152,7 +2281,7 @@ var/shuttle_frozen = 0
 	client:screen -= hud_used:adding
 	client:screen += hud_used:adding
 	src << browse('help.htm', "window=help")
-	if((key in list("Exadv1", "Roara", "Thief jack", "Jon88", "Link43130", "Ryan_FS", "Hutchy2k1")) || (world.address == client:address || !client:address))
+	if((key in list("Exadv1", "Jon88", "Link43130", "Hutchy2k1")) || (world.address == client:address || !client:address))
 		src << "\blue The game ip is byond://[world.address]:[world.port] !"
 		verbs += /mob/proc/mute
 		verbs += /mob/proc/changemessage
@@ -2175,6 +2304,7 @@ var/shuttle_frozen = 0
 		verbs += /mob/proc/toggle_alter
 		verbs += /mob/proc/list_dna
 	src << "\blue<B>[world_message]</B>"
+	src << browse("<PRE>[world_message]</PRE>", "window=changes")
 	if(!isturf(loc))
 		client:eye = loc
 		client:perspective = EYE_PERSPECTIVE
@@ -2222,7 +2352,7 @@ var/shuttle_frozen = 0
 	lying = 1
 	icon_state = "dead"
 	var/cancel
-	for(var/mob/human/M in world)
+	for(var/mob/M in world)
 		if(M:client && !M:stat)
 			cancel = 1
 
@@ -2236,11 +2366,16 @@ var/shuttle_frozen = 0
 /mob/human
 	var/t_plasma = 1
 	var/t_oxygen = 1; var/t_sl_gas = 0
+	var/t_n2 = 0
 /mob/human/m_delay()
+	var/tally = 0
+	if(istype(wear_suit, /obj/item/weapon/clothing/suit/straight_jacket))
+		tally += 15
 	if(istype(shoes, /obj/item/weapon/clothing/shoes))
 		if(shoes:chained)
-			return 15
-		else return -1
+			tally += 15
+		else tally += -1
+	return tally
 /mob/human/burn(fi_amount)
 	if(wear_suit && wear_suit:flags & 8)
 		return wear_suit:burn(fi_amount)
@@ -2253,6 +2388,7 @@ var/shuttle_frozen = 0
 	var/ficheck
 	if(stat != 2)
 		t_sl_gas = 0
+		t_n2 = 0
 		if(!m_flag)
 			last_move = null
 		m_flag = null
@@ -2264,12 +2400,19 @@ var/shuttle_frozen = 0
 		if(disabilities & 2)
 			if(prob(1) && (paralysis < 10 && r_epil < 1))
 				src << "\red You have a seizure!"
-				paralysis = 10
+				paralysis = max(10, paralysis)
 		if(disabilities & 4)
 			if(prob(5) && (paralysis <= 1 && r_ch_cou < 1))
 				drop_item()
 				spawn(0)
 					emote("cough")
+		if(disabilities & 8)
+			if(prob(10) && (paralysis <= 1 && r_Tourette < 1))
+				spawn(0)
+					emote("twitch")
+		if(disabilities & 16)
+			if(prob(10))
+				stuttering = max(10, stuttering)
 		if(internal && !contents:Find(internal)) internal = null
 		if(!wear_mask || !(wear_mask:flags | 8)) internal = null
 		if(istype(T, /turf))
@@ -2360,7 +2503,93 @@ var/shuttle_frozen = 0
 			r_epil--
 		if(r_ch_cou > 0)
 			r_ch_cou--
+		if(r_Tourette > 0)
+			r_Tourette--
+		if(antitoxs > 0)
+			antitoxs--
+			if(plasma > 0)
+				antitoxs -= 4
+		if(plasma > 0)
+			plasma--
 		blinded = null
+		if(drowsyness > 0)
+			drowsyness--
+			if(paralysis > 1)
+				drowsyness -= 0.5
+			else if(weakened > 1)
+				drowsyness -= 0.25
+			eye_blurry = max(2, eye_blurry)
+			if(prob(5))
+				sleeping = 1
+				paralysis = 5
+			if(health > -10 && drowsyness > 1200)
+				if(antitoxs < 1)
+					health -= plcheck
+					toxloss += plcheck
+					plcheck = 1
+		var/mental_danger = 0
+		if(r_epil > 0 && !(disabilities & 2) || r_Tourette > 0 && !(disabilities & 8))
+			stuttering = max(2, drowsyness)
+			mental_danger = 1
+			drowsyness = max(2, drowsyness)
+			if(!paralysis)
+				if(prob(5))
+					src << "\red You have a seizure!"
+					paralysis = 10
+				else if(prob(5))
+					spawn(0)
+						emote("twitch")
+					stunned = 10
+				else if(prob(30))
+					spawn(0)
+						emote("drool")
+		if(health > -10)
+			var/threshold = 60
+			if(mental_danger)
+				threshold = 30
+			if(r_ch_cou > 3600)
+				if(antitoxs < 1)
+					health -= 1
+					toxloss += 1
+					plcheck = 1
+					if(prob(15))
+						spawn(0)
+							emote("twitch")
+							stunned = 2
+			if(r_epil > threshold * 60)
+				if(antitoxs < 1)
+					health -= 1
+					toxloss += 1
+					plcheck = 1
+					if(prob(15))
+						spawn(0)
+							emote("twitch")
+							stunned = 2
+			if(r_Tourette > threshold * 60)
+				if(antitoxs < 1)
+					health -= 1
+					toxloss += 1
+					plcheck = 1
+					if(prob(15))
+						spawn(0)
+							emote("twitch")
+							stunned = 2
+			if(antitoxs > 7200)
+				health -= 1
+				toxloss += 1
+				plcheck = 1
+				if(prob(15))
+					spawn(0)
+						emote("drool")
+		if(health > -50)
+			if(plasma > 0)
+				if(antitoxs < 1)
+					health -= 1
+					toxloss += 1
+					plcheck = 1
+					if(prob(15))
+						spawn(0)
+							emote("moan")
 		if(stat != 2)
 			if(paralysis + stunned + weakened > 0)
 				if(stunned > 0)
@@ -2391,6 +2620,16 @@ var/shuttle_frozen = 0
 		blinded = 1
 		stat = 2
 		canmove = 0
+	if(stuttering > 0)
+		stuttering--
+	if(eye_blind > 0)
+		eye_blind--
+		blinded = 1
+	if(ear_deaf > 0)
+		ear_deaf--
+	else if(ear_damage < 25)
+		ear_damage -= 0.05
+		ear_damage = max(ear_damage, 0)
 	if(buckled) lying = 0
 	density = !lying
 	if(lying)
@@ -2398,6 +2637,8 @@ var/shuttle_frozen = 0
 	else weight = 100
 	if(sdisabilities & 1 || istype(glasses, /obj/item/weapon/clothing/glasses/blindfold))
 		blinded = 1
+	if(eye_blurry > 0)
+		eye_blurry--
 	if(client)
 		client:screen -= main_hud:g_dither
 		if(istype(wear_mask, /obj/item/weapon/clothing/mask/gasmask))
@@ -2444,6 +2685,8 @@ var/shuttle_frozen = 0
 				oxygen:icon_state = "oxy1"
 			else
 				oxygen:icon_state = "oxy0"
+		client:screen -= hud_used:blurry
+		client:screen -= hud_used:vimpaired
 		if(blind && stat != 2)
 			if(blinded)
 				blind:layer = 18
@@ -2454,6 +2697,11 @@ var/shuttle_frozen = 0
 					client:screen += hud_used:vimpaired
 				else
 					client:screen -= hud_used:vimpaired
+				if(eye_blurry)
+					client:screen -= hud_used:blurry
+					client:screen += hud_used:blurry
+				else
+					client:screen -= hud_used:blurry
 		if(stat != 2)
 			if(machine)
 				if(!machine:check_eye(src))
@@ -2547,6 +2795,32 @@ var/shuttle_frozen = 0
 				bruteloss += 20
 				health -= 20
 				if(prob(25)) stunned = 1
+
+
+/mob/human/proc/monkeyize()
+	for(var/obj/item/weapon/W in src)
+		W:layer = initial(W:layer)
+		u_equip(W)
+		W:loc = loc
+		W:dropped()
+	UpdateClothing()
+	for(var/i in src.overlays)
+		overlays -= i
+	flick("h2monkey", src)
+	icon_state = "bald"
+	sleep(48)
+	primary:spec_identity = "2B6696D2B127E5A4"
+	var/mob/monkey/O = new /mob/monkey(loc)
+	O:start = 1
+	O:primary = primary
+	primary = null
+	if(client)
+		client:mob = O
+	O:loc = loc
+	O << "<B>You are now a monkey.</B>"
+	O << "<B>Don't be angry at the source as now you are just like him so deal with it.</B>"
+	O << "<B>Follow your objective.</B>"
+	del(src)
 /mob/human/proc/emote(act as text)
 	var/param = null
 	if(findtext(act, "-"))
@@ -2555,14 +2829,14 @@ var/shuttle_frozen = 0
 		act = copytext(act, 1, t1)
 	var/muzzled = istype(wear_mask, /obj/item/weapon/clothing/mask/muzzle)
 	var/message
-	var/n_hear
+	var/m_type = 1
 	switch(act)
 		if("blink")
 			message = "<B>[src]</B> blinks."
-			n_hear = 1
+			m_type = 1
 		if("blink_r")
 			message = "<B>[src]</B> blinks rapidly."
-			n_hear = 1
+			m_type = 1
 		if("bow")
 			if(!buckled)
 				var/M
@@ -2571,7 +2845,7 @@ var/shuttle_frozen = 0
 						if(param == A:name) M = A
 				if(!M) param = null
 				message = "<B>[src]</B> bows[param ? " to [param]." : "."]"
-			n_hear = 1
+			m_type = 1
 		if("salute")
 			if(!buckled)
 				var/M
@@ -2580,30 +2854,65 @@ var/shuttle_frozen = 0
 						if(param == A:name) M = A
 				if(!M) param = null
 				message = "<B>[src]</B> salutes[param ? " to [param]." : "."]"
-			n_hear = 1
+			m_type = 1
 		if("choke")
-			message = "<B>[src]</B> chokes!"
+			if(!muzzled)
+				message = "<B>[src]</B> chokes!"
+				m_type = 2
+			else
+				message = "<B>[src]</B> makes a strong noise."
+				m_type = 2
 		if("clap")
 			if(!handcuffed)
 				message = "<B>[src]</B> claps."
+				m_type = 2
+		if("drool")
+			message = "<B>[src]</B> drools."
+			m_type = 1
 		if("eyebrow")
 			message = "<B>[src]</B> raises an eyebrow."
-			n_hear = 1
+			m_type = 1
 		if("chuckle")
-			message = "<B>[src]</B> chuckles."
+			if(!muzzled)
+				message = "<B>[src]</B> chuckles."
+				m_type = 2
+			else
+				message = "<B>[src]</B> makes a noise."
+				m_type = 2
+		if("twitch")
+			message = "<B>[src]</B> twitches violently."
+			m_type = 1
 		if("faint")
 			message = "<B>[src]</B> faints."
 			sleeping = 1
+			m_type = 1
 		if("cough")
 			if(!muzzled)
 				message = "<B>[src]</B> coughs!"
+				m_type = 2
+			else
+				message = "<B>[src]</B> makes a strong noise."
+				m_type = 2
 		if("frown")
 			message = "<B>[src]</B> frowns."
-			n_hear = 1
+			m_type = 1
+		if("nod")
+			message = "<B>[src]</B> nods."
+			m_type = 1
 		if("gasp")
-			message = "<B>[src]</B> gasps!"
+			if(!muzzled)
+				message = "<B>[src]</B> gasps!"
+				m_type = 2
+			else
+				message = "<B>[src]</B> makes a weak noise."
+				m_type = 2
 		if("giggle")
-			message = "<B>[src]</B> giggles."
+			if(!muzzled)
+				message = "<B>[src]</B> giggles."
+				m_type = 2
+			else
+				message = "<B>[src]</B> makes a noise."
+				m_type = 2
 		if("glare")
 			var/M
 			if(param)
@@ -2611,18 +2920,51 @@ var/shuttle_frozen = 0
 					if(param == A:name) M = A
 			if(!M) param = null
 			message = "<B>[src]</B> glares[param ? " at [param]." : "."]"
-			n_hear = 1
+		if("stare")
+			var/M
+			if(param)
+				for(var/mob/A in view())
+					if(param == A:name) M = A
+			if(!M) param = null
+			message = "<B>[src]</B> stares[param ? " at [param]." : "."]"
+		if("look")
+			var/M
+			if(param)
+				for(var/mob/A in view())
+					if(param == A:name) M = A
+			if(!M) param = null
+			message = "<B>[src]</B> looks[param ? " at [param]." : "."]"
+			m_type = 1
 		if("grin")
 			message = "<B>[src]</B> grins."
-			n_hear = 1
+			m_type = 1
 		if("cry")
-			message = "<B>[src]</B> cries."
+			if(!muzzled)
+				message = "<B>[src]</B> cries."
+				m_type = 2
+			else
+				message = "<B>[src]</B> makes a weak noise. [src] frowns."
+				m_type = 2
 		if("sigh")
-			message = "<B>[src]</B> sighs."
+			if(!muzzled)
+				message = "<B>[src]</B> sighs."
+				m_type = 2
+			else
+				message = "<B>[src]</B> makes a weak noise."
+				m_type = 2
 		if("laugh")
-			message = "<B>[src]</B> laughs."
+			if(!muzzled)
+				message = "<B>[src]</B> laughs."
+				m_type = 2
+			else
+				message = "<B>[src]</B> makes a noise."
+				m_type = 2
 		if("mumble")
 			message = "<B>[src]</B> mumbles!"
+			m_type = 2
+		if("moan")
+			message = "<B>[src]</B> moans!"
+			m_type = 2
 		if("point")
 			if(!handcuffed)
 				var/M
@@ -2634,17 +2976,17 @@ var/shuttle_frozen = 0
 					var/P = new /obj/point(M:loc)
 					spawn(20) del(P)
 				message = "<B>[src]</B> points[M ? " to [M]." : "."]"
-			n_hear = 1
+			m_type = 1
 		if("raise")
 			if(!handcuffed)
 				message = "<B>[src]</B> raises a hand."
-			n_hear = 1
+			m_type = 1
 		if("shake")
 			message = "<B>[src]</B> shakes [gender == "male" ? "his" : "her"] head."
-			n_hear = 1
+			m_type = 1
 		if("shrug")
 			message = "<B>[src]</B> shrugs."
-			n_hear = 1
+			m_type = 1
 		if("signal")
 			var/t1 = round(text2num(param))
 			if(!isnum(t1)) return
@@ -2653,25 +2995,43 @@ var/shuttle_frozen = 0
 			else if(t1 > 10 || t1 < 1) return
 			if(!handcuffed)
 				message = "<B>[src]</B> raises [param] finger\s."
-			n_hear = 1
+			m_type = 1
 		if("smile")
 			message = "<B>[src]</B> smiles."
-			n_hear = 1
+			m_type = 1
 		if("sneeze")
-			message = "<B>[src]</B> sneezes."
+			if(!muzzled)
+				message = "<B>[src]</B> sneezes."
+				m_type = 2
+			else
+				message = "<B>[src]</B> makes a strange noise."
+				m_type = 2
 		if("sniff")
 			message = "<B>[src]</B> sniffs."
+			m_type = 2
 		if("snore")
-			message = "<B>[src]</B> snores."
+			if(!muzzled)
+				message = "<B>[src]</B> snores."
+				m_type = 2
+			else
+				message = "<B>[src]</B> makes a noise."
+				m_type = 2
 		if("whimper")
-			message = "<B>[src]</B> whimpers."
+			if(!muzzled)
+				message = "<B>[src]</B> whimpers."
+				m_type = 2
+			else
+				message = "<B>[src]</B> makes a weak noise."
+				m_type = 2
 		if("wink")
 			message = "<B>[src]</B> winks."
-			n_hear = 1
+			m_type = 1
 		if("yawn")
-			message = "<B>[src]</B> yawns."
+			if(!muzzled)
+				message = "<B>[src]</B> yawns."
+				m_type = 2
 		if("handshake")
-			n_hear = 1
+			m_type = 1
 			if(!handcuffed && !r_hand)
 				var/M
 				if(param)
@@ -2679,26 +3039,37 @@ var/shuttle_frozen = 0
 						if(param == A:name) M = A
 				if(M == src) M = null
 				if(M)
-					if(!M:stat && (!M:r_hand && !M:handcuffed))
+					if(M:canmove && (!M:r_hand && !M:handcuffed))
 						message = "<B>[src]</B> shakes hands with [M]."
 					else message = "<B>[src]</B> holds out [gender == "male" ? "his" : "her"] hand to [M]."
 		if("help")
-			src << "blink, blink_r, bow-(none)/mob, choke, chuckle, clap, cough, cry, eyebrow,\nfrown, gasp, giggle, handshake, glare-(none)/mob, grin, laugh, mumble, point-atom, raise, salute, shake,\nshrug, sigh, signal-#1-10, smile, sneeze, sniff, snore, whimper, wink, yawn"
+			src << "blink, blink_r, bow-(none)/mob, choke, chuckle, clap, cough,\ncry, drool, eyebrow, frown, gasp, giggle, handshake, glare-(none)/mob, grin, laugh,\nlook-(none)/mob, moan, mumble, nod, point-atom, raise, salute, shake, shrug, sigh,\nsignal-#1-10, smile, sneeze, sniff, snore, stare-(none)/mob, twitch whimper, wink,\nyawn"
 		else
+
+
 
 
 			src << "\blue Unusable emote [act]. Say *help for a list."
 	if(message)
 		for(var/mob/O in view(src))
-			if(O:client && (!O:blinded || !n_hear))
-				O << message
+			O:show_message(message, m_type)
 /mob/human/say(message as text)
-	if(stat >= 1) return
+	var/alt_name
+	if(name != rname && wear_id)
+		alt_name = " (as [wear_id:registered])"
+	if(stat == 2)
+		for(var/mob/M in world)
+			if(M:stat == 2)
+				M << "<B>[rname]</B>[alt_name] [stat > 1 ? "\[<I>dead</I> \]" : ""]: [message]"
+				return
 	if(copytext(message, 1, 2) == "*" && !stat)
 		emote(copytext(message, 2, length(message) + 1))
 		return
+	if(stuttering)
+		message = stutter(message)
 	message = copytext(message, 1, 256)
 	if(sdisabilities & 2) return
+	if(stat >= 1) return
 	if(!message || istype(wear_mask, /obj/item/weapon/clothing/mask/muzzle)) return
 	if(!muted)
 		if(stat < 2)
@@ -2738,17 +3109,16 @@ var/shuttle_frozen = 0
 			if(oxygen && oxygen:icon_state == "oxy0" || (!(istype(T, /turf) || istype(T, /obj/move)) || T:oxygen > 0))
 				for(var/mob/M in L)
 					if(istype(M, type))
-						if(!(M:sdisabilities & 4))
-							M << "<B>[src]</B>: [message]"
+						M:show_message("<B>[rname]</B>[alt_name]: [message]", 2)
 					else
-						M << "The human: [stars(message)]"
+						M:show_message("The human: [stars(message)]", 2)
 			for(var/obj/O in L)
 				spawn(0) if(O) O:hear_talk(usr, message)
 		for(var/mob/M in world)
 			if(M:stat > 1)
-				M << "<B>[src]</B> [stat > 1 ? "\[<I>dead</I> \]" : ""]: [message]"
+				M << "<B>[rname]</B>[alt_name] [stat > 1 ? "\[<I>dead</I> \]" : ""]: [message]"
 	else
-		src << "<B>[src]</B>: [message]"
+		src.show_message("<B>[rname]</B>[alt_name]: [message]", 2)
 /mob/human/verb/abandon_mob(msg as text)
 	if(!abandon_allowed) return
 	if(stat != 2 || !ticker)
@@ -2969,12 +3339,26 @@ var/shuttle_frozen = 0
 			if(!t1) t1 = wear_suit:icon_state
 			overlays += image(icon = 'mob.dmi', icon_state = "[t1][!lying ? null : "2"]", layer = MOB_LAYER)
 		wear_suit:screen_loc = "2,1"
-
+		if(istype(wear_suit, /obj/item/weapon/clothing/suit/straight_jacket))
+			if(handcuffed)
+				handcuffed:loc = loc
+				handcuffed:layer = initial(handcuffed:layer)
+				handcuffed = null
+			if(l_hand || r_hand)
+				var/h = hand
+				hand = 1
+				drop_item()
+				hand = 0
+				drop_item()
+				hand = h
 	if(wear_id)
-		name = wear_id:registered ? wear_id:registered : "Unknown"
+		if(wear_mask && !wear_mask:see_face || head && !head:see_face)
+			name = wear_id:registered ? wear_id:registered : "Unknown"
+		else if(wear_id:registered != rname) name = "[rname] (as [wear_id:registered])"
+		else name = "[rname]"
 		wear_id:screen_loc = "1,1"
 	else
-		name = rname
+		name = "[rname]"
 
 	if(l_store)
 		l_store:screen_loc = "4,1"
@@ -3018,36 +3402,37 @@ var/shuttle_frozen = 0
 	last_b_state = stat
 /mob/human/hand_p(mob/M)
 	if(M:a_intent == "hurt" && !istype(wear_mask, /obj/item/weapon/clothing/mask/muzzle))
-		if(prob(60) && health > 0)
+		if((prob(60) || ticker && ticker:mode == "monkey") && health > 0)
 			for(var/mob/O in view(src))
 				if(O:client && !O:blinded)
-					O << "\red<B>The monkey has bit [src]!</B>"
+					O:show_message("\red<B>The monkey has bit [src]!</B>", 1)
 			var/damage = rand(1, 3)
 			health -= damage
 			bruteloss += damage
+			if(ticker && ticker:mode == "monkey")
+				monkeyize()
 		else
 			for(var/mob/O in view(src))
 				if(O:client && !O:blinded)
-					O << "\red<B>The monkey has attempted to bite [src]!</B>"
+					O:show_message("\red<B>The monkey has attempted to bite [src]!</B>", 1)
 /mob/human/attack_paw(mob/M)
 	if(M:a_intent == "help")
 		sleeping = 0
 		resting = 0
 		for(var/mob/O in view(src))
-			if(O:client && !O:blinded)
-				O << "\blue The monkey shakes [src] trying to wake him up!"
+			O:show_message("\blue The monkey shakes [src] trying to wake him up!", 1)
 	else if(M:a_intent == "hurt" && !istype(wear_mask, /obj/item/weapon/clothing/mask/muzzle))
-		if(prob(60) && health > 0)
+		if((prob(60) || ticker && ticker:mode == "monkey") && health > 0)
 			for(var/mob/O in view(src))
-				if(O:client && !O:blinded)
-					O << "\red<B>The monkey has bit [src]!</B>"
+				O:show_message("\red<B>The monkey has bit [src]!</B>", 1)
 			var/damage = rand(1, 3)
 			health -= damage
 			bruteloss += damage
+			if(ticker && ticker:mode == "monkey")
+				monkeyize()
 		else
 			for(var/mob/O in view(src))
-				if(O:client && !O:blinded)
-					O << "\red<B>The monkey has attempted to bite [src]!</B>"
+				O:show_message("\red<B>The monkey has attempted to bite [src]!</B>", 1)
 
 
 
@@ -3062,8 +3447,7 @@ var/shuttle_frozen = 0
 			sleeping = 0
 			resting = 0
 			for(var/mob/O in view(src))
-				if(O:client && !O:blinded)
-					O << "\blue[M] shakes [src] trying to wake [src] up!"
+				O:show_message("\blue[M] shakes [src] trying to wake [src] up!", 1)
 		else if(health >= -75)
 			if(M:head && M:head:flags & 4 || (M:wear_mask && !(M:wear_mask:flags & 32) || (head && head:flags & 4 || wear_mask && !(wear_mask:flags & 32))))
 				M << "\blue<B>Remove that mask!</B>"
@@ -3079,8 +3463,7 @@ var/shuttle_frozen = 0
 	else if(M:a_intent == "hurt")
 		if(prob(50) && health > 0)
 			for(var/mob/O in view(src))
-				if(O:client && !O:blinded)
-					O << "\red<B>[M] has punched [src]!</B>"
+				O:show_message("\red<B>[M] has punched [src]!</B>", 1)
 			var/damage = rand(1, 5)
 			if(prob(15))
 				damage = rand(5, 9)
@@ -3088,37 +3471,31 @@ var/shuttle_frozen = 0
 					stunned = rand(10, 15)
 					spawn(0)
 						for(var/mob/O in view(src))
-							if(O:client && !O:blinded)
-								O << "\red<B>[M] has stunned [src]!</B>"
+							O:show_message("\red<B>[M] has stunned [src]!</B>", 1)
 			else if(prob(10))
 				damage = rand(5, 9)
 				if(weakened < 5)
 					weakened = rand(10, 15)
 					spawn(0)
 						for(var/mob/O in view(src))
-							if(O:client && !O:blinded)
-								O << "\red<B>[M] has weakened [src]!</B>"
+							O:show_message("\red<B>[M] has weakened [src]!</B>", 1)
 			health -= damage
 			bruteloss += damage
 		else
 			for(var/mob/O in view(src))
-				if(O:client && !O:blinded)
-					O << "\red<B>[M] has attempted to punch [src]!</B>"
+				O:show_message("\red<B>[M] has attempted to punch [src]!</B>", 1)
 	else if(!lying)
 		if(prob(25))
 			weakened = 2
 			for(var/mob/O in view(src))
-				if(O:client && !O:blinded)
-					O << "\red<B>[M] has pushed down [src]!</B>"
+				O:show_message("\red<B>[M] has pushed down [src]!</B>", 1)
 		else if(prob(35))
 			drop_item()
 			for(var/mob/O in view(src))
-				if(O:client && !O:blinded)
-					O << "\red<B>[M] has disarmed [src]!</B>"
+				O:show_message("\red<B>[M] has disarmed [src]!</B>", 1)
 		else
 			for(var/mob/O in view(src))
-				if(O:client && !O:blinded)
-					O << "\red<B>[M] has attempted to disarm [src]!</B>"
+				O:show_message("\red<B>[M] has attempted to disarm [src]!</B>", 1)
 
 /mob/human/Topic(href, href_list)
 	if(src == usr && !start)
@@ -3177,8 +3554,12 @@ var/shuttle_frozen = 0
 			need_gl = !need_gl
 		else if(findtext(href, "b_ep"))
 			be_epil = !be_epil
+		else if(findtext(href, "b_tur"))
+			be_tur = !be_tur
 		else if(findtext(href, "b_co"))
 			be_cough = !be_cough
+		else if(findtext(href, "b_stut"))
+			be_stut = !be_stut
 		else if(findtext(href, "save"))
 			var/F = new /savefile("players/[ckey].sav")
 			F["rname"] << rname
@@ -3198,7 +3579,9 @@ var/shuttle_frozen = 0
 			F["b_type"] << b_type
 			F["need_gl"] << need_gl
 			F["be_epil"] << be_epil
+			F["be_tur"] << be_tur
 			F["be_cough"] << be_cough
+			F["be_stut"] << be_stut
 		else if(findtext(href, "load"))
 			if(fexists("players/[ckey].sav"))
 				var/F = new /savefile("players/[ckey].sav")
@@ -3219,7 +3602,9 @@ var/shuttle_frozen = 0
 				F["b_type"] >> b_type
 				F["need_gl"] >> need_gl
 				F["be_epil"] >> be_epil
+				F["be_tur"] >> be_tur
 				F["be_cough"] >> be_cough
+				F["be_stut"] >> be_stut
 				if(!age) age = rand(20, 45)
 				if(!b_type) b_type = pick("A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-")
 		ShowChoices()
@@ -3227,7 +3612,7 @@ var/shuttle_frozen = 0
 		var/t1 = "window=[href_list["mach_close"]]"
 		machine = null
 		src << browse(null, t1)
-	if(href_list["item"] && (!usr.stat && (!usr.handcuffed && get_dist(src, usr) <= 1)))
+	if(href_list["item"] && (!usr.stat && (usr.canmove && (!usr.handcuffed && get_dist(src, usr) <= 1))))
 		var/O = new /obj/equip_e/human()
 		O:source = usr
 		O:target = src
@@ -3294,7 +3679,7 @@ var/shuttle_frozen = 0
 	if(item)
 		for(var/mob/O in view(src.target))
 			if(O:client && !O:blinded)
-				O << "\red<B>[source] is trying to put a [item] on [target]</B>"
+				O:show_message("\red<B>[source] is trying to put a [item] on [target]</B>", 1)
 	else
 		var/message
 		switch(place)
@@ -3310,8 +3695,7 @@ var/shuttle_frozen = 0
 				if(target:internal) message = "\red<B>[source] is trying to remove [target]'s internals</B>"
 				else message = "\red<B>[source] is trying to set on [target]'s internals.</B>"
 		for(var/mob/M in view(target))
-			if(M:client && !M:blinded)
-				M << message
+			M:show_message(message, 1)
 	spawn(30) done()
 /obj/equip_e/monkey/done()
 	if(!source || !target) return
@@ -3403,7 +3787,7 @@ var/shuttle_frozen = 0
 					target:internal = target:back
 					for(var/mob/M in view(target, 1))
 						if(M:client && !M:blinded)
-							M << "[target] is now running on internals."
+							M:show_message("[target] is now running on internals.", 1)
 	source:UpdateClothing()
 	target:UpdateClothing()
 	del(src)
@@ -3428,20 +3812,24 @@ var/shuttle_frozen = 0
 				if(!target:back) del(src)
 			if("syringe")
 				return
+			if("pill")
+				return
 			if("handcuff")
 				if(!target:handcuffed) del(src)
 			if("id")
 				if(!target:wear_id || !target:w_uniform) del(src)
 			if("internal")
 				if(!(istype(target:wear_mask, /obj/item/weapon/clothing/mask) && (istype(target:back, /obj/item/weapon/tank) && !target:internal)) && !target:internal) del(src)
-	if(item && place != "syringe")
-		for(var/mob/O in view(src.target))
-			if(O:client && !O:blinded)
-				O << "\red<B>[source] is trying to put a [item] on [target]</B>"
+	var/L = list("syringe", "pill")
+	if(item && !L:Find(place))
+		for(var/mob/O in view(target))
+			O:show_message("\red<B>[source] is trying to put a [item] on [target]</B>", 1)
 	else if(place == "syringe")
 		for(var/mob/O in view(src.target))
-			if(O:client && !O:blinded)
-				O << "\red<B>[source] is trying to inject [target]!</B>"
+			O:show_message("\red<B>[source] is trying to inject [target]!</B>", 1)
+	else if(place == "pill")
+		for(var/mob/O in view(src.target))
+			O:show_message("\red<B>[source] is trying to force [target] to swallow [item]!</B>", 1)
 	else
 		var/message
 		switch(place)
@@ -3482,8 +3870,7 @@ var/shuttle_frozen = 0
 				if(target:internal) message = "\red<B>[source] is trying to remove [target]'s internals</B>"
 				else message = "\red<B>[source] is trying to set on [target]'s internals.</B>"
 		for(var/mob/M in view(target))
-			if(M:client && !M:blinded)
-				M << message
+			M:show_message(message, 1)
 	spawn(30) done()
 /obj/equip_e/human/done()
 	if(!source || !target) return
@@ -3598,6 +3985,8 @@ var/shuttle_frozen = 0
 				target:shoes = item
 				item:loc = target
 		if("l_hand")
+			if(istype(target, /obj/item/weapon/clothing/suit/straight_jacket))
+				del(src)
 			if(target:l_hand)
 				var/W = target:l_hand
 				target:u_equip(W)
@@ -3613,6 +4002,8 @@ var/shuttle_frozen = 0
 				target:l_hand = item
 				item:loc = target
 		if("r_hand")
+			if(istype(target, /obj/item/weapon/clothing/suit/straight_jacket))
+				del(src)
 			if(target:r_hand)
 				var/W = target:r_hand
 				target:u_equip(W)
@@ -3734,8 +4125,7 @@ var/shuttle_frozen = 0
 					target:oxyloss -= 5
 				target:rejuv += 10
 				for(var/mob/O in view(source))
-					if(O:client && !O:blinded)
-						O << "\red[source] performs CPR on [target]!"
+					O:show_message("\red[source] performs CPR on [target]!", 1)
 				source << "\red Repeat every 7 seconds AT LEAST."
 		if("syringe")
 			var/S = item
@@ -3744,9 +4134,17 @@ var/shuttle_frozen = 0
 			S:s_time = world.time
 			var/a = S:inject(target)
 			for(var/mob/O in view(source))
-				if(O:client && !O:blinded)
-					O << "\red[source] injects [target] with the syringe!"
+				O:show_message("\red[source] injects [target] with the syringe!", 1)
 			source << "\red You inject [a] units into [target]. The syringe contains [S:chem:contains()] units."
+		if("pill")
+			var/S = item
+			if(!istype(S, /obj/item/weapon/m_pill)) del(src)
+			if(S:s_time >= world.time + 30) del(src)
+			S:s_time = world.time
+			var/a = S:name
+			S:ingest(target)
+			for(var/mob/O in view(source))
+				O:show_message("\red[source] forces [target] to swallow [a]!", 1)
 		if("pockets")
 			if(target:l_store)
 				var/W = target:l_store
@@ -3773,8 +4171,7 @@ var/shuttle_frozen = 0
 				else if(istype(target:back, /obj/item/weapon/tank))
 					target:internal = target:back
 					for(var/mob/M in view(target, 1))
-						if(M:client && !M:blinded)
-							M << "[target] is now running on internals."
+						M:show_message("[target] is now running on internals.", 1)
 	source:UpdateClothing()
 	target:UpdateClothing()
 	del(src)
@@ -3784,6 +4181,9 @@ var/shuttle_frozen = 0
 	if(holder)
 		holder:update()
 /client/New()
+	if(banned:Find(ckey))
+		del(src)
+		return
 	world << "<B>[src] has logged in!</B>"
 	..()
 	spawn(50)
@@ -3809,6 +4209,9 @@ var/shuttle_frozen = 0
 			if(holder)
 				src.verbs += /client/proc/show_panel
 /client/Del()
+	if(banned:Find(ckey))
+		..()
+		return
 	world << "<B>[src] has logged out!</B>"
 	..()
 	del(holder)

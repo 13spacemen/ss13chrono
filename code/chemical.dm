@@ -63,8 +63,9 @@
 		ch_cou -= t_c
 
 		if(t_t)
-			M:health -= t_t * 4
-			M:toxloss += t_t * 4
+			M:plasma += t_t * 6
+
+
 		if(t_a)
 			spawn(6)
 				if(M:health >= 0)
@@ -74,6 +75,7 @@
 					else
 						M:health += t_a * 4
 						M:toxloss -= t_a * 4
+				M:antitoxs += t_a * 180
 		if(t_s)
 			M:paralysis += t_s * 12
 			M:stat = 1
@@ -89,6 +91,64 @@
 			M:r_epil += t_e * 60
 		if(t_c)
 			M:r_ch_cou += t_c * 60
+		return amount
+	else return 0
+/obj/substance/chemical/proc/dropper_mob(mob/M, amount)
+	if(!ismob(M)) return
+	if(contains() > 0)
+		var/t1 = contains()
+		if(t1 <= 0) return 0
+		if(amount > t1) amount = t1
+
+
+
+
+
+
+
+		var/t_t = l_plas * amount / contains()
+		var/t_a = pl_coag * amount / contains()
+		var/t_r = rejuv * amount / contains()
+		var/t_s = s_tox * amount / contains()
+		var/t_e = epil * amount / contains()
+		var/t_c = ch_cou * amount / contains()
+
+		l_plas -= t_t
+		pl_coag -= t_a
+		rejuv -= t_r
+		s_tox -= t_s
+		epil -= t_e
+		ch_cou -= t_c
+
+		if(t_t)
+			M:eye_stat += t_t * 5
+			M:eye_blurry += t_t * 3
+		if(t_a)
+			M:eye_stat -= t_a * 2
+			M:eye_stat = max(0, M:eye_stat)
+		if(t_s)
+			M:eye_blind += t_s * 10
+			M:eye_blurry += t_s * 15
+		if(t_r)
+			M:eye_stat -= t_r * 5
+			M:eye_blurry += t_r * 5
+			M:eye_stat = max(0, M:eye_stat)
+		if(t_e)
+			M:eye_blind += t_e * 5
+			M:eye_stat += t_e * 2
+			M:eye_blurry += t_e * 20
+		if(t_c)
+			M:eye_blind += t_c * 2
+			M:eye_stat += t_c * 3
+			M:eye_blurry += t_c * 20
+		if(M:eye_stat >= 20)
+			M << "\red Your eyes start to burn badly!"
+			M:disabilities |= 1
+			if(prob(M:eye_stat - 20 + 1))
+				M << "\red You go blind!"
+				M:sdisabilities |= 1
+		else
+			M:disabilities &= 65534
 		return amount
 	else return 0
 /obj/substance/chemical/proc/transfer_from(obj/B, t1)
@@ -132,20 +192,21 @@
 	turf_add(T, co2 + oxygen + plasma)
 
 /obj/substance/gas
-	var/temperature = 60
+	var/temperature = 10
 	var/co2 = 0
+	var/n2 = 0
 	var/oxygen = 0
 	var/plasma = 0
 	var/sl_gas = 0
 	var/maximum = -1
 /obj/substance/gas/proc/tot_gas()
-	return co2 + oxygen + plasma + sl_gas
+	return co2 + oxygen + plasma + sl_gas + n2
 /obj/substance/gas/proc/transfer_from(obj/target, amount)
 	if(!istype(target, /obj/substance/gas) || !amount) return
-	var/t1 = target:co2 + target:oxygen + target:plasma + target:sl_gas
+	var/t1 = target:co2 + target:oxygen + target:plasma + target:sl_gas + target:n2
 	if(!t1) return
 	if(amount > t1) amount = t1
-	var/t2 = co2 + oxygen + plasma + sl_gas
+	var/t2 = co2 + oxygen + plasma + sl_gas + n2
 	if(amount < 0)
 		amount = t1
 	if(maximum > 0 && maximum - t2 < amount)
@@ -163,6 +224,7 @@
 	var/t_pla = amount * target:plasma / t1
 	var/t_co2 = amount * target:co2 / t1
 	var/t_sl_gas = amount * target:sl_gas / t1
+	var/t_n2 = amount * target:n2 / t1
 
 	var/t3 = t1 + t2
 	var/t4 = t2 * temperature
@@ -173,27 +235,30 @@
 	oxygen += t_oxy
 	plasma += t_pla
 	sl_gas += t_sl_gas
+	n2 += t_n2
 
 	target:oxygen -= t_oxy
 	target:co2 -= t_co2
 	target:plasma -= t_pla
 	target:sl_gas -= t_sl_gas
+	target:n2 -= t_n2
 /obj/substance/gas/proc/clear()
 	oxygen = 0
 	plasma = 0
 	co2 = 0
 	sl_gas = 0
+	n2 = 0
 /obj/substance/gas/proc/has_gas()
-	return co2 + oxygen + plasma + sl_gas > 0
+	return co2 + oxygen + plasma + sl_gas + n2 > 0
 
 /obj/substance/gas/proc/turf_add(turf/target, amount)
-	if(!istype(target, /turf) || !amount) return
+	if(!istype(target, /turf) && !istype(target, /obj/move) || !amount) return
 	if(locate(/obj/move) in target)
 		target = locate(/obj/move) in target
 
-	var/t2 = co2 + oxygen + plasma + sl_gas
+	var/t2 = co2 + oxygen + plasma + sl_gas + n2
 	if(amount < 0)
-		amount = plasma + oxygen + co2 + sl_gas
+		amount = plasma + oxygen + co2 + sl_gas + n2
 
 	if(!t2) return
 
@@ -201,58 +266,95 @@
 	var/t_pla = amount * plasma / t2
 	var/t_co2 = amount * co2 / t2
 	var/t_sl_gas = amount * sl_gas / t2
+	var/t_n2 = amount * n2 / t2
 
 	co2 -= t_co2
 	oxygen -= t_oxy
 	plasma -= t_pla
 	sl_gas -= t_sl_gas
+	n2 -= t_n2
 
 	target:oxygen += t_oxy
 	target:co2 += t_co2
 	target:poison += t_pla
 	target:sl_gas += t_sl_gas
+	target:n2 += t_n2
 
+	target:heat += amount * (temperature - -254.7)
 	target:res_vars()
 
 /obj/substance/gas/proc/turf_take(turf/target, amount)
-	if(!istype(target, /turf) || !amount) return
+	if(!istype(target, /turf) && !istype(target, /obj/move) || !amount) return
 	if(locate(/obj/move) in target)
 		target = locate(/obj/move) in target
-	var/t1 = target:co2 + target:oxygen + target:poison + target:sl_gas
+	var/t1 = target:co2 + target:oxygen + target:poison + target:sl_gas + target:n2
 	if(!t1) return
-	var/t2 = co2 + oxygen + plasma + sl_gas
+	var/t2 = co2 + oxygen + plasma + sl_gas + n2
 	if(amount > 0)
 		if(maximum > 0 && maximum - t2 < amount)
 			amount = maximum - t2
 	else
-		amount = plasma + oxygen + co2 + sl_gas
+		amount = plasma + oxygen + co2 + sl_gas + n2
 	if(amount > t1) amount = t1
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+	var/turf_total = target:poison + target:oxygen + target:co2 + target:sl_gas + target:n2
+	var/heat_gain = turf_total ? amount / turf_total * target:heat : null
+	var/temp_gain = target:heat / turf_total + -254.7
 
 	var/t_oxy = amount * target:oxygen / t1
 	var/t_pla = amount * target:poison / t1
 	var/t_co2 = amount * target:co2 / t1
 	var/t_sl_gas = amount * target:sl_gas / t1
+	var/t_n2 = amount * target:n2 / t1
 
 	var/t3 = t1 + t2
 	var/t4 = t2 * temperature
-	var/t5 = t1 * 60
+	var/t5 = t1 * temp_gain
 	if(t3 > 0) temperature = (t4 + t5) / t3
+	else temperature = 0
 
 	co2 += t_co2
 	oxygen += t_oxy
 	plasma += t_pla
 	sl_gas += t_sl_gas
+	n2 += t_n2
 
 	target:oxygen -= t_oxy
 	target:co2 -= t_co2
 	target:poison -= t_pla
 	target:sl_gas -= t_sl_gas
+	target:n2 -= t_n2
 
+	target:heat -= heat_gain
 	target:res_vars()
 /obj/substance/gas/proc/extract_toxs(turf/target)
-	if(!istype(target, /turf)) return
+	if(!istype(target, /turf) && !istype(target, /obj/move)) return
 	if(locate(/obj/move) in target)
 		target = locate(/obj/move) in target
+
+	var/turf_total = target:poison + target:oxygen + target:co2 + target:sl_gas + target:n2
+	var/air_total = target:poison + target:co2 + target:sl_gas
+	var/heat_gain = turf_total ? air_total / turf_total * target:heat : null
+	var/temp_gain = target:heat / turf_total + -254.7
 
 	co2 += target:co2
 	plasma += target:poison
@@ -262,11 +364,18 @@
 	target:poison = 0
 	target:sl_gas = 0
 
+	var/t3 = turf_total + air_total
+	var/t4 = turf_total * temperature
+	var/t5 = air_total * temp_gain
+	if(t3 > 0) temperature = (t4 + t5) / t3
+	else temperature = 0
+
+	target:heat -= heat_gain
 	target:res_vars()
 /obj/substance/gas/proc/merge_into(obj/target)
 	if(!istype(target, /obj/substance/gas)) return
 
-	var/amount = co2 + oxygen + plasma + sl_gas + target:co2 + target:oxygen + target:plasma + target:sl_gas
+	var/amount = co2 + oxygen + plasma + sl_gas + n2 + target:co2 + target:oxygen + target:plasma + target:sl_gas + target:n2
 	var/t1 = (co2 + oxygen + plasma + sl_gas) * temperature
 	var/t2 = (target:co2 + target:oxygen + target:plasma + target:sl_gas) * target:temperature
 	if(amount > 0) temperature = (t1 + t2) / amount
@@ -275,8 +384,10 @@
 	oxygen += target:oxygen
 	plasma += target:plasma
 	sl_gas += target:sl_gas
+	n2 += target:n2
 
 	target:oxygen = 0
 	target:plasma = 0
 	target:co2 = 0
 	target:sl_gas = 0
+	target:n2 = 0

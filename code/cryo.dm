@@ -212,7 +212,7 @@ Important Notes:<BR>
 	user << browse("<HEAD><TITLE>Medical Records</TITLE></HEAD><TT>[dat]</TT>", "window=med_rec")
 /obj/machinery/computer/med_data/Topic(href, href_list)
 	if(!data_core:medical:Find(active)) active = null
-	if(usr.stat || usr.handcuffed) return
+	if(usr.stat || usr.restrained()) return
 	if(usr.contents:Find(src) || get_dist(src, usr) <= 1 && istype(loc, /turf))
 		usr.machine = src
 		if(href_list["temp"])
@@ -261,11 +261,11 @@ Important Notes:<BR>
 				switch(href_list["field"])
 					if("name")
 						var/t1 = input("Please input name:", "Med. records", active:fields["name"]) as text
-						if(!t1 || (!authenticated || (usr.stat || (usr.handcuffed || (get_dist(src, usr) > 1 || active != a))))) return
+						if(!t1 || (!authenticated || (usr.stat || (usr.restrained() || (get_dist(src, usr) > 1 || active != a))))) return
 						active:fields["name"] = t1
 					if("id")
 						var/t1 = input("Please input id code:", "Med. records", active:fields["id"]) as text
-						if(!t1 || (!authenticated || (usr.stat || (usr.handcuffed || (get_dist(src, usr) > 1 || active != a))))) return
+						if(!t1 || (!authenticated || (usr.stat || (usr.restrained() || (get_dist(src, usr) > 1 || active != a))))) return
 						active:fields["id"] = t1
 					if("sex")
 						if(active:fields["sex"] == "Male")
@@ -274,43 +274,43 @@ Important Notes:<BR>
 							active:fields["sex"] = "Male"
 					if("age")
 						var/t1 = input("Please input age:", "Med. records", active:fields["age"]) as text
-						if(!t1 || (!authenticated || (usr.stat || (usr.handcuffed || (get_dist(src, usr) > 1 || active != a))))) return
+						if(!t1 || (!authenticated || (usr.stat || (usr.restrained() || (get_dist(src, usr) > 1 || active != a))))) return
 						active:fields["age"] = t1
 					if("mi_dis")
 						var/t1 = input("Please input minor disabilities list:", "Med. records", active:fields["mi_dis"]) as text
-						if(!t1 || (!authenticated || (usr.stat || (usr.handcuffed || (get_dist(src, usr) > 1 || active != a))))) return
+						if(!t1 || (!authenticated || (usr.stat || (usr.restrained() || (get_dist(src, usr) > 1 || active != a))))) return
 						active:fields["mi_dis"] = t1
 					if("mi_dis_d")
 						var/t1 = input("Please summarize minor dis.:", "Med. records", active:fields["mi_dis_d"]) as message
-						if(!t1 || (!authenticated || (usr.stat || (usr.handcuffed || (get_dist(src, usr) > 1 || active != a))))) return
+						if(!t1 || (!authenticated || (usr.stat || (usr.restrained() || (get_dist(src, usr) > 1 || active != a))))) return
 						active:fields["mi_dis_d"] = t1
 					if("ma_dis")
 						var/t1 = input("Please input major diabilities list:", "Med. records", active:fields["ma_dis"]) as text
-						if(!t1 || (!authenticated || (usr.stat || (usr.handcuffed || (get_dist(src, usr) > 1 || active != a))))) return
+						if(!t1 || (!authenticated || (usr.stat || (usr.restrained() || (get_dist(src, usr) > 1 || active != a))))) return
 						active:fields["ma_dis"] = t1
 					if("ma_dis_d")
 						var/t1 = input("Please summarize major dis.:", "Med. records", active:fields["ma_dis_d"]) as message
-						if(!t1 || (!authenticated || (usr.stat || (usr.handcuffed || (get_dist(src, usr) > 1 || active != a))))) return
+						if(!t1 || (!authenticated || (usr.stat || (usr.restrained() || (get_dist(src, usr) > 1 || active != a))))) return
 						active:fields["ma_dis_d"] = t1
 					if("alg")
 						var/t1 = input("Please state allergies:", "Med. records", active:fields["alg"]) as text
-						if(!t1 || (!authenticated || (usr.stat || (usr.handcuffed || (get_dist(src, usr) > 1 || active != a))))) return
+						if(!t1 || (!authenticated || (usr.stat || (usr.restrained() || (get_dist(src, usr) > 1 || active != a))))) return
 						active:fields["alg"] = t1
 					if("alg_d")
 						var/t1 = input("Please summarize allergies:", "Med. records", active:fields["alg_d"]) as message
-						if(!t1 || (!authenticated || (usr.stat || (usr.handcuffed || (get_dist(src, usr) > 1 || active != a))))) return
+						if(!t1 || (!authenticated || (usr.stat || (usr.restrained() || (get_dist(src, usr) > 1 || active != a))))) return
 						active:fields["alg_d"] = t1
 					if("cdi")
 						var/t1 = input("Please state diseases:", "Med. records", active:fields["cdi"]) as text
-						if(!t1 || (!authenticated || (usr.stat || (usr.handcuffed || (get_dist(src, usr) > 1 || active != a))))) return
+						if(!t1 || (!authenticated || (usr.stat || (usr.restrained() || (get_dist(src, usr) > 1 || active != a))))) return
 						active:fields["cdi"] = t1
 					if("cdi_d")
 						var/t1 = input("Please summarize diseases:", "Med. records", active:fields["cdi_d"]) as message
-						if(!t1 || (!authenticated || (usr.stat || (usr.handcuffed || (get_dist(src, usr) > 1 || active != a))))) return
+						if(!t1 || (!authenticated || (usr.stat || (usr.restrained() || (get_dist(src, usr) > 1 || active != a))))) return
 						active:fields["cdi_d"] = t1
 					if("notes")
 						var/t1 = input("Please summarize notes:", "Med. records", active:fields["notes"]) as message
-						if(!t1 || (!authenticated || (usr.stat || (usr.handcuffed || (get_dist(src, usr) > 1 || active != a))))) return
+						if(!t1 || (!authenticated || (usr.stat || (usr.restrained() || (get_dist(src, usr) > 1 || active != a))))) return
 						active:fields["notes"] = t1
 					if("p_stat")
 						temp = {"<B>Physical Condition:</B><BR>
@@ -396,7 +396,7 @@ Important Notes:<BR>
 				if(!istype(active, /datum/data/record)) return
 				var/datum/data/record/a = active
 				var/t1 = input("Add Comment:", "Med. records") as message
-				if(!t1 || (!authenticated || (usr.stat || (usr.handcuffed || (get_dist(src, usr) > 1 || active != a))))) return
+				if(!t1 || (!authenticated || (usr.stat || (usr.restrained() || (get_dist(src, usr) > 1 || active != a))))) return
 				var/counter = 1
 				while(active:fields["com_[counter]"])
 					counter++
@@ -406,7 +406,7 @@ Important Notes:<BR>
 					active:fields["com_[href_list["del_c"]]"] = "<B>Deleted</B>"
 			else if(href_list["search"])
 				var/t1 = input("Search String: (Name or ID)", "Med. records") as text
-				if(!t1 || (usr.stat || (!authenticated || (usr.handcuffed || get_dist(src, usr) > 1)))) return
+				if(!t1 || (usr.stat || (!authenticated || (usr.restrained() || get_dist(src, usr) > 1)))) return
 				active = null
 				t1 = lowertext(t1)
 				for(var/datum/data/record/R in data_core:medical)
@@ -499,7 +499,7 @@ Important Notes:<BR>
 		dat += "<BR><BR><A href='?src=\ref[user];mach_close=sleeper'>Close</A>"
 		user << browse(dat, "window=sleeper;size=400x500")
 /obj/machinery/computer/sleep_console/Topic(href, href_list)
-	if(usr.stat || usr.handcuffed) return
+	if(usr.stat || usr.restrained()) return
 	if(usr.contents:Find(src) || get_dist(src, usr) <= 1 && istype(loc, /turf))
 		usr.machine = src
 		if(href_list["rejuv"])
@@ -714,7 +714,7 @@ Important Notes:<BR>
 	if(!istype(usr, /mob/human))
 		usr << "\red You don't have the dexterity to do this!"
 		return
-	if(usr.stat || usr.handcuffed) return
+	if(usr.stat || usr.restrained()) return
 	if(usr.contents:Find(src) || get_dist(src, usr) <= 1 && istype(loc, /turf))
 		usr.machine = src
 		if(href_list["cp"])
@@ -774,7 +774,7 @@ Important Notes:<BR>
 		else u_cool = 0
 	if(u_cool)
 		temperature = max(-100, temperature - u_cool * 5)
-	temperature = min(temperature + 5, 60)
+	temperature = min(temperature + 5, 10)
 	if(transfer)
 		var/u_oxy = 0
 		var/u_pla = 0

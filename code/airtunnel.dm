@@ -2,6 +2,21 @@
 
 /turf/station
 	intact = 1
+/turf/station/airtunnel/attack_hand(mob/user)
+	if(!user:canmove || (user:restrained() || !user:pulling)) return
+	if(user:pulling:anchored) return
+	if(user:pulling:loc != user:loc && get_dist(user, user:pulling) > 1) return
+
+
+
+	if(ismob(user:pulling))
+		var/M = user:pulling
+		var/t = M:pulling
+		M:pulling = null
+		step(user:pulling, get_dir(user:pulling:loc, src))
+		M:pulling = t
+	else
+		step(user:pulling, get_dir(user:pulling:loc, src))
 /turf/station/airtunnel/ex_act(severity)
 	switch(severity)
 		if(1)
@@ -20,12 +35,14 @@
 	if(istype(S, /obj/machinery/atmoalter/siphs))
 		S:loc = src
 		S = null
+	..()
 /turf/station/airtunnel/floor/var/S
 /turf/station/airtunnel/floor/deactivate()
 	S = locate(/obj/machinery/atmoalter/siphs/fullairsiphon/air_vent) in src
 	if(!S) S = locate(/obj/machinery/atmoalter/siphs/scrubbers/air_filter) in src
 	if(S)
 		S:loc = null
+	..()
 /turf/station/airtunnel/floor
 	icon_state = "floor"
 	updatecell = 1
@@ -75,15 +92,18 @@
 	if(istype(W, /obj/item/weapon/wirecutters))
 		status = !status
 		if(!status)
-			view(user) << "\red[user] has deactivated [src]!"
+			for(var/mob/O in view(user))
+				O:show_message("\red[user] has deactivated [src]!", 1)
 			icon_state = "camera1"
 		else
-			view(user) << "\red[user] has reactivated [src]!"
+			for(var/mob/O in view(user))
+				O:show_message("\red[user] has reactivated [src]!", 1)
 			icon_state = "camera"
 /obj/machinery/sec_lock
 	name = "Security Pad"
 	icon_state = "sec_lock"
 	var/obj/item/weapon/card/id/scan
+	var/a_type = 0
 	icon = 'stationobjs.dmi'
 	anchored = 1
 /obj/machinery/sec_lock/attack_hand(mob/user)
@@ -98,11 +118,28 @@ Keycard: [scan ? "<A href='?src=\ref[src];card=1'>[scan:name]</A>" : "<A href='?
 		user << browse(dat, "window=sec_lock")
 /obj/machinery/sec_lock/attackby(nothing, mob/user)
 	return attack_hand(user)
+/obj/machinery/sec_lock
+	var/obj/machinery/door/d1; var/obj/machinery/door/d2
+/obj/machinery/sec_lock/New()
+	..()
+	spawn(2)
+		if(a_type == 1)
+			d2 = locate(/obj/machinery/door) in locate(x - 2, y - 1, z)
+			d1 = locate(/obj/machinery/door) in get_step(src, SOUTHWEST)
+		else if(a_type == 2)
+			d2 = locate(/obj/machinery/door) in locate(x - 2, y + 1, z)
+			d1 = locate(/obj/machinery/door) in get_step(src, NORTHWEST)
+		else
+			d1 = locate(/obj/machinery/door) in get_step(src, SOUTH)
+			d2 = locate(/obj/machinery/door) in get_step(src, SOUTHEAST)
 /obj/machinery/sec_lock/Topic(href, href_list)
 	if(!istype(usr, /mob/human))
 		usr << "\red You don't have the dexterity to do this!"
 		return
-	if(usr.stat || usr.handcuffed) return
+	if(usr.stat || usr.restrained()) return
+	if(!d1 || !d2)
+		usr << "\red Error: Cannot interface with door security!"
+		return
 	if(usr.contents:Find(src) || get_dist(src, usr) <= 1 && istype(loc, /turf))
 		usr.machine = src
 		if(href_list["card"])
@@ -117,41 +154,35 @@ Keycard: [scan ? "<A href='?src=\ref[src];card=1'>[scan:name]</A>" : "<A href='?
 					scan = I
 		if(href_list["door1"])
 			if(scan)
-				var/L = list("Security Officer", "Head of Personnel", "Captain")
+				var/L = list("Prison Security", "Prison Warden", "Security Officer", "Head of Personnel", "Captain")
 				if(L:Find(scan:assignment) || scan:lab_access > 4 && scan:access_level > 4)
-					var/obj/machinery/door/d1 = locate(/obj/machinery/door) in get_step(src, SOUTH)
 					if(d1:density) spawn(0) d1:open()
 					else spawn(0) d1:close()
 		if(href_list["door2"])
 			if(scan)
-				var/L = list("Security Officer", "Head of Personnel", "Captain")
+				var/L = list("Prison Security", "Prison Warden", "Security Officer", "Head of Personnel", "Captain")
 				if(L:Find(scan:assignment) || scan:lab_access > 4 && scan:access_level > 4)
-					var/obj/machinery/door/d1 = locate(/obj/machinery/door) in get_step(src, SOUTHEAST)
-					if(d1:density) spawn(0) d1:open()
-					else spawn(0) d1:close()
+					if(d2:density) spawn(0) d2:open()
+					else spawn(0) d2:close()
 		if(href_list["em_cl"])
 			if(scan)
-				var/L = list("Security Officer", "Head of Personnel", "Captain")
+				var/L = list("Prison Security", "Prison Warden", "Security Officer", "Head of Personnel", "Captain")
 				if(L:Find(scan:assignment) || scan:lab_access > 4 && scan:access_level > 4)
 					spawn(0)
-						var/obj/machinery/door/d1 = locate(/obj/machinery/door) in get_step(src, SOUTH)
 						if(!d1:density) d1:close()
 					sleep(1)
 					spawn(0)
-						var/obj/machinery/door/d2 = locate(/obj/machinery/door) in get_step(src, SOUTHEAST)
 						if(!d2:density) d2:close()
 		if(href_list["em_op"])
 			if(scan)
-				var/L = list("Security Officer", "Head of Personnel", "Captain")
+				var/L = list("Prison Security", "Prison Warden", "Security Officer", "Head of Personnel", "Captain")
 				if(L:Find(scan:assignment) || scan:lab_access > 4 && scan:access_level > 4)
 					spawn(0)
-						var/obj/machinery/door/d1 = locate(/obj/machinery/door) in get_step(src, SOUTH)
 						if(d1:density) d1:open()
 					sleep(1)
 					spawn(0)
-						var/obj/machinery/door/d2 = locate(/obj/machinery/door) in get_step(src, SOUTHEAST)
 						if(d2:density) d2:open()
-		for(var/mob/M in loc)
+		for(var/mob/M in src.loc)
 			if(M:client && M:machine == src)
 				spawn(0) attack_hand(M)
 
@@ -221,7 +252,7 @@ Keycard: [scan ? "<A href='?src=\ref[src];card=1'>[scan:name]</A>" : "<A href='?
 	density = 1
 /obj/machinery/computer/airtunnel/primary/verb/toggletunnel()
 	set src in oview(1)
-	if(usr.stat || (usr.handcuffed || (usr.stunned || usr.weakened))) return
+	if(usr.stat || (usr.restrained() || (usr.stunned || usr.weakened))) return
 	status = !status
 	if(status)
 		for(var/turf/station/airtunnel/at in world)

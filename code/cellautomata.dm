@@ -3,12 +3,11 @@
 /atom/verb/point()
 	set src in oview()
 	if(!usr) return
-	if(usr.stat == 0 && !usr.handcuffed)
+	if(usr.stat == 0 && !usr.restrained())
 		var/P = new /obj/point(isturf(src) ? src : loc)
 		spawn(20) del(P)
 		for(var/mob/M in view(usr))
-			if(!M:blinded)
-				M << "<B>[usr]</B> points to [src]"
+			M:show_message("<B>[usr]</B> points to [src]", 1)
 /atom/movable/Bump(A as mob|obj|turf|area, yes)
 	spawn(0) if(A && yes) A:Bumped(src)
 	..()
@@ -99,6 +98,8 @@ var/admins = list()
 	var/obj/admins/holder
 	var/listen_ooc = 1
 /obj/admins/Topic(href, href_list)
+	if(usr != owner)
+		world << "\blue[usr] has attempted to overridfe the admin panel!"
 	if(href_list["boot"])
 		if(rank in list("Moderator", "Supervisor", "Administrator", "Major Administrator", "Primary Administrator"))
 			var/dat = "<B>Boot Player:</B><HR>"
@@ -317,7 +318,7 @@ var/admins = list()
 				timing = 0
 	spawn(0) new /obj/meteor(pick(block(locate(world.maxx, 1, 1), locate(world.maxx, world.maxy, 1))))
 	if(prob(50)) spawn(0) new /obj/meteor/small(pick(block(locate(world.maxx, 1, 1), locate(world.maxx, world.maxy, 1))))
-	if(timeleft <= 0 && timing) timeup()
+	if(timeleft <= 0 && (timing && !prison_entered)) timeup()
 	else spawn(10) if(processing) meteor_process()
 /datum/control/gameticker/proc/extend_process()
 	if(!shuttle_frozen)
@@ -331,7 +332,7 @@ var/admins = list()
 	if(prob(2))
 		spawn(0) new /obj/meteor(pick(block(locate(world.maxx, 1, 1), locate(world.maxx, world.maxy, 1))))
 		if(prob(10)) spawn(0) new /obj/meteor/small(pick(block(locate(world.maxx, 1, 1), locate(world.maxx, world.maxy, 1))))
-	if(timeleft <= 0 && timing) timeup()
+	if(timeleft <= 0 && (timing && !prison_entered)) timeup()
 	else spawn(10) if(processing) extend_process()
 
 /datum/control/gameticker/process()
@@ -339,12 +340,16 @@ var/admins = list()
 	mode = master_mode
 	switch(mode)
 		if("secret")
-			mode = pick("traitor", "meteor", "extended")
+			mode = pick("traitor", "meteor", "extended", "traitor", "meteor", "extended", "monkey")
 			world << "<B>The current game mode is - Secret!</B>"
 			world << "<B>The game will pick between meteor attack, traitor mode, or no mode!</B>"
 		if("traitor")
 			world << "<B>The current game mode is - Traitor!</B>"
 			world << "<B>There is a traitor among the researchers. You can't let him escape alone!</B>"
+		if("monkey")
+			world << "<B>The current game mode is - Monkey!</B>"
+			world << "<B>Some of your crew memebers have been infected by a devastating virus!</B>"
+			world << "<B>Escape on the shuttle but the humans have precedence!</B>"
 		if("extended")
 			world << "<B>The current game mode is - Extended Role-Playing!</B>"
 			world << "<B>Just have fun and role-play!</B>"
@@ -496,6 +501,7 @@ var/admins = list()
 					if(prob(25)) t1 = target:name
 					else t1 = " the [data_core:manifest["[target:name]"]]"
 					killer << "<B>You are the traitor!</B> You must assassinate [t1] and then escape."
+					killer << "<B>You don't have to be the lone survivor. Just don't get caught. Just escape!</B>"
 			mobs += killer
 
 			spawn(0) extend_process()
@@ -507,6 +513,21 @@ var/admins = list()
 
 
 			spawn(0) extend_process()
+		if("monkey")
+			spawn(50)
+				var/mobs = list()
+				for(var/mob/human/M in world)
+					if(M:client && M:start)
+						mobs += M
+				if(mobs:len > 3)
+					var/amount = round(mobs:len / 3)
+					amount = min(3, amount)
+					while(amount > 0)
+						var/H = pick(mobs)
+						H:monkeyize()
+						mobs -= H
+						amount--
+			spawn(0) extend_process()
 	for(var/obj/start/S in world)
 		del(S)
 /datum/control/gameticker/proc/timeup()
@@ -515,9 +536,22 @@ var/admins = list()
 		world << "<B>The emergency shuttle has entered the station! You have 3 minutes to enter the shuttle.</B>"
 		for(var/T as turf in A)
 			if(T:z == 10)
-				new T:type(locate(T:x, T:y, 1))
 				for(var/atom/movable/AM in T)
 					AM:z = 1
+				var/U = locate(T:x, T:y, 10)
+				U:oxygen = T:oxygen
+				U:oldoxy = T:oldoxy
+				U:tmpoxy = T:tmpoxy
+
+				U:poison = T:poison
+				U:oldpoison = T:oldpoison
+				U:tmppoison = T:tmppoison
+
+				U:co2 = T:co2
+				U:oldco2 = T:oldco2
+				U:tmpco2 = T:tmpco2
+
+				del(T)
 		timeleft = 1800
 		shuttle_entered = 1
 		switch(mode)
@@ -558,6 +592,26 @@ var/admins = list()
 					world << "<B>The objective was to escape alone on the shuttle.</B>"
 				if("asassinate")
 					world << "<B>The objective was to assassinate [target] and escape.</B>"
+		else if(mode == "monkey")
+			var/monkeywin = 1
+			for(var/mob/human/M in world)
+				if(M:stat != 2)
+					var/T = M:loc
+					if(istype(T, /turf))
+						if(T in A)
+							monkeywin = 0
+			if(monkeywin)
+				monkeywin = 0
+				for(var/mob/monkey/M in world)
+					if(M:stat != 2)
+						var/T = M:loc
+						if(istype(T, /turf))
+							if(T in A)
+								monkeywin = 1
+			if(monkeywin)
+				world << "<B>The monkies have won!</B>"
+			else
+				world << "<B>The Research Staff has stopped he monkey invasion!</B>"
 		else if(mode == "extended")
 			var/L = list()
 			for(var/mob/M in world)
@@ -634,6 +688,11 @@ var/admins = list()
 /datum/control/cellular/process()
 	set background = 1
 	label1
+	if(!ticker)
+		for(var/mob/M in world)
+			spawn(0) M:UpdateClothing()
+		sleep(10)
+		goto label1
 	for(var/turf/station/T in world)
 		if(T:updatecell)
 			T:updatecell()

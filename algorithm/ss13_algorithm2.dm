@@ -36,7 +36,11 @@
 
 
 
-var/occupations = list("Engineer", "Engineer", "Security Officer", "Security Officer", "Medical Researcher", "Research Technician", "Toxin Researcher", "Atmospheric Technician", "Medical Doctor", "Station Technician", "Head of Personnel", "Head of Research")
+var/occupations = list("Engineer", "Engineer", "Security Officer", "Security Officer", "Medical Researcher", "Research Technician", "Toxin Researcher", "Atmospheric Technician", "Medical Doctor", "Station Technician", "Head of Personnel", "Head of Research", "Prison Security", "Prison Security", "Prison Doctor", "Prison Warden")
+
+
+
+
 
 
 
@@ -154,8 +158,12 @@ var/assistant_occupations = list("Technical Assistant", "Medical Assistant", "Re
 \ref[src];n_gl=1\"><b>[need_gl ? "Yes" : "No"]</b></a><br>"
 	dat += "Epileptic: <a href=\"byond://?src=\
 \ref[src];b_ep=1\"><b>[be_epil ? "Yes" : "No"]</b></a><br>"
+	dat += "Tourette Syndrome: <a href=\"byond://?src=\
+\ref[src];b_tur=1\"><b>[be_tur ? "Yes" : "No"]</b></a><br>"
 	dat += "Chronic Cough: <a href=\"byond://?src=\
 \ref[src];b_co=1\"><b>[be_cough ? "Yes" : "No"]</b></a><br>"
+	dat += "Stutter: <a href=\"byond://?src=\
+\ref[src];b_stut=1\"><b>[be_stut ? "Yes" : "No"]</b></a><br>"
 	dat += "<hr>"
 	dat += "<a href='byond://?src=\ref[src];load=1'>Load Setup</a><br>"
 	dat += "<a href='byond://?src=\ref[src];save=1'>Save Setup</a><br>"
@@ -363,9 +371,13 @@ var/assistant_occupations = list("Technical Assistant", "Medical Assistant", "Re
 
 		var/contenders = list()
 		for(var/mob/human/M in world) if(M:client) contenders += M
-		final_occupations["Captain"] = pick(contenders)
+		var/M = pick(contenders)
+		final_occupations["Captain"] = M
 		occupation_choices -= "Captain"
 		unassigned_mobs -= final_occupations["Captain"]
+		occupations1["[M:occupation1]"] -= M
+		occupations2["[M:occupation2]"] -= M
+		occupations3["[M:occupation3]"] -= M
 
 
 
@@ -604,12 +616,32 @@ var/assistant_occupations = list("Technical Assistant", "Medical Assistant", "Re
 				C:lab_access = 0
 				C:engine_access = 0
 				C:air_access = 0
+			if("Prison Doctor")
+				if(!l_hand)
+					var/W = new /obj/item/weapon/storage/firstaid/regular(src)
+					l_hand = W
+					W:layer = 20
+					UpdateClothing()
+				C:access_level = 2
+				C:lab_access = 0
+				C:engine_access = 0
+				C:air_access = 0
 			if("Captain")
 				C:access_level = 5
 				C:air_access = 5
 				C:engine_access = 5
 				C:lab_access = 5
 			if("Security Officer")
+				if(!l_hand)
+					var/W = new /obj/item/weapon/handcuffs(src)
+					l_hand = W
+					W:layer = 20
+					UpdateClothing()
+				C:access_level = 3
+				C:lab_access = 0
+				C:engine_access = 0
+				C:air_access = 0
+			if("Prison Security")
 				if(!l_hand)
 					var/W = new /obj/item/weapon/handcuffs(src)
 					l_hand = W
@@ -635,6 +667,11 @@ var/assistant_occupations = list("Technical Assistant", "Medical Assistant", "Re
 				C:engine_access = 2
 				C:lab_access = 5
 			if("Head of Personnel")
+				C:access_level = 4
+				C:air_access = 2
+				C:engine_access = 2
+				C:lab_access = 4
+			if("Prison Warden")
 				C:access_level = 4
 				C:air_access = 2
 				C:engine_access = 2
