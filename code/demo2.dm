@@ -1,38 +1,363 @@
-/obj/canister
-	density = 1
+
+
+
+/obj/machinery/atmoalter/heater
 	var/maximum = 100000
-	var/gas
-	var/health = 20
-	var/destroyed
+	var/t_status = 3
+	icon_state = "heater1"
+	var/h_status = 0
+	var/t_per = 50
+	var/h_tar = 60
+	var/c_per = 50
+	var/c_status = 0
+	var/holding
+	icon = 'stationobjs.dmi'
+	density = 1
 	weight = 50
-/obj/canister/New()
+	anchored = 1
+/obj/machinery/atmoalter/heater/proc/setstate()
+	if(src.holding)
+		src.icon_state = "heater1-h"
+	else
+		src.icon_state = "heater1"
+/obj/machinery/atmoalter/heater/process()
+	var/T = loc
+	if(istype(T, /turf))
+		if(locate(/obj/move) in T) T = locate(/obj/move) in T
+	else T = null
+	if(h_status)
+		var/t1 = gas:tot_gas()
+		if(t1 > 0 && gas:temperature < h_tar)
+			var/increase = 10000 / t1
+			var/n_temp = gas:temperature + increase
+			gas:temperature = min(n_temp, h_tar)
+	switch(t_status)
+		if(1)
+			if(holding)
+				var/t1 = gas:tot_gas()
+				var/t2 = t1
+				var/t = t_per
+				if(t_per > t2)
+					t = t2
+				holding:gas:transfer_to(gas, t)
+			else
+				t_status = 3
+		if(2)
+			if(holding)
+				var/t1 = gas:tot_gas()
+				var/t2 = gas:maximum - t1
+				var/t = t_per
+				if(t_per > t2)
+					t = t2
+				gas:transfer_to(holding:gas, t)
+			else
+				t_status = 3
+	if(c_status == 1)
+		var/C = locate(/obj/machinery/connector) in loc
+		if(C)
+			var/obj/substance/gas/G = new /obj/substance/gas()
+			G:transfer_to(gas, c_per)
+			spawn(0) C:receive_gas(G, null)
+		else c_status = 0
+	for(var/mob/M in view(1, src))
+		if(M:client && M:machine == src) attack_hand(M)
+	setstate()
+/obj/machinery/atmoalter/heater/New()
 	..()
 	gas = new /obj/substance/gas(src)
 	gas:maximum = maximum
+/obj/machinery/atmoalter/heater/attack_hand(mob/user)
+	user:machine = src
+	var/tt
+	switch(t_status)
+		if(1)
+			tt = "Releasing <A href='?src=\ref[src];t=2'>Siphon</A> <A href='?src=\ref[src];t=3'>Stop</A>"
+		if(2)
+			tt = "<A href='?src=\ref[src];t=1'>Release</A> Siphoning<A href='?src=\ref[src];t=3'>Stop</A>"
+		if(3)
+			tt = "<A href='?src=\ref[src];t=1'>Release</A> <A href='?src=\ref[src];t=2'>Siphon</A> Stopped"
+	var/ht
+	if(h_status)
+		ht = "Heating <A href='?src=\ref[src];h=2'>Stop</A>"
+	else
+		ht = "<A href='?src=\ref[src];h=1'>Heat</A> Stopped"
+	var/ct
+	switch(c_status)
+		if(1)
+			ct = "Releasing <A href='?src=\ref[src];c=2'>Accept</A> <A href='?src=\ref[src];ct=3'>Stop</A>"
+		if(2)
+			ct = "<A href='?src=\ref[src];c=1'>Release</A> Accepting <A href='?src=\ref[src];c=3'>Stop</A>"
+		if(3)
+			ct = "<A href='?src=\ref[src];c=1'>Release</A> <A href='?src=\ref[src];c=2'>Accept</A> Stopped"
+		else ct = "Disconnected"
+	var/dat = {"<PRE><B>Canister Valves</B>
+<FONT color = 'blue'><B>Contains/Capacity</B> [gas:tot_gas()] / [maximum]</FONT>
+Upper Valve Status: [tt][holding ? "<BR><A href='?src=\ref[src];tank=1'>Tank ([holding:gas:tot_gas()]</A>)" : null]
+\t<A href='?src=\ref[src];tp=-50'>-</A> <A href='?src=\ref[src];tp=-5'>-</A> <A href='?src=\ref[src];tp=-1'>-</A> [t_per] <A href='?src=\ref[src];tp=1'>+</A> <A href='?src=\ref[src];tp=5'>+</A> <A href='?src=\ref[src];tp=50'>+</A>
+Heater Status: [ht] - [gas:tot_gas() ? gas:temperature : 60]
+\tTrg Tmp: <A href='?src=\ref[src];ht=-50'>-</A> <A href='?src=\ref[src];ht=-5'>-</A> <A href='?src=\ref[src];ht=-1'>-</A> [h_tar] <A href='?src=\ref[src];ht=1'>+</A> <A href='?src=\ref[src];ht=5'>+</A> <A href='?src=\ref[src];ht=50'>+</A>
+Pipe Valve Status: [ct]
+\t<A href='?src=\ref[src];cp=-50'>-</A> <A href='?src=\ref[src];cp=-5'>-</A> <A href='?src=\ref[src];cp=-1'>-</A> [c_per] <A href='?src=\ref[src];cp=1'>+</A> <A href='?src=\ref[src];cp=5'>+</A> <A href='?src=\ref[src];cp=50'>+</A>
 
-/obj/canister
+<A href='?src=\ref[user];mach_close=canister'>Close</A>
+</PRE>"}
+	user << browse(dat, "window=canister;size=600x300")
+
+
+
+/obj/machinery/atmoalter/heater/Topic(href, href_list)
+	if(usr.stat) return
+	if(get_dist(src, usr) <= 1 && istype(loc, /turf))
+		usr.machine = src
+		if(href_list["c"])
+			var/c = text2num(href_list["c"])
+			switch(c)
+				if(1)
+					c_status = 1
+				if(2)
+					c_status = 2
+				if(3)
+					c_status = 3
+		else if(href_list["t"])
+			var/t = text2num(href_list["t"])
+			if(t_status == 0) return
+			switch(t)
+				if(1)
+					t_status = 1
+				if(2)
+					t_status = 2
+				if(3)
+					t_status = 3
+		else if(href_list["h"])
+			var/h = text2num(href_list["h"])
+			if(h == 1) h_status = 1
+			else h_status = null
+		else if(href_list["tp"])
+			var/tp = text2num(href_list["tp"])
+			t_per += tp
+			t_per = min(max(round(t_per), 0), 1000)
+		else if(href_list["cp"])
+			var/cp = text2num(href_list["cp"])
+			c_per += cp
+			c_per = min(max(round(c_per), 0), 1000)
+		else if(href_list["ht"])
+			var/cp = text2num(href_list["ht"])
+			h_tar += cp
+			h_tar = min(max(round(h_tar), 0), 500)
+		else if(href_list["tank"])
+			var/cp = text2num(href_list["tank"])
+			if(cp == 1 && holding)
+				holding:loc = loc
+				holding = null
+				if(t_status == 2) t_status = 3
+		for(var/mob/M in view(1, src))
+			if(M:client && M:machine == src) attack_hand(M)
+	else
+		usr << browse(null, "window=canister")
+		return
+/obj/machinery/atmoalter/heater/attackby(obj/W, mob/user)
+	if(istype(W, /obj/item/weapon/tank))
+		if(holding) return
+		var/T = W
+		user:drop_item()
+		T:loc = src
+		holding = T
+	else
+
+
+
+
+		if(istype(W, /obj/item/weapon/screwdriver))
+			if(c_status)
+				anchored = 0
+				c_status = 0
+			else if(locate(/obj/machinery/connector) in loc)
+				anchored = 1
+				c_status = 3
+
+
+/obj/machinery/atmoalter/canister
+	var/maximum = 100000
+	var/t_status = 3
+	var/t_per = 50
+	var/c_per = 50
+	var/c_status = 0
+	var/obj/item/weapon/tank/holding
 	icon = 'turfs2.dmi'
-/obj/canister/proc/setdestroystate()
-/obj/canister/examine()
-	usr << "\blue Oxygen in tank:[gas:oxygen] Plasma in tank:[gas:plasma] Co2 in tank:[gas:co2]"
-	usr << "This can store tremendously large amounts of gases at any temperature."
-/obj/canister/meteorhit(obj/O)
+	density = 1
+	flags = 64
+	weight = 50
+/obj/machinery/atmoalter/canister/proc/setstate()
+/obj/machinery/atmoalter/canister/process()
+	if(destroyed) return
+	var/T = loc
+	if(istype(T, /turf))
+		if(locate(/obj/move) in T) T = locate(/obj/move) in T
+	else T = null
+	switch(t_status)
+		if(1)
+			if(holding)
+				var/t1 = gas:tot_gas()
+				var/t2 = t1
+				var/t = t_per
+				if(t_per > t2)
+					t = t2
+				holding:gas:transfer_to(gas, t)
+			else if(T)
+				var/t1 = gas:tot_gas()
+				var/t2 = t1
+				var/t = t_per
+				if(t_per > t2)
+					t = t2
+				gas:turf_add(T, t)
+		if(2)
+			if(holding)
+				var/t1 = gas:tot_gas()
+				var/t2 = gas:maximum - t1
+				var/t = t_per
+				if(t_per > t2)
+					t = t2
+				gas:transfer_to(holding:gas, t)
+			else
+				t_status = 3
+	if(c_status == 1)
+		var/C = locate(/obj/machinery/connector) in loc
+		if(C)
+			var/obj/substance/gas/G = new /obj/substance/gas()
+			G:transfer_to(gas, c_per)
+			spawn(0) C:receive_gas(G, null)
+		else c_status = 0
+	for(var/mob/M in view(1, src))
+		if(M:client && M:machine == src) attack_hand(M)
+	setstate()
+/obj/machinery/atmoalter/canister/New()
+	..()
+	gas = new /obj/substance/gas(src)
+	gas:maximum = maximum
+/obj/machinery/atmoalter/canister
+	var/health = 20
+	var/destroyed
+/obj/machinery/atmoalter/canister/proc/setdestroystate()
+/obj/machinery/atmoalter/canister/burn(fi_amount)
+	health -= 5
+	healthcheck()
+/obj/machinery/atmoalter/canister/meteorhit(obj/O)
 	health = 0
 	healthcheck()
+/obj/machinery/atmoalter/canister/attack_hand(mob/user)
+	if(destroyed) return
+	user:machine = src
+	var/tt
+	switch(t_status)
+		if(1)
+			tt = "Releasing <A href='?src=\ref[src];t=2'>Siphon (only tank)</A> <A href='?src=\ref[src];t=3'>Stop</A>"
+		if(2)
+			tt = "<A href='?src=\ref[src];t=1'>Release</A> Siphoning (only tank) <A href='?src=\ref[src];t=3'>Stop</A>"
+		if(3)
+			tt = "<A href='?src=\ref[src];t=1'>Release</A> <A href='?src=\ref[src];t=2'>Siphon (only tank)</A> Stopped"
+	var/ct
+	switch(c_status)
+		if(1)
+			ct = "Releasing <A href='?src=\ref[src];c=2'>Accept</A> <A href='?src=\ref[src];ct=3'>Stop</A>"
+		if(2)
+			ct = "<A href='?src=\ref[src];c=1'>Release</A> Accepting <A href='?src=\ref[src];c=3'>Stop</A>"
+		if(3)
+			ct = "<A href='?src=\ref[src];c=1'>Release</A> <A href='?src=\ref[src];c=2'>Accept</A> Stopped"
+		else ct = "Disconnected"
+	var/dat = {"<PRE><B>Canister Valves</B>
+<FONT color = 'blue'><B>Contains/Capacity</B> [gas:tot_gas()] / [maximum]</FONT>
+Upper Valve Status: [tt]
+\t[holding ? "<A href='?src=\ref[src];tank=1'>Tank ([holding:gas:tot_gas()]</A>)" : null]
+\t<A href='?src=\ref[src];tp=-50'>-</A> <A href='?src=\ref[src];tp=-5'>-</A> <A href='?src=\ref[src];tp=-1'>-</A> [t_per] <A href='?src=\ref[src];tp=1'>+</A> <A href='?src=\ref[src];tp=5'>+</A> <A href='?src=\ref[src];tp=50'>+</A>
+Pipe Valve Status: [ct]
+\t<A href='?src=\ref[src];cp=-50'>-</A> <A href='?src=\ref[src];cp=-5'>-</A> <A href='?src=\ref[src];cp=-1'>-</A> [c_per] <A href='?src=\ref[src];cp=1'>+</A> <A href='?src=\ref[src];cp=5'>+</A> <A href='?src=\ref[src];cp=50'>+</A>
 
-/obj/canister/attackby(obj/W, mob/user)
-	if(!istype(W, /obj/item/weapon/tank))
-		switch(W:damtype)
-			if("fire")
-				health -= W:force
-			if("brute")
-				health -= W:force * 0.5
-		healthcheck()
-		..()
+<A href='?src=\ref[user];mach_close=canister'>Close</A>
+</PRE>"}
+	user << browse(dat, "window=canister;size=600x300")
+
+
+
+/obj/machinery/atmoalter/canister/Topic(href, href_list)
+	if(usr.stat) return
+	if(get_dist(src, usr) <= 1 && istype(loc, /turf))
+		usr.machine = src
+		if(href_list["c"])
+			var/c = text2num(href_list["c"])
+			switch(c)
+				if(1)
+					c_status = 1
+				if(2)
+					c_status = 2
+				if(3)
+					c_status = 3
+		else if(href_list["t"])
+			var/t = text2num(href_list["t"])
+			if(t_status == 0) return
+			switch(t)
+				if(1)
+					t_status = 1
+				if(2)
+					if(holding) t_status = 2
+					else t_status = 3
+				if(3)
+					t_status = 3
+		else if(href_list["tp"])
+			var/tp = text2num(href_list["tp"])
+			t_per += tp
+			t_per = min(max(round(t_per), 0), 1000)
+		else if(href_list["cp"])
+			var/cp = text2num(href_list["cp"])
+			c_per += cp
+			c_per = min(max(round(c_per), 0), 1000)
+		else if(href_list["tank"])
+			var/cp = text2num(href_list["tank"])
+			if(cp == 1 && holding)
+				holding:loc = loc
+				holding = null
+				if(t_status == 2) t_status = 3
+		for(var/mob/M in view(1, src))
+			if(M:client && M:machine == src) attack_hand(M)
 	else
+		usr << browse(null, "window=canister")
+		return
+/obj/machinery/atmoalter/canister/attackby(obj/W, mob/user)
+	if(istype(W, /obj/item/weapon/tank) && !destroyed)
+		if(holding) return
 		var/T = W
-		T:gas:transfer_to(gas, -1)
-/obj/canister/proc/healthcheck()
+		user:drop_item()
+		T:loc = src
+		holding = T
+	else
+
+
+
+
+		if(istype(W, /obj/item/weapon/screwdriver) && !destroyed)
+			if(c_status)
+				anchored = 0
+				c_status = 0
+			else if(locate(/obj/machinery/connector) in loc)
+				anchored = 1
+				c_status = 3
+		else
+			switch(W:damtype)
+				if("fire")
+					health -= W:force
+				if("brute")
+					health -= W:force * 0.5
+			healthcheck()
+			..()
+/obj/machinery/atmoalter/canister/las_act(flag)
+	if(flag)
+		var/T = loc
+		if(!istype(T, /turf)) return
+		else
+			T:firelevel = T:poison
+	else
+		health = 0
+		spawn(0) healthcheck()
+/obj/machinery/atmoalter/canister/proc/healthcheck()
 	if(health <= 10)
 		var/T = loc
 		if(!istype(T, /turf)) return
@@ -40,30 +365,10 @@
 		destroyed = 1
 		density = 0
 		setdestroystate()
-
-/obj/canister/proc/refill_tank(obj/O)
-	if(!istype(O, /obj/item/weapon/tank)) return
-	if(destroyed)
-		var/T = loc
-		if(!istype(T, /turf)) return
-		O:gas:turf_add(T, -1)
-		O:setsuffix(usr)
-		return
-	var/amount = gas:maximum - (gas:oxygen + gas:co2 + gas:plasma)
-	if(O:gas:co2 + O:gas:plasma + O:gas:oxygen < amount)
-		amount = O:gas:co2 + O:gas:plasma + O:gas:oxygen
-	gas:transfer_to(O:gas, amount)
-
-/obj/canister/verb/release(number as num)
-	set name = "Release:Amount"
-	set desc = "Release number units of chemicals from canister"
-	set src in oview(1)
-	if(usr.stat) return
-	if(number <= 0) return
-	if(number > gas:plasma + gas:oxygen) number = gas:plasma + gas:oxygen
-	if(istype(loc, /turf))
-		var/location = loc
-		gas:turf_add(location, number)
+		if(holding)
+			holding:loc = loc
+			holding = null
+		if(t_status == 2) t_status = 3
 
 
 
@@ -71,109 +376,146 @@
 
 
 
-/obj/canister/verb/releaseall()
-	set name = "Release:All"
-	set desc = "Release all stored chemicals"
-	set src in oview(1)
-	if(usr.stat) return
-	if(istype(loc, /turf))
-		var/location = loc
-		gas:turf_add(location, -1)
-/obj/canister/poisoncanister
+
+
+
+
+
+
+
+
+/obj/machinery/atmoalter/canister/poisoncanister
 	name = "Canister \[Plasma (Bio)\]"
 	icon_state = "poisoncanister"
-/obj/canister/poisoncanister/New()
+/obj/machinery/atmoalter/canister/poisoncanister/New()
 	..()
-	gas:plasma = 50000
-/obj/canister/poisoncanister/setdestroystate()
+	gas:plasma = 70000
+/obj/machinery/atmoalter/canister/poisoncanister/setdestroystate()
 	icon_state = "poisoncanister-1"
+/obj/machinery/atmoalter/canister/poisoncanister/setstate()
+	if(src.holding) src.icon_state = "poisoncanister-T"
+	else src.icon_state = "poisoncanister"
 
 
-/obj/canister/oxygencanister
+/obj/machinery/atmoalter/canister/oxygencanister
 	name = "Canister: \[O2\]"
 	icon_state = "oxygencanister"
-/obj/canister/oxygencanister/New()
+/obj/machinery/atmoalter/canister/oxygencanister/New()
 	..()
-	gas:oxygen = 75000
-/obj/canister/oxygencanister/setdestroystate()
+	gas:oxygen = 90000
+/obj/machinery/atmoalter/canister/oxygencanister/setdestroystate()
 	icon_state = "oxygencanister-1"
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-/obj/computer/atmosphere
+/obj/machinery/atmoalter/canister/oxygencanister/setstate()
+	if(src.holding) src.icon_state = "oxygencanister-T"
+	else src.icon_state = "oxygencanister"
+/obj/machinery/atmoalter/canister/anesthcanister
+	name = "Canister: \[N2O\]"
+	icon_state = "anesthcanister"
+/obj/machinery/atmoalter/canister/anesthcanister/New()
+	..()
+	gas:sl_gas = 90000
+/obj/machinery/atmoalter/canister/anesthcanister/setdestroystate()
+	icon_state = "anesthcanister-1"
+/obj/machinery/atmoalter/canister/anesthcanister/setstate()
+	if(src.holding) src.icon_state = "anesthcanister-T"
+	else src.icon_state = "anesthcanister"
+/obj/machinery/computer/atmosphere
 	icon = 'turfs.dmi'
+	anchored = 1
+
+
+
+
+
+
+
+
+
+
+
+/obj/machinery/computer/atmosphere
+
 	density = 1
-/obj/computer/atmosphere/proc/returnarea()
-/obj/computer/atmosphere/anchored = 1
-/obj/computer/atmosphere/siphonswitch/returnarea()
+
+/obj/machinery/computer/atmosphere/proc/returnarea()
+/obj/machinery/computer/atmosphere/ex_act(severity)
+	switch(severity)
+		if(1)
+			del(src)
+		if(2)
+			if(prob(50))
+				for(var/x in verbs)
+					verbs -= x
+				icon_state = "broken"
+		if(3)
+			if(prob(25))
+				for(var/x in verbs)
+					verbs -= x
+				icon_state = "broken"
+
+
+/obj/machinery/computer/atmosphere/siphonswitch/returnarea()
 	var/T = loc
 	if(!istype(T, /turf)) return
 	return T:loc:contents
 
-/obj/computer/atmosphere/siphonswitch
-	icon_state = "switch"
-/obj/computer/atmosphere/siphonswitch/verb/engageall()
-	set src in oview(1)
-	if(usr.stat) return
-	usr << "Starting siphon systems."
-	for(var/obj/station/atmoalter/S in returnarea())
-		S:engage()
-/obj/computer/atmosphere/siphonswitch/verb/disengageall()
-	set src in oview(1)
-	if(usr.stat) return
-	usr << "Stopping all siphon systems."
-	for(var/obj/station/atmoalter/S in returnarea())
-		S:disengage()
-/obj/computer/atmosphere/siphonswitch/verb/releaseall()
-	set src in oview(1)
-	if(usr.stat) return
-	usr << "Releasing unused stored oxygen reserves."
-	for(var/obj/station/atmoalter/S in returnarea())
-		S:releaseall()
-/obj/computer/atmosphere/siphonswitch/verb/engagescrubbers()
-	set src in oview(1)
-	if(usr.stat) return
-	usr << "Starting siphon systems."
-	for(var/obj/station/atmoalter/scrubbers/S in returnarea())
-		S:engage()
-/obj/computer/atmosphere/mastersiphonswitch
-	icon_state = "switch"
-/obj/computer/atmosphere/mastersiphonswitch/returnarea()
-	return world
 
-/obj/computer/atmosphere/mastersiphonswitch/verb/engageall()
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+/obj/machinery/computer/atmosphere/siphonswitch
+	name = "Area Air Control"
+	icon_state = "switch"
+/obj/machinery/computer/atmosphere/siphonswitch/verb/siphon_all()
 	set src in oview(1)
 	if(usr.stat) return
 	usr << "Starting siphon systems."
-	for(var/obj/station/atmoalter/S in returnarea())
-		S:engage()
-/obj/computer/atmosphere/mastersiphonswitch/verb/disengageall()
-	set src in oview(1)
-	if(usr.stat) return
-	usr << "Stopping all siphon systems."
-	for(var/obj/station/atmoalter/S in returnarea())
-		S:disengage()
-/obj/computer/atmosphere/mastersiphonswitch/verb/releaseall()
-	set src in oview(1)
-	if(usr.stat) return
-	usr << "Releasing unused stored oxygen reserves."
-	for(var/obj/station/atmoalter/S in returnarea())
-		S:releaseall()
-/obj/computer/atmosphere/mastersiphonswitch/verb/engagescrubbers()
+	for(var/obj/machinery/atmoalter/siphs/S in returnarea())
+		S:reset(1, 0)
+/obj/machinery/computer/atmosphere/siphonswitch/verb/stop_all()
 	set src in oview(1)
 	if(usr.stat) return
 	usr << "Starting siphon systems."
-	for(var/obj/station/atmoalter/scrubbers/S in returnarea())
-		S:engage()
+	for(var/obj/machinery/atmoalter/siphs/S in returnarea())
+		S:reset(0, 0)
+/obj/machinery/computer/atmosphere/siphonswitch/verb/auto_on()
+	set src in oview(1)
+	if(usr.stat) return
+	usr << "Starting siphon systems."
+	for(var/obj/machinery/atmoalter/siphs/S in returnarea())
+		S:reset(0, 1)
+/obj/machinery/computer/atmosphere/siphonswitch/verb/release_scrubbers()
+	set src in oview(1)
+	if(usr.stat) return
+	usr << "Starting siphon systems."
+	for(var/obj/machinery/atmoalter/siphs/scrubbers/S in returnarea())
+		S:reset(-1, 0)
+/obj/machinery/computer/atmosphere/siphonswitch/verb/release_all()
+	if(usr.stat) return
+	usr << "Starting siphon systems."
+	for(var/obj/machinery/atmoalter/siphs/S in returnarea())
+		S:reset(-1, 0)
+
+/obj/machinery/computer/atmosphere/siphonswitch/mastersiphonswitch
+	name = "Master Air Control"
+/obj/machinery/computer/atmosphere/siphonswitch/mastersiphonswitch/returnarea()
+	return world

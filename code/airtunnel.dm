@@ -1,10 +1,17 @@
+
+
+/turf/station
+	intact = 1
+/turf/station/airtunnel/ex_act(severity)
+	switch(severity)
+		if(1)
+			del(src)
+		if(2)
+			if(prob(50))
+				del(src)
 /turf/station/airtunnel
 	var/activated = 1
 	icon = 'airtunnel.dmi'
-
-
-
-
 /turf/station/airtunnel/floor/activate()
 	icon_state = "floor"
 	name = "floor"
@@ -46,21 +53,159 @@
 		spawn(3)
 			if(A && A:loc == src)
 				step(A, WEST)
-
-
-
-/obj/computer/airtunnel
-	name = "Air Tunnel Alert"
-	icon = 'airtunnel.dmi'
-	icon_state = "console1"
+/obj/machinery/camera
+	name = "Security Camera"
+	icon_state = "camera"
+	var/c_tag
+	icon = 'stationobjs.dmi'
+	anchored = 1
 	var/status = 1
 /turf/station/airtunnel/wall/density = 1
 /turf/station/airtunnel/wall/updatecell = 0
-/obj/computer/airtunnel/primary
+/obj/machinery/camera/attackby(obj/W, mob/user)
+	if(istype(W, /obj/item/weapon/wirecutters))
+		status = !status
+		if(!status)
+			view(user) << "\red[user] has deactivated [src]!"
+			icon_state = "camera1"
+		else
+			view(user) << "\red[user] has reactivated [src]!"
+			icon_state = "camera"
+/obj/machinery/sec_lock
+	name = "Security Pad"
+	icon_state = "sec_lock"
+	var/obj/item/weapon/card/id/scan
+	icon = 'stationobjs.dmi'
+	anchored = 1
+/obj/machinery/sec_lock/attack_hand(mob/user)
+	if(loc == user:loc)
+		var/dat = {"<B>Security Pad:</B><BR>
+Keycard: [scan ? "<A href='?src=\ref[src];card=1'>[scan:name]</A>" : "<A href='?src=\ref[src];card=1'>-----</A>"]<BR>
+<A href='?src=\ref[src];door1=1'>Toggle Outer Door</A><BR>
+<A href='?src=\ref[src];door2=1'>Toggle Inner Door</A><BR>
+<BR>
+<A href='?src=\ref[src];em_cl=1'>Emergency Close</A><BR>
+<A href='?src=\ref[src];em_op=1'>Emergency Open</A><BR>"}
+		user << browse(dat, "window=sec_lock")
+/obj/machinery/sec_lock/attackby(nothing, mob/user)
+	return attack_hand(user)
+/obj/machinery/sec_lock/Topic(href, href_list)
+	if(!istype(usr, /mob/human))
+		usr << "\red You don't have the dexterity to do this!"
+		return
+	if(usr.stat || usr.handcuffed) return
+	if(usr.contents:Find(src) || get_dist(src, usr) <= 1 && istype(loc, /turf))
+		usr.machine = src
+		if(href_list["card"])
+			if(scan)
+				scan:loc = loc
+				scan = null
+			else
+				var/I = usr.equipped()
+				if(istype(I, /obj/item/weapon/card/id))
+					usr.drop_item()
+					I:loc = src
+					scan = I
+		if(href_list["door1"])
+			if(scan)
+				var/L = list("Security Officer", "Head of Personnel", "Captain")
+				if(L:Find(scan:assignment) || scan:lab_access > 4 && scan:access_level > 4)
+					var/obj/machinery/door/d1 = locate(/obj/machinery/door) in get_step(src, SOUTH)
+					if(d1:density) spawn(0) d1:open()
+					else spawn(0) d1:close()
+		if(href_list["door2"])
+			if(scan)
+				var/L = list("Security Officer", "Head of Personnel", "Captain")
+				if(L:Find(scan:assignment) || scan:lab_access > 4 && scan:access_level > 4)
+					var/obj/machinery/door/d1 = locate(/obj/machinery/door) in get_step(src, SOUTHEAST)
+					if(d1:density) spawn(0) d1:open()
+					else spawn(0) d1:close()
+		if(href_list["em_cl"])
+			if(scan)
+				var/L = list("Security Officer", "Head of Personnel", "Captain")
+				if(L:Find(scan:assignment) || scan:lab_access > 4 && scan:access_level > 4)
+					spawn(0)
+						var/obj/machinery/door/d1 = locate(/obj/machinery/door) in get_step(src, SOUTH)
+						if(!d1:density) d1:close()
+					sleep(1)
+					spawn(0)
+						var/obj/machinery/door/d2 = locate(/obj/machinery/door) in get_step(src, SOUTHEAST)
+						if(!d2:density) d2:close()
+		if(href_list["em_op"])
+			if(scan)
+				var/L = list("Security Officer", "Head of Personnel", "Captain")
+				if(L:Find(scan:assignment) || scan:lab_access > 4 && scan:access_level > 4)
+					spawn(0)
+						var/obj/machinery/door/d1 = locate(/obj/machinery/door) in get_step(src, SOUTH)
+						if(d1:density) d1:open()
+					sleep(1)
+					spawn(0)
+						var/obj/machinery/door/d2 = locate(/obj/machinery/door) in get_step(src, SOUTHEAST)
+						if(d2:density) d2:open()
+		for(var/mob/M in loc)
+			if(M:client && M:machine == src)
+				spawn(0) attack_hand(M)
+
+/obj/machinery/ex_act(severity)
+	switch(severity)
+		if(1)
+			del(src)
+		if(2)
+			if(prob(50)) del(src)
+		if(3)
+			if(prob(25)) del(src)
+/obj/move
+	var/master
+	var/tx
+	var/ty
+/obj/machinery/wire
+/obj/machinery/injector/attackby(obj/W, mob/user)
+	var/ptank = W
+	if(!istype(ptank, /obj/item/weapon/tank)) return
+	var/T = get_step(loc, get_dir(user, src))
+	ptank:gas:turf_add(T, -1)
+/obj/machinery/injector
+	icon_state = "injector"; icon = 'stationobjs.dmi'
+	density = 1; anchored = 1
+
+/obj/machinery/alarm/process()
+	..()
+	var/T = loc
+	if(locate(/obj/move) in T) T = locate(/obj/move) in T
+	icon_state = "alarm:[T:oxygen < 900 || T:co2 > 200 ? "1" : "0"]"
+/obj/machinery/alarm
+	icon_state = "alarm:0"
+	icon = 'stationobjs.dmi'
+	anchored = 1
+/obj/machinery/computer/airtunnel/ex_act(severity)
+	if(severity == 1)
+		del(src)
+	else if(prob(50))
+		del(src)
+/obj/machinery/computer/airtunnel
+	name = "Air Tunnel Alert"
+	icon_state = "console1"
+	icon = 'airtunnel.dmi'
+	var/status = 1
+/obj/machinery/computer/airtunnel/primary/ex_act(severity)
+	switch(severity)
+		if(1)
+			del(src)
+		if(2)
+			if(prob(50))
+				for(var/x in verbs)
+					verbs -= x
+				icon_state = "broken"
+		if(3)
+			if(prob(25))
+				for(var/x in verbs)
+					verbs -= x
+				icon_state = "broken"
+/obj/machinery/computer/airtunnel/primary
 	name = "Air Tunnel Controller"
 	icon = 'airtunnelcomputer.dmi'
 	density = 1
-/obj/computer/airtunnel/primary/verb/toggletunnel()
+/obj/machinery/computer/airtunnel/primary/verb/toggletunnel()
 	set src in oview(1)
 	if(usr.stat) return
 	status = !status
@@ -70,6 +215,12 @@
 	else
 		for(var/turf/station/airtunnel/at in world)
 			at:deactivate()
-	for(var/obj/computer/airtunnel/atc in world)
+	for(var/obj/machinery/computer/airtunnel/atc in world)
 		atc:icon_state = "console[status]"
 		atc:status = status
+
+
+
+
+
+

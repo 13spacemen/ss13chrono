@@ -1,24 +1,214 @@
-
-/turf/station/shuttle
+/obj/shut_controller
+	var/parts = list()
+	var/moving
+/obj/machinery/shuttle
 	icon = 'shuttle.dmi'
-/obj/computer/shuttle
-	icon = 'shuttle.dmi'
-	icon_state = "shuttlecom"
+/obj/machinery/shuttle/engine
 	density = 1
-	var/mob/authorized = list()
-	var/auth_need = 3
+	anchored = 1
+/obj/shut_controller/proc/rotate(direct)
+	lbl1
+	var/SE_X = 1
+	var/SE_Y = 1
+	var/SW_X = 1
+	var/SW_Y = 1
+	var/NE_X = 1
+	var/NE_Y = 1
+	var/NW_X = 1
+	var/NW_Y = 1
+
+	for(var/obj/move/M in parts)
+
+
+
+
+
+
+
+
+		if(M:x < SW_X)
+			SW_X = M:x
+		if(M:x > SE_X)
+			SE_X = M:x
+
+		if(M:y < SW_Y)
+			SW_Y = M:y
+		if(M:y > NW_Y)
+			NW_Y = M:y
+
+		if(M:y > NE_Y)
+			NE_Y = M:y
+		if(M:y < SE_Y)
+			SE_Y = M:y
+
+		if(M:x > NE_X)
+			NE_X = M:x
+		if(M:x < NW_X)
+			NW_X = M:y
+	var/length = abs(NE_X - NW_X)
+	var/width = abs(NE_Y - SE_Y)
+	var/random = pick(parts)
+
+	var/s_direct
+	switch(s_direct)
+		if(1)
+			switch(direct)
+				if(90)
+					var/tx = SE_X
+					var/ty = SE_Y
+					var/t_z = random:z
+
+					for(var/obj/move/M in parts)
+
+						M:ty = -(M:x - tx)
+						M:tx = -(M:y - ty)
+						var/turf/T = locate(M:x, M:y, 11)
+						M:relocate(T)
+						M:ty = -M:ty
+						M:tx += length
+					for(var/obj/move/M in parts)
+						M:tx += tx
+						M:ty += ty
+						var/turf/T = locate(M:tx, M:ty, t_z)
+						M:relocate(T, 90)
+				if(-90)
+					var/tx = SE_X
+					var/ty = SE_Y
+					var/t_z = random:z
+
+					for(var/obj/move/M in parts)
+						M:ty = M:x - tx
+						M:tx = M:y - ty
+						var/turf/T = locate(M:x, M:y, 11)
+						M:relocate(T)
+						M:ty = -M:ty
+						M:ty += width
+					for(var/obj/move/M in parts)
+						M:tx += tx
+						M:ty += ty
+						var/turf/T = locate(M:tx, M:ty, t_z)
+						M:relocate(T, -90)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+/obj/machinery/computer/shuttle
+	icon_state = "shuttlecom"
+	icon = 'shuttle.dmi'
+	density = 1
+/obj/machinery/shuttle/engine/propulsion
+	icon_state = "propulsion"
+	opacity = 1
+/obj/machinery/shuttle/engine/propulsion/burst
+/obj/machinery/shuttle/engine/propulsion/burst/left
+	icon_state = "burst_l"
+/obj/machinery/shuttle/engine/propulsion/burst/right
+	icon_state = "burst_r"
+/obj/machinery/shuttle/engine/router
+	icon_state = "router"
+/obj/machinery/shuttle/engine/platform
+	icon_state = "platform"
+/obj/machinery/shuttle/engine/heater
+	icon_state = "heater"
 /area/shuttle
-/obj/computer/shuttle/verb/restabalize()
+/obj/machinery/computer/shuttle/ex_act(severity)
+	switch(severity)
+		if(1)
+			del(src)
+		if(2)
+			if(prob(50))
+				for(var/x in verbs)
+					verbs -= x
+				icon_state = "broken"
+		if(3)
+			if(prob(25))
+				for(var/x in verbs)
+					verbs -= x
+				icon_state = "broken"
+/obj/machinery/computer/shuttle
+	var/mob/authorized = list()
+
+/obj/machinery/computer/shuttle/var/auth_need = 3
+/obj/machinery/computer/shuttle/verb/restabalize()
 	set src in oview(1)
 	world << "\red<B>Restabalizing shuttle atmosphere!</B>"
 	var/A = locate(/area/shuttle)
-	for(var/T as turf in A)
-		T:oxygen = 1000
-		T:poison = 0
+	for(var/obj/move/T in A)
 		T:firelevel = 0
+
+		T:oxygen = 1000
+		T:oldoxy = 1000
+		T:tmpoxy = 1000
+
+		T:poison = 0
+		T:oldpoison = 0
+		T:tmppoison = 0
+
 		T:co2 = 0
+		T:oldco2 = 0
+		T:tmpco2 = 0
+
+		T:sl_gas = 0
+		T:osl_gas = 0
+		T:tsl_gas = 0
 	world << "\red<B>Shuttle Restabalized!</B>"
-/obj/computer/shuttle/attackby(obj/W, mob/user)
+/obj/machinery/computer/shuttle/attackby(obj/W, mob/user)
 	if(!istype(W, /obj/item/weapon/card/id) || (!ticker || (!ticker:shuttle_entered || !user)))
 		return
 	if(W:access_level < 1)
@@ -33,16 +223,47 @@
 				world << "\blue<B>Alert: [auth_need - authorized:len] authorizations needed until shuttle is launched early</B>"
 			else
 				world << "\blue<B>Alert: Shuttle launch time shortened to 10 seconds!</B>"
-				ticker:timeleft = 10
+				ticker:timeleft = 100
 				del(authorized)
+				authorized = list()
 		if("Repeal")
 			authorized -= W:registered
 			world << "\blue<B>Alert: [auth_need - authorized:len] authorizations needed until shuttle is launched early</B>"
 		if("Abort")
 			world << "\blue<B>All authorizations to shorting time for shuttle launch have been revoked!</B>"
-			del(authorized)
+			authorized:len = 0
+			authorized = list()
+/turf/station/shuttle
+	icon = 'shuttle.dmi'
+/turf/station/shuttle/ex_act(severity)
+	switch(severity)
+		if(1)
+			del(src)
+		if(2)
+			if(prob(50))
+				del(src)
 
 
+
+
+
+
+
+
+
+
+
+
+
+
+/obj/shuttle/door
+	icon_state = "door1"
+	var/visible = 1
+	var/operating
+	icon = 'shuttle.dmi'
+	opacity = 1
+	density = 1
+	anchored = 1
 /turf/station/shuttle/wall
 	icon_state = "wall"
 	opacity = 1
@@ -51,28 +272,6 @@
 /turf/station/shuttle/floor
 	icon_state = "floor"
 	updatecell = 1
-/obj/shuttle/door
-	icon = 'shuttle.dmi'
-	icon_state = "door1"
-	opacity = 1
-	density = 1
-	var/visible = 1
-	var/operating
-	anchored = 1
-/obj/laser
-	var/damage = 0
-	var/range = 10
-/obj/shuttle/door/New()
-	..()
-	var/T = loc
-	if(istype(T, /turf))
-		if(density) T:updatecell = 0
-/obj/shuttle/door/Move(turf/NewLoc)
-	. = ..()
-	if(density)
-		var/location = loc
-		if(istype(location, /turf))
-			location:updatecell = 0
 /obj/shuttle/door/verb/open()
 	set src in oview(1)
 	if(operating) return
@@ -82,9 +281,9 @@
 	sleep(15)
 	density = 0
 	opacity = 0
-	var/T = loc
-	if(istype(T, /turf))
-		T:updatecell = 1
+
+
+
 	verbs -= /obj/shuttle/door/verb/open
 	verbs += /obj/shuttle/door/proc/close
 	operating = 0
@@ -96,9 +295,9 @@
 	icon_state = "door1"
 	density = 1
 	if(visible) opacity = 1
-	var/T = loc
-	if(istype(T, /turf))
-		T:updatecell = 0
+
+
+
 	sleep(15)
 	verbs += /obj/shuttle/door/verb/open
 	verbs -= /obj/shuttle/door/proc/close

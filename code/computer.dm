@@ -1,3 +1,36 @@
+/obj/datacore
+	var/manifest = list()
+	var/datum/data/record/medical = list()
+/obj/datacore/New()
+	manifest = list()
+	..()
+/obj/datacore/proc/manifest()
+	for(var/mob/human/M in world)
+		if(M:start)
+			var/C = M:wear_id
+			if(C) manifest["[M:name]"] = "[C:assignment]"
+			else manifest["[M:name]"] = "Unassigned"
+			var/R = new /datum/data/record()
+			R:fields["name"] = M:rname
+			R:fields["id"] = "[add_zero(num2hex(rand(1, 16777215)), 6)]"
+			if(M:gender == "female")
+				R:fields["sex"] = "Female"
+			else R:fields["sex"] = "Male"
+			R:fields["age"] = "[M:age]"
+			R:fields["p_stat"] = "Active"
+			R:fields["m_stat"] = "Stable"
+			R:fields["b_type"] = "[M:b_type]"
+			R:fields["mi_dis"] = "None"
+			R:fields["mi_dis_d"] = "No minor disabilities have been declared."
+			R:fields["ma_dis"] = "None"
+			R:fields["ma_dis_d"] = "No major disabilities have been diagnosed."
+			R:fields["alg"] = "None"
+			R:fields["alg_d"] = "No allergies have been detected in this patient."
+			R:fields["cdi"] = "None"
+			R:fields["cdi_d"] = "No diseases have been diagnosed at the moment."
+			R:fields["notes"] = "No notes."
+			medical += R
+/turf{var/updatecell}
 
 
 
@@ -12,23 +45,56 @@
 	return
 /turf/space/Entered(A as mob|obj)
 	..()
+	if(!A || (src != A:loc || istype(, /obj/beam))) return
+	if(!A:last_move) return
+	if(locate(/obj/move) in src) return 1
+	if(ismob(A) && (x > 2 && x < world.maxx - 2))
+		var/M = A
+		if(!M:handcuffed && M:canmove)
+			var/t1 = 5
+			if(locate(/obj/grille) in oview(1, M))
+				if(!M:l_hand)
+					t1 -= 2
+				else if(M:l_hand:w_class <= 2)
+					t1 -= 1
+				if(!M:r_hand)
+					t1 -= 2
+				else if(M:r_hand:w_class <= 2)
+					t1 -= 1
+			else if(locate(/turf/station) in oview(1, M))
+				if(!M:l_hand)
+					t1 -= 1
+				else if(M:l_hand:w_class <= 2)
+					t1 -= 0.5
+				if(!M:r_hand)
+					t1 -= 1
+				else if(M:r_hand:w_class <= 2)
+					t1 -= 0.5
+			t1 = round(t1)
+			if(t1 < 5)
+				if(prob(t1))
+					M << "\blue<B>You slipped!</B>"
+				else
+					spawn(5)
+						if(src == A:loc) spawn(0) Entered(A)
+					return 0
 	if(z == 1)
-		if(x == 1)
+		if(x <= 2)
 			if(2 >= world.maxz)
 				world.maxz++
 				A:z = 3
 			else
 				A:z = 3
-			A:x = world.maxx - 1
+			A:x = world.maxx - 2
 			A:loc:Entered(A)
 		else
 			spawn(5)
 				if(A && (!A:anchored && A:loc == src))
-					step(A, WEST)
-					if(prob(30)) step(A, pick(NORTH, SOUTH))
+					if(step(A, A:last_move))
+					else spawn(0) Entered(A)
 	else
-		if(x == 1)
-			if(z >= world.maxz)
+		if(x <= 2)
+			if(z >= 10)
 				if(world.maxz < 10)
 					world.maxz++
 					A:z++
@@ -36,36 +102,36 @@
 					A:z = 8
 			else
 				A:z++
-			A:x = world.maxx - 1
-			A:loc:Entered(A)
-		else if(x == world.maxx)
+			A:x = world.maxx - 2
+			spawn(0) A:loc:Entered(A)
+		else if(x >= world.maxx - 1)
 			if(A:z > 3)
 				A:z--
 			else
 				A:z = 1
 			A:x = 3
-			A:loc:Entered(A)
+			spawn(0) A:loc:Entered(A)
 		else
 			spawn(5)
 				if(A && (!A:anchored && A:loc == src))
-					step(A, WEST)
-					if(prob(30)) step(A, pick(NORTH, SOUTH))
-/obj/computer
-	anchored = 1
-	anchored = 1
+					if(step(A, A:last_move))
+					else spawn(0) Entered(A)
 
 
-/obj/door/icon_state = "door1"
-/obj/door/poddoor
+
+
+
+/obj/machinery/computer
+	anchored = 1
+	anchored = 1
+/obj/machinery/door/poddoor
+	var/id = 1
 	icon = 'Door1.dmi'
-	var/id = 1
-/obj/pod
-	var/id = 1
-/obj/door/poddoor/open()
+/obj/machinery/door/poddoor/open()
 	usr << "This is a remote pod door!"
-/obj/door/poddoor/close()
+/obj/machinery/door/poddoor/close()
 	usr << "This is a remote pod door!"
-/obj/door/poddoor/proc/openpod()
+/obj/machinery/door/poddoor/proc/openpod()
 	set src in oview(1)
 	if(operating) return
 	operating = 1
@@ -78,7 +144,7 @@
 	if(istype(T, /turf))
 		T:updatecell = 1
 	operating = 0
-/obj/door/poddoor/proc/closepod()
+/obj/machinery/door/poddoor/proc/closepod()
 	set src in oview(1)
 	if(operating) return
 	operating = 1
@@ -92,127 +158,595 @@
 	sleep(15)
 	operating = 0
 
-/obj/computer/meteorhit(obj/O)
+/obj/machinery/computer/security
+	icon_state = "sec_computer"
+	var/current
+	icon = 'stationobjs.dmi'
+	density = 1
+/obj/machinery/computer/security/verb/watch()
+	set src in oview(1)
+	usr.machine = src
+/obj/machinery/computer/security/attack_hand(mob/user)
+	var/L = list()
+	user:machine = src
+	for(var/obj/machinery/camera/C in world)
+		L["[C:c_tag][C:status ? null : " (Deactivated)"]"] = C
+	var/t = input(user, "Which camera should you change to?") in L
+	var/C = L[t]
+	if(get_dist(user, src) > 1 || (user:machine != src || (user:blinded || (!user:canmove || !C:status))))
+		return 0
+	current = C
+/obj/machinery/computer/security/check_eye(mob/user)
+	if(get_dist(user, src) > 1 || (!user:canmove || (user:blinded || (!current || !current:status)))) return null
+	user:reset_view(current)
+	return 1
+
+/obj/machinery/computer/meteorhit(obj/O)
 	for(var/x in verbs)
 		verbs -= x
 	icon_state = "broken"
-/obj/computer/card/icon_state = "id_computer"
-/obj/computer/card/name = "Identification Computer"
 
-
-/obj/computer/card
-	var/in_computer
-	var/operating = 0
-/obj/computer/card/verb/eject()
+/obj/machinery/computer/communications/ex_act(severity)
+	switch(severity)
+		if(1)
+			del(src)
+		if(2)
+			if(prob(50))
+				for(var/x in verbs)
+					verbs -= x
+				icon_state = "broken"
+		if(3)
+			if(prob(25))
+				for(var/x in verbs)
+					verbs -= x
+				icon_state = "broken"
+/obj/machinery/computer/communications
+	icon_state = "comm_computer"
+	density = 1
+/obj/machinery/computer/communications/verb/call_shuttle()
 	set src in oview(1)
-	if(operating)
-		usr << "\blue Failure: System already being accessed."
+	if(!ticker || ticker:shuttle_entered)
 		return
-	if(in_computer)
-		in_computer:loc = loc
-		in_computer = null
+	world << "\blue<B>Alert: The emergency shuttle has been called. It will arrive in T-10:00 minutes.</B>"
+	if(!ticker:timeleft)
+		ticker:timeleft = 6000
+	ticker:timing = 1
+/obj/machinery/computer/communications/verb/cancel_call()
+	set src in oview(1)
+	if(!ticker || (ticker:shuttle_entered || ticker:timing == 0))
+		return
+	world << "\blue<B>Alert: The shuttle is going back!</B>"
+	ticker:timing = -1
+/obj/machinery/computer/card/var/obj/item/weapon/card/id/scan
+/obj/machinery/computer/card/ex_act(severity)
+	switch(severity)
+		if(1)
+			del(src)
+		if(2)
+			if(prob(50))
+				for(var/x in verbs)
+					verbs -= x
+				icon_state = "broken"
+		if(3)
+			if(prob(25))
+				for(var/x in verbs)
+					verbs -= x
+				icon_state = "broken"
+/obj/machinery/computer/communications
+	icon = 'stationobjs.dmi'
+/obj/machinery/computer/card
+	icon_state = "id_computer"
+	name = "Identification Computer"
+	var/obj/item/weapon/card/id/modify
+	var/authenticated = 0
+	var/mode = 0
+	var/printing
+/obj/machinery/computer/card/attack_paw(mob/user)
+	return attack_hand(user)
+/obj/machinery/computer/card/attack_hand(mob/user)
+	user:machine = src
+	if(!ticker) return
+	var/dat
+	if(mode)
+		if(istype(user, /mob/human))
+			var/d2 = {"Confirm Identity: <A href='?src=\ref[src];scan=1'>[scan ? "[scan:name]" : "----------"]</A>
+[authenticated ? "You are logged in!" : "<A href='?src=\ref[src];auth=1'>{Log in}</A>"]"}
+			var/d1 = "[authenticated ? "Click to modify" : "Please log in to modify records."]<BR>"
+			for(var/t in data_core:manifest)
+				d1 += "[t] - <A href='?src=\ref[src];job=[t]'>[data_core:manifest["[t]"]]</A><BR>"
+			dat = {"<HTML><HEAD></HEAD><BODY><PRE>[d2]
 
-/obj/computer/card/attackby(obj/I, mob/user)
-	if(!istype(I, /obj/item/weapon/card/id)) return
-	if(operating)
-		user << "\blue Failure: System already being accessed."
-		return
-	if(alert(user, "Would you like to insert your card for modification or scan it for authorization?", "ID system", "Insert", "Scan") == "Scan")
-		if(I:assignment == "Captain" || I:assignment == "Head of Personell")
-			if(in_computer)
-				operating = 1
-				if(in_computer) in_computer:registered = input(user, "Who will this card be registered to?", "ID system", in_computer:registered) as text
-				if(in_computer) in_computer:access_level = input(user, "What will be their general access level? 1-5", "ID system", in_computer:access_level) as num
-				if(in_computer) in_computer:lab_access = input(user, "What will be their lab access level? 1-5", "ID system", in_computer:lab_access) as num
-				if(in_computer) in_computer:engine_access = input(user, "What will be their engineering access level? 1-5", "ID system", in_computer:engine_access) as num
-				if(in_computer) in_computer:air_access = input(user, "What will be their systems access level? 1-5", "ID system", in_computer:air_access) as num
-				if(in_computer) in_computer:assignment = input(user, "What will be their assignment", "ID system", in_computer:assignment) in list("Researcher's Assistant", "Engineer", "Research Technician", "Medical Doctor", "Captain", "Security Officer", "Medical Researcher", "Toxin Researcher", "Head of Research", "Head of Personell", "Station Technician", "Atmospheric Technician")
-				if(in_computer) in_computer:name = "[in_computer:registered]'s ID Card ([in_computer:access_level]>[in_computer:lab_access]-[in_computer:engine_access]-[in_computer:air_access])"
-				if(in_computer) in_computer:loc = loc
-				if(in_computer) in_computer = null
-				operating = 0
-			else
-				user << "\blue Failure: No card detected."
+<B>Crew Manifest:</B>
+[d1]<A href='?src=\ref[src];add=1'>\[Add Entry\]</A>
+
+<A href='?src=\ref[src];print=1'>Print</A>
+
+<A href='?src=\ref[src];mode=0'>Access ID modification console.</A>
+</PRE></BODY></HTML>"}
 		else
-			user << "\blue Failure: You are not authorized to do this."
+			var/d2 = {"[stars("Confirm Identity:")] <A href='?src=\ref[src];scan=1'>[scan ? "[scan:name]" : "----------"]</A>
+[authenticated ? "You are logged in!" : "<A href='?src=\ref[src];auth=1'>{Log in}</A>"]"}
+			var/d1 = "[authenticated ? "[stars("Click to modify")]" : "[stars("Please log in to modify records.")]"]<BR>"
+			for(var/t in data_core:manifest)
+				d1 += "[stars("[t]")] - <A href='?src=\ref[src];job=[t]'>[stars("[data_core:manifest["[t]"]]")]</A><BR>"
+			dat = {"<HTML><HEAD></HEAD><BODY><PRE>[d2]
+
+<B>[stars("Crew Manifest:")]</B>
+[d1]<A href='?src=\ref[src];add=1'>\[[stars("Add Entry")]\]</A>
+
+<A href='?src=\ref[src];print=1'>[stars("Print")]</A>
+
+<A href='?src=\ref[src];mode=0'>[stars("Access ID modification console.")]</A>
+</PRE></BODY></HTML>"}
 	else
-		if(!in_computer)
-			I:loc = src
-			in_computer = I
-			user:unequip()
-		else
-			user << "\blue Failure: Card already detected."
+		var/d1 = "<A href='?src=\ref[src];auth=1'>{Log in}</A>"
+		if(authenticated && modify)
+			var/vo, va, vl, ve
 
-/obj/computer/pod/icon_state = "computer"
-/obj/computer/pod/name = "Pod Launch Control"
-/obj/computer/pod
-	var/id = 1
-/obj/computer/card
+			switch(modify:access_level)
+				if(1)
+					vo = "<A href='?src=\ref[src];vo=-1'>0</A> 1 <A href='?src=\ref[src];vo=2'>2</A> <A href='?src=\ref[src];vo=3'>3</A> <A href='?src=\ref[src];vo=4'>4</A> <A href='?src=\ref[src];vo=5'>5</A>"
+				if(2)
+					vo = "<A href='?src=\ref[src];vo=-1'>0</A> <A href='?src=\ref[src];vo=1'>1</A> 2 <A href='?src=\ref[src];vo=3'>3</A> <A href='?src=\ref[src];vo=4'>4</A> <A href='?src=\ref[src];vo=5'>5</A>"
+				if(3)
+					vo = "<A href='?src=\ref[src];vo=-1'>0</A> <A href='?src=\ref[src];vo=1'>1</A> <A href='?src=\ref[src];vo=2'>2</A> 3 <A href='?src=\ref[src];vo=4'>4</A> <A href='?src=\ref[src];vo=5'>5</A>"
+				if(4)
+					vo = "<A href='?src=\ref[src];vo=-1'>0</A> <A href='?src=\ref[src];vo=1'>1</A> <A href='?src=\ref[src];vo=2'>2</A> <A href='?src=\ref[src];vo=3'>3</A> 4 <A href='?src=\ref[src];vo=5'>5</A>"
+				if(5)
+					vo = "<A href='?src=\ref[src];vo=-1'>0</A> <A href='?src=\ref[src];vo=1'>1</A> <A href='?src=\ref[src];vo=2'>2</A> <A href='?src=\ref[src];vo=3'>3</A> <A href='?src=\ref[src];vo=4'>4</A> 5"
+				else
+					vo = "0 <A href='?src=\ref[src];vo=1'>1</A> <A href='?src=\ref[src];vo=2'>2</A> <A href='?src=\ref[src];vo=3'>3</A> <A href='?src=\ref[src];vo=4'>4</A> <A href='?src=\ref[src];vo=5'>5</A>"
+			switch(modify:lab_access)
+				if(1)
+					vl = "<A href='?src=\ref[src];vl=-1'>0</A> 1 <A href='?src=\ref[src];vl=2'>2</A> <A href='?src=\ref[src];vl=3'>3</A> <A href='?src=\ref[src];vl=4'>4</A> <A href='?src=\ref[src];vl=5'>5</A>"
+				if(2)
+					vl = "<A href='?src=\ref[src];vl=-1'>0</A> <A href='?src=\ref[src];vl=1'>1</A> 2 <A href='?src=\ref[src];vl=3'>3</A> <A href='?src=\ref[src];vl=4'>4</A> <A href='?src=\ref[src];vl=5'>5</A>"
+				if(3)
+					vl = "<A href='?src=\ref[src];vl=-1'>0</A> <A href='?src=\ref[src];vl=1'>1</A> <A href='?src=\ref[src];vl=2'>2</A> 3 <A href='?src=\ref[src];vl=4'>4</A> <A href='?src=\ref[src];vl=5'>5</A>"
+				if(4)
+					vl = "<A href='?src=\ref[src];vl=-1'>0</A> <A href='?src=\ref[src];vl=1'>1</A> <A href='?src=\ref[src];vl=2'>2</A> <A href='?src=\ref[src];vl=3'>3</A> 4 <A href='?src=\ref[src];vl=5'>5</A>"
+				if(5)
+					vl = "<A href='?src=\ref[src];vl=-1'>0</A> <A href='?src=\ref[src];vl=1'>1</A> <A href='?src=\ref[src];vl=2'>2</A> <A href='?src=\ref[src];vl=3'>3</A> <A href='?src=\ref[src];vl=4'>4</A> 5"
+				else
+					vl = "0 <A href='?src=\ref[src];vl=1'>1</A> <A href='?src=\ref[src];vl=2'>2</A> <A href='?src=\ref[src];vl=3'>3</A> <A href='?src=\ref[src];vl=4'>4</A> <A href='?src=\ref[src];vl=5'>5</A>"
+			switch(modify:engine_access)
+				if(1)
+					ve = "<A href='?src=\ref[src];ve=-1'>0</A> 1 <A href='?src=\ref[src];ve=2'>2</A> <A href='?src=\ref[src];ve=3'>3</A> <A href='?src=\ref[src];ve=4'>4</A> <A href='?src=\ref[src];ve=5'>5</A>"
+				if(2)
+					ve = "<A href='?src=\ref[src];ve=-1'>0</A> <A href='?src=\ref[src];ve=1'>1</A> 2 <A href='?src=\ref[src];ve=3'>3</A> <A href='?src=\ref[src];ve=4'>4</A> <A href='?src=\ref[src];ve=5'>5</A>"
+				if(3)
+					ve = "<A href='?src=\ref[src];ve=-1'>0</A> <A href='?src=\ref[src];ve=1'>1</A> <A href='?src=\ref[src];ve=2'>2</A> 3 <A href='?src=\ref[src];ve=4'>4</A> <A href='?src=\ref[src];ve=5'>5</A>"
+				if(4)
+					ve = "<A href='?src=\ref[src];ve=-1'>0</A> <A href='?src=\ref[src];ve=1'>1</A> <A href='?src=\ref[src];ve=2'>2</A> <A href='?src=\ref[src];ve=3'>3</A> 4 <A href='?src=\ref[src];ve=5'>5</A>"
+				if(5)
+					ve = "<A href='?src=\ref[src];ve=-1'>0</A> <A href='?src=\ref[src];ve=1'>1</A> <A href='?src=\ref[src];ve=2'>2</A> <A href='?src=\ref[src];ve=3'>3</A> <A href='?src=\ref[src];ve=4'>4</A> 5"
+				else
+					ve = "0 <A href='?src=\ref[src];ve=1'>1</A> <A href='?src=\ref[src];ve=2'>2</A> <A href='?src=\ref[src];ve=3'>3</A> <A href='?src=\ref[src];ve=4'>4</A> <A href='?src=\ref[src];ve=5'>5</A>"
+			switch(modify:air_access)
+				if(1)
+					va = "<A href='?src=\ref[src];va=-1'>0</A> 1 <A href='?src=\ref[src];va=2'>2</A> <A href='?src=\ref[src];va=3'>3</A> <A href='?src=\ref[src];va=4'>4</A> <A href='?src=\ref[src];va=5'>5</A>"
+				if(2)
+					va = "<A href='?src=\ref[src];va=-1'>0</A> <A href='?src=\ref[src];va=1'>1</A> 2 <A href='?src=\ref[src];va=3'>3</A> <A href='?src=\ref[src];va=4'>4</A> <A href='?src=\ref[src];va=5'>5</A>"
+				if(3)
+					va = "<A href='?src=\ref[src];va=-1'>0</A> <A href='?src=\ref[src];va=1'>1</A> <A href='?src=\ref[src];va=2'>2</A> 3 <A href='?src=\ref[src];va=4'>4</A> <A href='?src=\ref[src];va=5'>5</A>"
+				if(4)
+					va = "<A href='?src=\ref[src];va=-1'>0</A> <A href='?src=\ref[src];va=1'>1</A> <A href='?src=\ref[src];va=2'>2</A> <A href='?src=\ref[src];va=3'>3</A> 4 <A href='?src=\ref[src];va=5'>5</A>"
+				if(5)
+					va = "<A href='?src=\ref[src];va=-1'>0</A> <A href='?src=\ref[src];va=1'>1</A> <A href='?src=\ref[src];va=2'>2</A> <A href='?src=\ref[src];va=3'>3</A> <A href='?src=\ref[src];va=4'>4</A> 5"
+				else
+					va = "0 <A href='?src=\ref[src];va=1'>1</A> <A href='?src=\ref[src];va=2'>2</A> <A href='?src=\ref[src];va=3'>3</A> <A href='?src=\ref[src];va=4'>4</A> <A href='?src=\ref[src];va=5'>5</A>"
+			var/L = list("Research Assistant", "Staff Assistant", "Medical Assistant", "Technical Assistant", "Engineer", "Research Technician", "Medical Doctor", "Captain", "Security Officer", "Medical Researcher", "Toxin Researcher", "Head of Research", "Head of Personnel", "Station Technician", "Atmospheric Technician", "Unassigned", "Systems")
+			var/assign = ""
+			if(istype(user, /mob/human))
+				var/counter = 1
+				for(var/t in L)
+					assign += "<A href='?src=\ref[src];assign=[t]'>[t]</A>  "
+					counter++
+					if(counter >= 4)
+						assign += "<BR>"
+						counter = 1
+				d1 = {"[modify:name] :
+General Access Level: [vo]
+Laboratory Access: [vl]
+Reactor/Engine Access: [ve]
+Main Systems Access: [va]
+Registered: <A href='?src=\ref[src];reg=1'>[modify:registered ? "[modify:registered]" : "{None: Click to modify}"]</A>
+Assignment: [modify:assignment ? "[modify:assignment]" : "None"]
+[assign]"}
+			else
+				var/counter = 1
+				for(var/t in L)
+					assign += "<A href='?src=\ref[src];assign=[t]'>[stars(t)]</A>  "
+					counter++
+					if(counter >= 4)
+						assign += "<BR>"
+						counter = 1
+				d1 = {"[stars("modify.name")] :
+[stars("General Access Level:")] [vo]
+[stars("Laboratory Access:")] [vl]
+[stars("Reactor/Engine Access:")] [ve]
+[stars("Main Systems Access:")] [va]
+[stars("Registered:")] <A href='?src=\ref[src];reg=1'>[modify:registered ? "[stars(modify:registered)]" : "[stars("{None: Click to modify}")]"]</A>
+[stars("Assignment:")] [modify:assignment ? "[stars(modify:assignment)]" : "None"]
+[assign]"}
+		if(istype(user, /mob/human))
+			dat = {"<PRE><B>Identification Card Modifier</B>
+<I>Please Insert the cards into the slots</I>
+Target: <A href='?src=\ref[src];modify=1'>[modify ? "[modify:name]" : "----------"]</A>
+Confirm Identity: <A href='?src=\ref[src];scan=1'>[scan ? "[scan:name]" : "----------"]</A>
+-----------------
+[d1]
+
+
+<A href='?src=\ref[src];mode=1'>Access Crew Manifest</A>
+</PRE>"}
+		else
+			dat = {"<PRE><B>[stars("Identification Card Modifier")]</B>
+<I>[stars("Please Insert the cards into the slots")]</I>
+[stars("Target:")] <A href='?src=\ref[src];modify=1'>[modify ? "[stars(modify:name)]" : "----------"]</A>
+[stars("Confirm Identity:")] <A href='?src=\ref[src];scan=1'>[scan ? "[stars(scan:name)]" : "----------"]</A>
+-----------------
+[d1]
+
+
+<A href='?src=\ref[src];mode=1'>[stars("Access Crew Manifest")]</A>
+</PRE>"}
+	user << browse(dat, "window=id_com;size=400x500")
+/obj/machinery/computer/card/Topic(href, href_list)
+	if(!istype(usr, /mob/human))
+		usr << "\red You don't have the dexterity to do this!"
+		return
+	if(usr.stat || usr.handcuffed) return
+	if(get_dist(src, usr) <= 1 && istype(loc, /turf))
+		usr.machine = src
+		if(href_list["modify"])
+			if(modify)
+				modify:name = "[modify:registered]'s ID Card ([modify:access_level]>[modify:lab_access]-[modify:engine_access]-[modify:air_access])"
+				modify:loc = loc
+				modify = null
+			else
+				var/obj/item/I = usr.equipped()
+				if(istype(I, /obj/item/weapon/card/id))
+					usr.drop_item()
+					I:loc = src
+					modify = I
+			authenticated = 0
+		if(href_list["scan"])
+			if(scan)
+				scan:loc = loc
+				scan = null
+			else
+				var/obj/item/I = usr.equipped()
+				if(istype(I, /obj/item/weapon/card/id))
+					usr.drop_item()
+					I:loc = src
+					scan = I
+			authenticated = 0
+		if(href_list["auth"])
+			if(!authenticated && (scan && (modify || mode)))
+				if(scan:assignment == "Captain" || scan:assignment == "Head of Personnel")
+					authenticated = 1
+		if(href_list["vo"])
+			if(authenticated)
+				var/t1 = text2num(href_list["vo"])
+				if(t1 == -1) t1 = 0
+				modify:access_level = t1
+		if(href_list["vl"])
+			if(authenticated)
+				var/t1 = text2num(href_list["vl"])
+				if(t1 == -1) t1 = 0
+				modify:lab_access = t1
+		if(href_list["ve"])
+			if(authenticated)
+				var/t1 = text2num(href_list["ve"])
+				if(t1 == -1) t1 = 0
+				modify:engine_access = t1
+		if(href_list["va"])
+			if(authenticated)
+				var/t1 = text2num(href_list["va"])
+				if(t1 == -1) t1 = 0
+				modify:air_access = t1
+		if(href_list["assign"])
+			if(authenticated)
+				var/t1 = href_list["assign"]
+				modify:assignment = t1
+		if(href_list["reg"])
+			if(authenticated)
+				var/obj/item/weapon/card/id/t2 = modify
+				var/t1 = input(usr, "What name?", "ID computer") as text
+				if(authenticated && (modify == t2 && (get_dist(src, usr) <= 1 && istype(src.loc, /turf))))
+					modify:registered = t1
+		if(href_list["add"])
+			if(authenticated)
+				var/t1 = input(usr, "What name?", "Manifest computer") as text
+				if(authenticated && (get_dist(src, usr) <= 1 && istype(src.loc, /turf)))
+					if(!data_core:manifest["[t1]"])
+						data_core:manifest["[t1]"] = "Unassigned"
+		if(href_list["mode"])
+			mode = text2num(href_list["mode"])
+		if(href_list["print"])
+			if(!printing)
+				printing = 1
+				sleep(50)
+				var/P = new /obj/item/weapon/paper(loc)
+				var/t1 = "<B>Crew Manifest:</B><BR>"
+				for(var/t in data_core:manifest)
+					t1 += "<B>\t[t]</B> - [data_core:manifest["[t]"]]<BR>"
+				P:info = "[t1]"
+				P:name = "Crew Manifest"
+				printing = null
+		if(href_list["job"])
+			var/t1 = href_list["job"]
+			if(data_core:manifest:Find(t1) && authenticated)
+				change_m_job(usr, t1)
+		if(href_list["occ"])
+			var/target = href_list["trg"]
+			if(data_core:manifest:Find(target) && authenticated)
+				if(href_list["job"])
+					data_core:manifest["[target]"] = href_list["job"]
+				else data_core:manifest -= "[target]"
+				usr << browse(null, "window=\ref[src]id_occ")
+		if(href_list["mode"])
+			authenticated = 0
+			mode = text2num(href_list["mode"])
+		if(modify)
+			modify:name = "[modify:registered]'s ID Card ([modify:access_level]>[modify:lab_access]-[modify:engine_access]-[modify:air_access])"
+
+		for(var/mob/M in view(1, src))
+			if(M:client && M:machine == src) attack_hand(M)
+	else
+		usr << browse(null, "window=id_com")
+		return
+/obj/machinery/computer/card/attackby(obj/I, mob/user)
+	attack_hand(user)
+
+/obj/machinery/computer/card/proc/change_m_job(mob/user, t)
+	var/HTML = "<body>"
+	HTML += "<tt><center>"
+	HTML += "<b>Please select an occupation:</b><br><br>"
+	for(var/job in list("Research Assistant", "Staff Assistant", "Medical Assistant", "Technical Assistant", "Engineer", "Research Technician", "Medical Doctor", "Captain", "Security Officer", "Medical Researcher", "Toxin Researcher", "Head of Research", "Head of Personnel", "Station Technician", "Atmospheric Technician"))
+		HTML += "<a href=\"byond://?src=\ref[src];occ=1;trg=[t];job=[job]\">[job]</a><br>"
+	HTML += "<a href=\"byond://?src=\ref[src];occ=1;trg=[t];job=Unassigned\">Unassigned</a><br>"
+
+	HTML += "<br>"
+	HTML += "<a href=\"byond://?src=\ref[src];occ=1;trg=[t];delete=1\">\[Delete\]</a>"
+	HTML += "</center></tt>"
+	usr << browse(HTML, "window=\ref[src]id_occ;size=300x500")
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+/obj/machinery/computer/card
 	icon = 'stationobjs.dmi'
 	density = 1
-/obj/computer/pod/verb/Launch(number as num)
-	set src in oview(1)
-	number = min(max(number, 50), 600)
-	world << "\red<B>Alert: Launching Escape Pod #[id] in [number] milliseconds!"
-	sleep(number)
-	var/obj/door/poddoor/poddoor
-	var/obj/pod/escapepod
-	var/zone = locate(/area/escapezone)
-	for(poddoor in zone)
-		if(poddoor:id == id)
-			break
-		else poddoor = null
+/obj/machinery/computer/pod
+	icon_state = "computer"
+	name = "Pod Launch Control"
+	var/id = 1
+	var/connected
+	var/poddoor
+	var/timing = 0
+	icon = 'escapepod.dmi'
+	density = 1
+	var/time = 30
+/obj/machinery/computer/pod/ex_act(severity)
+	switch(severity)
+		if(1)
+			del(src)
+		if(2)
+			if(prob(50))
+				for(var/x in verbs)
+					verbs -= x
+				icon_state = "broken"
+		if(3)
+			if(prob(25))
+				for(var/x in verbs)
+					verbs -= x
+				icon_state = "broken"
 
-	for(escapepod in zone)
-		if(escapepod:id == id)
-			break
-		else escapepod = null
 
+
+
+
+
+
+
+
+
+/obj/machinery/computer/pod/proc/alarm()
+	if(!src.connected)
+		view() << "Cannot locate mass driver connector. Cancelling firing sequence!"
+		return
 	if(!poddoor)
-		view() << "\red<B>Door Failure!</B>"
+		view() << "Cannot locate outer door interface. Altering firing sequence"
 		return
-	if(!escapepod)
-		view() << "\red<B>Launch delayed! No Escape Pod found!</B>"
-		return
-	view() << "\red<B>Opening Pod door [id]!</B>"
-
-	poddoor:openpod()
+	if(poddoor) poddoor:openpod()
 	sleep(20)
-	view() << "\red<B>Launching Escape Pod #[id]!</B>"
-	escapepod:density = 1
-	escapepod:speed = 5
-	walk(escapepod, escapepod:dir, escapepod:speed)
-	sleep(20)
-	poddoor:closepod()
-
-
-/obj/pod/Bump()
+	connected:drive()
+	sleep(50)
+	if(poddoor) poddoor:closepod()
+/obj/machinery/computer/pod/New()
 	..()
-	speed = 0
-/obj/pod/relaymove(mob/user, direction)
+	spawn(5)
+		for(var/obj/machinery/mass_driver/M in world)
+			if(M:id == id)
+				connected = M
+				break
+		for(var/obj/machinery/door/poddoor/M in world)
+			if(M:id == id)
+				poddoor = M
+				break
+/obj/machinery/computer/pod/attack_hand(mob/user)
+	if(!istype(user, /mob/human))
+		return
+	var/dat = "<HTML><BODY><PRE><B>Mass Driver Controls</B>"
+	user:machine = src
+	var/d2
+	if(timing) d2 = "<A href='?src=\ref[src];time=0'>Stop Time Launch</A>"
+	else d2 = "<A href='?src=\ref[src];time=1'>Initiate Time Launch</A>"
+	var/second = time % 60
+	var/minute = (time - second) / 60
+	dat += {"<HR>
+Timer System: [d2]
+Time Left: [minute ? "[minute]:" : null][second] <A href='?src=\ref[src];tp=-30'>-</A> <A href='?src=\ref[src];tp=-1'>-</A> <A href='?src=\ref[src];tp=1'>+</A> <A href='?src=\ref[src];tp=30'>+</A>"}
+	if(connected)
+		var/temp = ""
+		var/L = list(0.25, 0.5, 1, 2, 4, 8, 16)
+		for(var/t in L)
+			if(t == connected:power)
+				temp += "[t] "
+			else
+				temp += "<A href = '?src=\ref[src];power=[t]'>[t]</A> "
+		dat += {"<HR>
+Power Level: [temp]
+<A href = '?src=\ref[src];alarm=1'>Firing Sequence</A>
+<A href = '?src=\ref[src];drive=1'>Test Fire Driver</A>
+<A href = '?src=\ref[src];door=1'>Toggle Outer Door</A>"}
+	dat += "<BR><BR><A href='?src=\ref[user];mach_close=computer'>Close</A></PRE></BODY></HTML>"
+	user << browse(dat, "window=computer;size=400x500")
+/obj/machinery/computer/pod/process()
+	if(timing)
+		if(time > 0)
+			time = round(time) - 1
+		else
+			alarm()
+			time = 0
+			timing = 0
+		for(var/mob/M in view(1, src))
+			if(M:client && M:machine == src) attack_hand(M)
+/obj/machinery/computer/pod/Topic(href, href_list)
+	if(!istype(usr, /mob/human))
+		usr << "\red You don't have the dexterity to do this!"
+		return
+	if(usr.stat || usr.handcuffed) return
+	if(usr.contents:Find(src) || get_dist(src, usr) <= 1 && istype(loc, /turf))
+		usr.machine = src
+		if(href_list["power"])
+			var/t = text2num(href_list["power"])
+			t = min(max(0.25, t), 16)
+			if(connected)
+				connected:power = t
+		else if(href_list["alarm"])
+			alarm()
+		else if(href_list["time"])
+			timing = text2num(href_list["time"])
+		else if(href_list["tp"])
+			var/tp = text2num(href_list["tp"])
+			time += tp
+			time = min(max(round(time), 0), 120)
+		else if(href_list["door"])
+			if(!poddoor)
+				view() << "Cannot locate outer door interface."
+				return
+			if(poddoor:density)
+				poddoor:openpod()
+			else poddoor:closepod()
+		for(var/mob/M in view(1, src))
+			if(M:client && M:machine == src) attack_hand(M)
+/obj/machinery/pod
+	var/id = 1
+/obj/machinery/recon
+	icon_state = "recon"
+	name = "1-Person Reconaissance Pod"
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+/obj/machinery/pod/process()
+	if(speed)
+		if(speed <= 10)
+			var/t1 = speed
+			while(t1 > 0)
+				step(src, dir)
+				sleep(1)
+				t1--
+		else
+			var/t1 = speed
+			while(t1 > 0)
+				step(src, dir)
+				t1--
+/obj/machinery/pod/icon = 'escapepod.dmi'
+/obj/machinery/pod/ex_act(severity)
+	switch(severity)
+		if(1)
+			for(var/atom/movable/A in src)
+				A:loc = loc
+				A:ex_act(severity)
+			del(src)
+		if(2)
+			if(prob(50))
+				for(var/atom/movable/A in src)
+					A:loc = loc
+					A:ex_act(severity)
+				del(src)
+/obj/machinery/pod/Bump()
+	..()
+	src.speed = 0
+/obj/machinery/pod/relaymove(mob/user, direction)
 	if(user in src)
 		if(direction & 1)
 			speed = max(speed - 1, 1)
-			walk(src, dir, speed)
 		else if(direction & 2)
 			speed++
 			if(speed > 10)
 				speed = 10
-				walk(src, 0)
 		if(direction & 4)
-			walk(src, turn(dir, -90), speed)
+			dir = turn(dir, -90)
 		else if(direction & 8)
-			walk(src, turn(dir, 90), speed)
-
-/obj/computer/pod
-	icon = 'escapepod.dmi'
-
-	density = 1
-/obj/pod
+			dir = turn(dir, 90)
+/obj/machinery/pod
 	var/speed = 10
 	name = "Escape Pod"
 	icon_state = "pod"
-/obj/pod/verb/eject()
+
+	density = 1
+	flags = 64
+
+	var/capacity
+/obj/machinery/pod/verb/eject()
 	set src = usr.loc
 	if(usr.stat) return
 	var/M = usr
@@ -220,12 +754,7 @@
 	if(M:client)
 		M:client:eye = M:client:mob
 		M:client:perspective = MOB_PERSPECTIVE
-
-/obj/pod/verb/pickup(obj/O in src)
-	set src = usr.loc
-	if(!usr.stat) O:loc = usr
-	else usr << "Your dead!"
-/obj/pod/verb/board()
+/obj/machinery/pod/verb/board()
 	set src in oview(1)
 	if(usr.stat) return
 
@@ -236,21 +765,142 @@
 		M:client:perspective = EYE_PERSPECTIVE
 		M:client:eye = src
 	M:loc = src
-/obj/pod/verb/load()
+/obj/machinery/pod/verb/load()
 	set src in oview(1)
-	if(usr.pulling && !usr.pulling:anchored)
-		usr.pulling:loc = loc
-		view() << "\green<B> [usr] loads [usr.pulling] into [src]!</B>"
-		usr.pulling = null
-/obj/pod/verb/unload(A as mob|obj in src)
+	if(istype(usr, /mob/human))
+		var/H = usr
+		if(H:pulling && !H:pulling:anchored)
+			H:pulling:loc = src
+			if(ismob(H:pulling))
+				var/M = H:pulling
+				if(M:client)
+					M:client:perspective = EYE_PERSPECTIVE
+					M:client:eye = src
+			for(var/mob/O in view(src))
+				if(O:client && !O:blinded)
+					O << "\blue<B> [H] loads [H:pulling] into [src]!</B>"
+			H:pulling = null
+/obj/machinery/pod/verb/unload(A as mob|obj in src)
 	set src in oview(1)
 	if(istype(A, /atom/movable))
 		A:loc = loc
-		view() << "\green<B> [usr] unloads [A] from [src]!</B>"
+		for(var/mob/O in view(src))
+			if(O:client && !O:blinded)
+				O << "\blue<B> [usr] unloads [A] from [src]!</B>"
+		if(ismob(A))
+			var/M = A
+			if(M:client)
+				M:client:perspective = MOB_PERSPECTIVE
+				M:client:eye = M
 
-/obj/pod
+/obj/machinery/recon/process()
+	if(speed)
+		if(speed <= 10)
+			var/t1 = speed
+			while(t1 > 0)
+				step(src, dir)
+				sleep(1)
+				t1--
+		else
+			var/t1 = speed
+			while(t1 > 0)
+				step(src, dir)
+				t1--
+
+
+/obj/machinery/recon/ex_act(severity)
+	switch(severity)
+		if(1)
+			for(var/atom/movable/A in src)
+				A:loc = loc
+				A:ex_act(severity)
+			del(src)
+		if(2)
+			if(prob(50))
+				for(var/atom/movable/A in src)
+					A:loc = loc
+					A:ex_act(severity)
+				del(src)
+/obj/machinery/recon/Bump()
+	..()
+	speed = 0
+
+
+
+/obj/machinery/recon/var/speed = 1
+/obj/machinery/pod/dir = 8
+/obj/machinery/pod/anchored = 1
+/obj/machinery/recon/verb/eject()
+	set src = usr.loc
+	if(usr.stat) return
+	var/M = usr
+	M:loc = loc
+	if(M:client)
+		M:client:eye = M:client:mob
+		M:client:perspective = MOB_PERSPECTIVE
+/obj/machinery/recon/verb/board()
+	set src in oview(1)
+	if(usr.stat) return
+	if(locate(/mob) in src)
+		usr << "There is no room! You can only fit one person."
+		return
+	var/M = usr
+	if(M:client)
+		M:client:perspective = EYE_PERSPECTIVE
+		M:client:eye = src
+	M:loc = src
+/obj/machinery/recon/verb/load()
+	set src in oview(1)
+	if(istype(usr, /mob/human))
+		var/H = usr
+		if(H:pulling && !H:pulling:anchored)
+			if(!istype(H:pulling, /obj/item/weapon))
+				usr << "You may only place items in."
+			else if((locate(/mob) in src) && ismob(H:pulling))
+				usr << "There is no room! You can only fit one person."
+			else
+				H:pulling:loc = src
+				if(ismob(H:pulling))
+					var/M = H:pulling
+					if(M:client)
+						M:client:perspective = EYE_PERSPECTIVE
+						M:client:eye = src
+				for(var/mob/O in view(src))
+					if(O:client && !O:blinded)
+						O << "\blue<B> [H] loads [H:pulling] into [src]!</B>"
+				H:pulling = null
+/obj/machinery/recon/verb/unload(A as mob|obj in src)
+	set src in oview(1)
+	if(istype(A, /atom/movable))
+		A:loc = loc
+		for(var/mob/O in view(src))
+			if(O:client && !O:blinded)
+				O << "\blue<B> [usr] unloads [A] from [src]!</B>"
+		if(ismob(A))
+			var/M = A
+			if(M:client)
+				M:client:perspective = MOB_PERSPECTIVE
+				M:client:eye = M
+/obj/machinery/recon/Bump()
+	..()
+	speed = 0
+/obj/machinery/recon/relaymove(mob/user, direction)
+	if(user in src)
+		if(direction & 1)
+			speed = max(speed - 1, 1)
+		else if(direction & 2)
+			speed++
+		if(direction & 4)
+			dir = turn(dir, -90)
+		else if(direction & 8)
+			dir = turn(dir, 90)
+		if(direction & 16)
+			speed = 20
+		else
+			speed = min(speed, 10)
+
+/obj/machinery/recon
 	icon = 'escapepod.dmi'
-	dir = 8
 	density = 1
-	var/capacity
+	flags = 64
 	anchored = 1

@@ -1,25 +1,515 @@
 
 
 
-/obj/computer/sleep_console
+/datum/data
+	var/size = 1
+	var/name
+/datum/data/record
+	var/fields = list()
+	size = 5
+/datum/data/text{var/data; size = 1}
+/datum/data/function
+	size = 2
+/datum/data/function/id_changer
+/datum/data/function/data_control
+/datum/data/function/proc/reset()
+/datum/data/function/proc/r_input(href, href_list, mob/user)
+/datum/data/function/proc/display()
+/obj/machinery/computer/med_data
+	var/obj/item/weapon/card/id/scan
+	var/authenticated
+	var/screen
+	icon_state = "computer"
+	var/active
+	var/a_id
+	var/temp
+	icon = 'weap_sat.dmi'
+	density = 1
+	anchored = 1
+	var/printing
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+/obj/machinery/computer/med_data/attack_hand(mob/user)
+	var/dat
+	if(temp)
+		dat = "<PRE>[temp]</PRE><BR><BR><A href='?src=\ref[src];temp=1'>Clear Screen</A>"
+	else
+		dat = "Confirm Identity: <A href='?src=\ref[src];scan=1'>[scan ? "[scan:name]" : "----------"]</A><HR>"
+		if(authenticated)
+			switch(screen)
+				if(1)
+					dat += {"<A href='?src=\ref[src];search=1'>Search Records</A>
+<A href='?src=\ref[src];list=1'>List Records</A>
+<A href='?src=\ref[src];new=1'>New Record</A>
+
+<A href='?src=\ref[src];rec_m=1'>Record Maintenance</A>
+<A href='?src=\ref[src];logout=1'>{Log Out}</A>
+"}
+				if(2)
+					dat += "<B>Record List</B>:<HR>"
+					for(var/datum/data/record/R in data_core:medical)
+						dat += "<A href='?src=\ref[src];d_rec=\ref[R]'>[R:fields["id"]]: [R:fields["name"]]<BR>"
+					dat += "<HR><A href='?src=\ref[src];main=1'>Back</A>"
+				if(3)
+					dat += {"<B>Records Maintenance</B><HR>
+<A href='?src=\ref[src];back=1'>Backup To Disk</A>
+<A href='?src=\ref[src];u_load=1'>Upload From disk</A>
+<A href='?src=\ref[src];del_all=1'>Delete All Records</A>
+
+<A href='?src=\ref[src];main=1'>Back</A>"}
+				if(4)
+					if(istype(active, /datum/data/record) && data_core:medical:Find(active))
+						dat += {"<CENTER><B>Medical Record</B></CENTER>
+Name: <A href='?src=\ref[src];field=name'>[active:fields["name"]]</A> ID: <A href='?src=\ref[src];field=id'>[active:fields["id"]]</A>
+Sex: <A href='?src=\ref[src];field=sex'>[active:fields["sex"]]</A>
+Age: <A href='?src=\ref[src];field=age'>[active:fields["age"]]</A>
+Physical Status: <A href='?src=\ref[src];field=p_stat'>[active:fields["p_stat"]]</A>
+Mental Status: <A href='?src=\ref[src];field=m_stat'>[active:fields["m_stat"]]</A>
+
+<CENTER><B>Medical Data</B></CENTER>
+Blood Type: <A href='?src=\ref[src];field=b_type'>[active:fields["b_type"]]</A>
+
+Minor Disabilities: <A href='?src=\ref[src];field=mi_dis'>[active:fields["mi_dis"]]</A>
+Details: <A href='?src=\ref[src];field=mi_dis_d'>[active:fields["mi_dis_d"]]</A>
+
+Major Disabilities: <A href='?src=\ref[src];field=ma_dis'>[active:fields["ma_dis"]]</A>
+Details: <A href='?src=\ref[src];field=ma_dis_d'>[active:fields["ma_dis_d"]]</A>
+
+Allergies: <A href='?src=\ref[src];field=alg'>[active:fields["alg"]]</A>
+Details: <A href='?src=\ref[src];field=alg_d'>[active:fields["alg_d"]]</A>
+
+Current Diseases: <A href='?src=\ref[src];field=cdi'>[active:fields["cdi"]]</A> (per disease info placed in log/comment section)
+Details: <A href='?src=\ref[src];field=cdi_d'>[active:fields["cdi_d"]]</A>
+
+Important Notes:
+\t<A href='?src=\ref[src];field=notes'>[active:fields["notes"]]</A>
+
+<CENTER><B>Comments/Log</B></CENTER>"}
+						var/counter = 1
+						while(active:fields["com_[counter]"])
+							dat += "</PRE>[active:fields["com_[counter]"]]<BR><A href='?src=\ref[src];del_c=[counter]'>Delete Entry</A><BR><PRE><BR>"
+							counter++
+						dat += {"<A href='?src=\ref[src];add_c=1'>Add Entry</A>
+
+<A href='?src=\ref[src];del_r=1'>Delete Record</A>
+<A href='?src=\ref[src];list=1'>Back</A>"}
+					else
+
+
+
+
+
+
+
+
+						active = null
+						temp = "Error: Record Lost!"
+						screen = 2
+		else
+			dat += "<A href='?src=\ref[src];login=1'>{Log In}</A>"
+	user << browse("<HEAD><TITLE>Medical Records</TITLE></HEAD><PRE>[dat]</PRE>", "window=med_rec")
+/obj/machinery/computer/med_data/Topic(href, href_list)
+	if(!data_core:medical:Find(active)) active = null
+	if(usr.stat || usr.handcuffed) return
+	if(usr.contents:Find(src) || get_dist(src, usr) <= 1 && istype(loc, /turf))
+		usr.machine = src
+		if(href_list["temp"])
+			temp = null
+		if(href_list["scan"])
+			if(scan)
+				scan:loc = loc
+				scan = null
+			else
+				var/I = usr.equipped()
+				if(istype(I, /obj/item/weapon/card/id))
+					usr.drop_item()
+					I:loc = src
+					scan = I
+		else if(href_list["logout"])
+			authenticated = null
+			screen = null
+			active = null
+		else if(href_list["login"])
+			if(istype(scan, /obj/item/weapon/card/id))
+				active = null
+				var/L = list("Medical Researcher", "Medical Doctor", "Head of Personell", "Captain")
+				if(L:Find(scan:assignment))
+					authenticated = scan:registered
+					screen = 1
+		if(authenticated)
+			if(href_list["list"])
+				screen = 2
+				active = null
+			else if(href_list["rec_m"])
+				screen = 3
+				active = null
+			else if(href_list["del_all"])
+				temp = {"Are you sure you wish to delete all records?<br>
+\t<A href='?src=\ref[src];temp=1;del_all2=1'>Yes</A><br>
+\t<A href='?src=\ref[src];temp=1'>No</A><br>"}
+			else if(href_list["del_all2"])
+				for(var/datum/data/record/R in data_core:medical)
+					del(R)
+				temp = "All records deleted."
+			else if(href_list["main"])
+				screen = 1
+				active = null
+			else if(href_list["field"] && istype(active, /datum/data/record))
+				var/datum/data/record/a = active
+				switch(href_list["field"])
+					if("name")
+						var/t1 = input("Please input name:", "Med. records", active:fields["name"]) as text
+						if(!t1 || (!authenticated || (usr.stat || (usr.handcuffed || (get_dist(src, usr) > 1 || active != a))))) return
+						active:fields["name"] = t1
+					if("id")
+						var/t1 = input("Please input id code:", "Med. records", active:fields["id"]) as text
+						if(!t1 || (!authenticated || (usr.stat || (usr.handcuffed || (get_dist(src, usr) > 1 || active != a))))) return
+						active:fields["id"] = t1
+					if("sex")
+						if(active:fields["sex"] == "Male")
+							active:fields["sex"] = "Female"
+						else
+							active:fields["sex"] = "Male"
+					if("age")
+						var/t1 = input("Please input age:", "Med. records", active:fields["age"]) as text
+						if(!t1 || (!authenticated || (usr.stat || (usr.handcuffed || (get_dist(src, usr) > 1 || active != a))))) return
+						active:fields["age"] = t1
+					if("mi_dis")
+						var/t1 = input("Please input minor disabilities list:", "Med. records", active:fields["mi_dis"]) as text
+						if(!t1 || (!authenticated || (usr.stat || (usr.handcuffed || (get_dist(src, usr) > 1 || active != a))))) return
+						active:fields["mi_dis"] = t1
+					if("mi_dis_d")
+						var/t1 = input("Please summarize minor dis.:", "Med. records", active:fields["mi_dis_d"]) as message
+						if(!t1 || (!authenticated || (usr.stat || (usr.handcuffed || (get_dist(src, usr) > 1 || active != a))))) return
+						active:fields["mi_dis_d"] = t1
+					if("ma_dis")
+						var/t1 = input("Please input major diabilities list:", "Med. records", active:fields["ma_dis"]) as text
+						if(!t1 || (!authenticated || (usr.stat || (usr.handcuffed || (get_dist(src, usr) > 1 || active != a))))) return
+						active:fields["ma_dis"] = t1
+					if("ma_dis_d")
+						var/t1 = input("Please summarize major dis.:", "Med. records", active:fields["ma_dis_d"]) as message
+						if(!t1 || (!authenticated || (usr.stat || (usr.handcuffed || (get_dist(src, usr) > 1 || active != a))))) return
+						active:fields["ma_dis_d"] = t1
+					if("alg")
+						var/t1 = input("Please state allergies:", "Med. records", active:fields["alg"]) as text
+						if(!t1 || (!authenticated || (usr.stat || (usr.handcuffed || (get_dist(src, usr) > 1 || active != a))))) return
+						active:fields["alg"] = t1
+					if("alg_d")
+						var/t1 = input("Please summarize allergies:", "Med. records", active:fields["alg_d"]) as message
+						if(!t1 || (!authenticated || (usr.stat || (usr.handcuffed || (get_dist(src, usr) > 1 || active != a))))) return
+						active:fields["alg_d"] = t1
+					if("cdi")
+						var/t1 = input("Please state diseases:", "Med. records", active:fields["cdi"]) as text
+						if(!t1 || (!authenticated || (usr.stat || (usr.handcuffed || (get_dist(src, usr) > 1 || active != a))))) return
+						active:fields["cdi"] = t1
+					if("cdi_d")
+						var/t1 = input("Please summarize diseases:", "Med. records", active:fields["cdi_d"]) as message
+						if(!t1 || (!authenticated || (usr.stat || (usr.handcuffed || (get_dist(src, usr) > 1 || active != a))))) return
+						active:fields["cdi_d"] = t1
+					if("notes")
+						var/t1 = input("Please summarize notes:", "Med. records", active:fields["notes"]) as message
+						if(!t1 || (!authenticated || (usr.stat || (usr.handcuffed || (get_dist(src, usr) > 1 || active != a))))) return
+						active:fields["notes"] = t1
+					if("p_stat")
+						temp = {"<B>Physical Condition:</B><BR>
+\t<A href='?src=\ref[src];temp=1;p_stat=deceased'>*Deceased*</A><BR>
+\t<A href='?src=\ref[src];temp=1;p_stat=unconscious'>*Unconscious*</A><BR>
+\t<A href='?src=\ref[src];temp=1;p_stat=active'>Active</A><BR>
+\t<A href='?src=\ref[src];temp=1;p_stat=unfit'>Physically Unfit</A><BR>"}
+					if("m_stat")
+						temp = {"<B>Mental Condition:</B><BR>
+\t<A href='?src=\ref[src];temp=1;m_stat=insane'>*Insane*</A><BR>
+\t<A href='?src=\ref[src];temp=1;m_stat=unstable'>*Unstable*</A><BR>
+\t<A href='?src=\ref[src];temp=1;m_stat=watch'>*Watch*</A><BR>
+\t<A href='?src=\ref[src];temp=1;m_stat=stable'>Stable</A><BR>"}
+					if("b_type")
+						temp = {"<B>Blood Type:</B><BR>
+\t<A href='?src=\ref[src];temp=1;b_type=an'>A-</A> <A href='?src=\ref[src];temp=1;b_type=ap'>A+</A><BR>
+\t<A href='?src=\ref[src];temp=1;b_type=bn'>B-</A> <A href='?src=\ref[src];temp=1;b_type=bp'>B+</A><BR>
+\t<A href='?src=\ref[src];temp=1;b_type=abn'>AB-</A> <A href='?src=\ref[src];temp=1;b_type=abp'>AB+</A><BR>
+\t<A href='?src=\ref[src];temp=1;b_type=on'>O-</A> <A href='?src=\ref[src];temp=1;b_type=op'>O+</A><BR>"}
+			else if(href_list["p_stat"])
+				if(active)
+					switch(href_list["p_stat"])
+						if("deceased") active:fields["p_stat"] = "*Deceased*"
+						if("unconscious") active:fields["p_stat"] = "*Unconscious*"
+						if("active") active:fields["p_stat"] = "Active"
+						if("unfit") active:fields["p_stat"] = "Physically Unfit"
+			else if(href_list["m_stat"])
+				if(active)
+					switch(href_list["m_stat"])
+						if("insane") active:fields["m_stat"] = "*Insane*"
+						if("unstable") active:fields["m_stat"] = "*Unstable*"
+						if("watch") active:fields["m_stat"] = "*Watch*"
+						if("stable") active:fields["m_stat"] = "Stable"
+			else if(href_list["b_type"])
+				if(active)
+					switch(href_list["b_type"])
+						if("an") active:fields["b_type"] = "A-"
+						if("bn") active:fields["b_type"] = "B-"
+						if("abn") active:fields["b_type"] = "AB-"
+						if("on") active:fields["b_type"] = "O-"
+						if("ap") active:fields["b_type"] = "A+"
+						if("bp") active:fields["b_type"] = "B+"
+						if("abp") active:fields["b_type"] = "AB+"
+						if("op") active:fields["b_type"] = "O+"
+			else if(href_list["del_r"])
+				if(active)
+					temp = {"Are you sure you wish to delete the record?<br>
+\t<A href='?src=\ref[src];temp=1;del_r2=1'>Yes</A><br>
+\t<A href='?src=\ref[src];temp=1'>No</A><br>"}
+			else if(href_list["del_r2"])
+				if(active)
+					del(active)
+			else if(href_list["d_rec"])
+				var/R = locate(href_list["d_rec"])
+				if(!data_core:medical:Find(R))
+					temp = "Record Not Found!"
+					return
+				active = R
+				screen = 4
+			else if(href_list["new"])
+				var/R = new /datum/data/record()
+				R:fields["name"] = "New Record"
+				R:fields["id"] = "[add_zero(num2hex(rand(1, 16777215)), 6)]"
+				R:name = "Medical Record #[R:fields["id"]]"
+				R:fields["sex"] = "Unknown"
+				R:fields["age"] = "Unknown"
+				R:fields["p_stat"] = "Active"
+				R:fields["m_stat"] = "Stable"
+				R:fields["b_type"] = "Unknown"
+				R:fields["mi_dis"] = "None"
+				R:fields["mi_dis_d"] = "No minor disabilities have been declared."
+				R:fields["ma_dis"] = "None"
+				R:fields["ma_dis_d"] = "No major disabilities have been diagnosed."
+				R:fields["alg"] = "None"
+				R:fields["alg_d"] = "No allergies have been detected in this patient."
+				R:fields["cdi"] = "None"
+				R:fields["cdi_d"] = "No diseases have been diagnosed at the moment."
+				R:fields["notes"] = "No notes."
+				data_core:medical += R
+				active = R
+				screen = 4
+			else if(href_list["add_c"])
+				if(!istype(active, /datum/data/record)) return
+				var/datum/data/record/a = active
+				var/t1 = input("Add Comment:", "Med. records") as message
+				if(!t1 || (!authenticated || (usr.stat || (usr.handcuffed || (get_dist(src, usr) > 1 || active != a))))) return
+				var/counter = 1
+				while(active:fields["com_[counter]"])
+					counter++
+				active:fields["com_[counter]"] = "Made by [authenticated] on [time2text(world.realtime, "DDD MMM DD hh:mm:ss")], 2053<BR>[t1]"
+			else if(href_list["del_c"])
+				if(istype(active, /datum/data/record) && active:fields["com_[href_list["del_c"]]"])
+					active:fields["com_[href_list["del_c"]]"] = "<B>Deleted</B>"
+			else if(href_list["search"])
+				var/t1 = input("Search String: (Name or ID)", "Med. records") as text
+				if(!t1 || (usr.stat || (!authenticated || (usr.handcuffed || get_dist(src, usr) > 1)))) return
+				active = null
+				t1 = lowertext(t1)
+				for(var/datum/data/record/R in data_core:medical)
+					if(lowertext(R:fields["name"]) == t1 || t1 == lowertext(R:fields["id"]))
+						active = R
+						break
+				if(!active)
+					temp = "Could not locate record [t1]."
+				else
+					screen = 4
+			else if(href_list["print_p"])
+				if(!printing && (istype(active, /datum/data/record) && data_core:medical:Find(active)))
+					printing = 1
+					sleep(50)
+					var/P = new /obj/item/weapon/paper(loc)
+					lbl1
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+					P:info = "<PRE><CENTER><B>Medical Record</B></CENTER>\nName: [active:fields["name"]] ID: <A href='?src=\ref[src];field=id'>[active:fields["id"]]\nSex: [active:fields["sex"]]\nAge: [active:fields["age"]]\nPhysical Status: [active:fields["p_stat"]]\nMental Status: [active:fields["m_stat"]]\n\n<CENTER><B>Medical Data</B></CENTER>\nBlood Type: [active:fields["b_type"]]\n\nMinor Disabilities: <A href='?src=\ref[src];field=mi_dis'>[active:fields["mi_dis"]]\nDetails: [active:fields["mi_dis_d"]]\n\nMajor Disabilities: <A href='?src=\ref[src];field=ma_dis'>[active:fields["ma_dis"]]\nDetails: [active:fields["ma_dis_d"]]\n\nAllergies: [active:fields["alg"]]\nDetails: [active:fields["alg_d"]]\n\nCurrent Diseases: [active:fields["cdi"]] (per disease info placed in log/comment section)\nDetails: [active:fields["cdi_d"]]\n\nImportant Notes:\n\t[active:fields["notes"]]\n\n<CENTER><B>Comments/Log</B></CENTER>"
+					var/counter = 1
+					while(active:fields["com_[counter]"])
+						P:info += "</PRE>[active:fields["com_[counter]"]]<BR><PRE><BR>"
+						counter++
+					P:info += "</PRE>"
+					P:name = "Medical Record"
+					printing = null
+	for(var/mob/M in view(1, src))
+		if(M:client && M:machine == src) attack_hand(M)
+
+/obj/machinery/computer/sleep_console
+	var/connected = null
 	icon = 'Cryogenic2.dmi'
 	icon_state = "sleeperconsole"
 	density = 1
-	var/obj/machinery/sleeper/connected
 	anchored = 1
-/obj/computer/sleep_console/New()
+/obj/machinery/computer/sleep_console/ex_act(severity)
+	switch(severity)
+		if(1)
+			del(src)
+		if(2)
+			if(prob(50)) del(src)
+/obj/overlay
+/obj/machinery/computer/sleep_console/New()
 	..()
 	spawn(5)
 		connected = locate(/obj/machinery/sleeper) in get_step(src, WEST)
-/obj/overlay
-/obj/computer/sleep_console/verb/check()
-	set src in oview(1)
+/obj/machinery/computer/sleep_console/attack_hand(mob/user)
 	if(connected)
-		connected:check(usr)
-/obj/computer/sleep_console/verb/rejuvenate()
-	set src in oview(1)
-	if(connected)
-		connected:inject(usr)
+		var/occupant = connected:occupant
+		var/dat = "<font color='blue'><B>Occupant Statistics:</B></FONT><BR>"
+		if(occupant)
+			var/t1
+			switch(occupant:stat)
+				if(0)
+					t1 = "Conscious"
+				if(1)
+					t1 = "Unconscious"
+				if(2)
+					t1 = "*dead*"
+			dat += "[occupant:health > 50 ? "<font color='blue'>" : "<font color='red'>"]\tHealth %: [occupant:health] ([t1])</FONT><BR>"
+			dat += "[occupant:oxyloss < 60 ? "<font color='blue'>" : "<font color='red'>"]\t-Respiratory Damage %: [occupant:oxyloss]</FONT><BR>"
+			dat += "[occupant:toxloss < 60 ? "<font color='blue'>" : "<font color='red'>"]\t-Toxin Content %: [occupant:toxloss]</FONT><BR>"
+			dat += "[occupant:fireloss < 60 ? "<font color='blue'>" : "<font color='red'>"]\t-Burn Severity %: [occupant:fireloss]</FONT><BR>"
+			dat += "<BR>Paralysis Summary %: [occupant:paralysis] ([round(occupant:paralysis / 4)] seconds left!)</FONT><BR>"
+			dat += "<HR><A href='?src=\ref[src];refresh=1'>Refresh</A><BR><A href='?src=\ref[src];rejuv=1'>Inject Rejuvenators</A>"
+		else
+			dat += "The sleeper is empty."
+		dat += "<BR><BR><A href='?src=\ref[user];mach_close=sleeper'>Close</A>"
+		user << browse(dat, "window=sleeper;size=400x500")
+/obj/machinery/computer/sleep_console/Topic(href, href_list)
+	if(usr.stat || usr.handcuffed) return
+	if(usr.contents:Find(src) || get_dist(src, usr) <= 1 && istype(loc, /turf))
+		usr.machine = src
+		if(href_list["rejuv"])
+			if(connected)
+				connected:inject(usr)
+		if(href_list["refresh"])
+			for(var/mob/M in view(1, src))
+				if(M:client && M:machine == src) attack_hand(M)
+/obj/machinery/computer/sleep_console/process()
+	for(var/mob/M in view(1, src))
+		if(M:client && M:machine == src) attack_hand(M)
 /obj/item/weapon/flasks
 	icon = 'Cryogenic2.dmi'
 	var/oxygen = 0
@@ -30,128 +520,228 @@
 	usr << "The flask is [(oxygen + plasma + coolant) * 100 / 500]% full"
 	usr << "The flask can ONLY store liquids."
 
-/obj/machinery/pipes/high_capacity
-	capacity = 90000
-/obj/item/weapon/flasks/oxygen
-	name = "blue flask"
-	icon_state = "oxygen"
-	oxygen = 500
-/obj/item/weapon/flasks/plasma
-	name = "orange flask"
-	icon_state = "plasma"
-	plasma = 500
-/obj/item/weapon/flasks/coolant
-	name = "light blue flask"
-	coolant = 1000
-/obj/machinery/proc/orient_pipe(obj/pipes)
-/obj/machinery/proc/receive_substance(obj/substance, obj/machinery)
-/obj/machinery/pipes/flexipipe
-	icon = 'wire.dmi'
-	icon_state = "12"
-	var/line1
-	var/line2
-	capacity = 10
-/obj/machinery/pipes/flexipipe/receive_substance(obj/S, obj/source)
-	if(source == line2)
-		spawn(1) if(line1) line1:receive_substance(S, src)
-	else if(source == line1)
-		spawn(1) if(line2) line2:receive_substance(S, src)
-	else
-		S:leak(loc)
-/obj/machinery/pipes/flexipipe/orient_pipe(obj/P)
-	if(!line1) line1 = P
-	else if(!line2) line2 = P
-	else
-		return 0
-	return 1
-/obj/machinery/pipes/flexipipe/New()
-	..()
-	spawn(5)
-		var/M1 = locate(/obj/machinery) in get_step(src, WEST)
-		var/M2 = locate(/obj/machinery) in get_step(src, EAST)
-		var/temp = 0
-		if(M1) temp += 4
-		if(M2) temp += 8
-		icon_state = "[temp]"
-		if(M1)
-			if(M1:orient_pipe(src))
-				line1 = M1
-		if(M2)
-			if(M2:orient_pipe(src))
-				line2 = M2
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 /obj/machinery/freezer
-	icon = 'Cryogenic2.dmi'
-	icon_state = "freezer_0"
-	density = 1
 	var/connector
+	icon_state = "freezer_0"
 	var/line_out
-	anchored = 1
-/obj/machinery/freezer/New()
-	..()
-	spawn(5) cycle()
-
-/obj/machinery/freezer/verb/toggle_switch()
-	set src in oview(1)
-	status = !status
-	if(status)
-		usr << "\blue Now cooling using trying to use [c_used] unit\s coolant per second."
-	else
-		usr << "\blue No longer cooling."
-	icon_state = "freezer_[status]"
-/obj/machinery/freezer/verb/turn_valve()
-	set src in oview(1)
-	transfer = !transfer
-	if(transfer)
-		usr << "\blue Attempting to transfer 1 unit of oxygen bound with 1 unit of plasma. (cooled)"
-	else
-		usr << "\blue No longer attempting transfer."
-/obj/machinery/freezer/verb/alter_coolant(number as num)
-	set src in oview(1)
-	number = round(number)
-	number = max(0, number)
-	number = min(number, 10)
-	c_used = number
-	usr << "\blue Amount changed to [c_used]!"
-/obj/machinery/freezer/verb/alter_stat()
-	set src in oview(1)
-	if(flags >= 3) flags = 0
-	else
-		flags++
-	if(flags == 1) usr << "\blue Using chemical: Oxygen"
-	else if(flags == 2) usr << "\blue Using chemical: Plasma"
-	else if(flags == 3) usr << "\blue Using chemicals: Oxygen and Plasma"
-	else usr << "\blue Not using any chemicals."
-/obj/machinery/freezer/verb/check()
-	set src in oview(1)
-	var/F1
-	var/F2
-	var/F3
-	if(contents:len >= 3)
-		F3 = contents[3]
-	if(contents:len >= 2)
-		F2 = contents[2]
-	if(contents:len >= 1)
-		F1 = contents[1]
-
-	usr << "\blue<B>Temperature:</B> [temperature]"
-	usr << "\blue Valve Status: [transfer ? "Flowing" : "Stopped"]"
-	if(transfer) usr << "\blue\t Chemicals: [flags & 1 ? "Oxygen" : ""], [flags & 2 ? "Plasma" : ""]"
-	usr << "\blue Cooling Status: [status ? "Cooling" : "Not Cooling"]"
-	if(status) usr << "\blue\t Trying to use [c_used] unit\s of coolant."
-	if(F1)
-		usr << "\blue<B>Flask 1's status:</B>\n\t (L)Oxygen: [F1:oxygen]\n\t (L)Plasma: [F1:plasma]\n\t Coolant: [F1:coolant]"
-	if(F2)
-		usr << "\blue<B>Flask 2's status:</B>\n\t (L)Oxygen: [F2:oxygen]\n\t (L)Plasma: [F2:plasma]\n\t Coolant: [F2:coolant]"
-	if(F3)
-		usr << "\blue<B>Flask 3's status:</B>\n\t (L)Oxygen: [F3:oxygen]\n\t (L)Plasma: [F3:plasma]\n\t Coolant: [F3:coolant]"
-
-/obj/machinery/freezer
 	var/c_used = 1
 	var/status = 0
-	var/flags = 3
+	var/t_flags = 3
 	var/transfer = 0
 	var/temperature = 60
-/obj/machinery/freezer/proc/cycle()
+	icon = 'Cryogenic2.dmi'
+	density = 1
+	p_dir = 4
+	anchored = 1
+/obj/item/weapon/flasks/oxygen
+	icon_state = "oxygen-c"
+	name = "blue flask"
+	oxygen = 500
+/obj/item/weapon/flasks/plasma
+	icon_state = "plasma-c"
+	name = "orange flask"
+	plasma = 500
+/obj/item/weapon/flasks/coolant
+	icon_state = "coolant-c"
+	name = "light blue flask"
+	coolant = 1000
+/obj/machinery/freezer/attack_paw(mob/user)
+	return attack_hand(user)
+/obj/machinery/freezer/attack_hand(mob/user)
+	user:machine = src
+	if(istype(user, /mob/human))
+		var/d1
+		if(locate(/obj/item/weapon/flasks) in src)
+			var/counter = 1
+			for(var/obj/item/weapon/flasks/F in src)
+				d1 += "<A href = '?src=\ref[src];flask=[counter]'><B>Flask [counter]</B></A>: [F:oxygen] / [F:plasma] / [F:coolant]<BR>"
+				counter++
+			d1 += "Key:    Oxygen / Plasma / Coolant<BR>"
+		else
+			d1 = "<B>No flasks!</B>"
+		var/t1
+		switch(t_flags)
+			if(0)
+				t1 = "<A href = '?src=\ref[src];oxygen=1'>Oxygen-No</A> <A href = '?src=\ref[src];plasma=1'>Plasma-No</A>"
+			if(1)
+				t1 = "<A href = '?src=\ref[src];oxygen=0'>Oxygen-Yes</A> <A href = '?src=\ref[src];plasma=1'>Plasma-No</A>"
+			if(2)
+				t1 = "<A href = '?src=\ref[src];oxygen=1'>Oxygen-No</A> <A href = '?src=\ref[src];plasma=0'>Plasma-Yes</A>"
+			if(3)
+				t1 = "<A href = '?src=\ref[src];oxygen=0'>Oxygen-Yes</A> <A href = '?src=\ref[src];plasma=0'>Plasma-Yes</A>"
+		var/t2
+		if(status) t2 = "Cooling-[c_used] <A href = '?src=\ref[src];cool=0'>Stop</A>"
+		else t2 = "<A href = '?src=\ref[src];cool=1'>Cool</A> Stopped"
+		var/dat = {"<HTML><HEAD></HEAD><BODY><PRE>
+\t\t<B>Temperature</B>: [temperature]
+\t\t<B>Transfer Status</B>: [transfer ? "Transfering <A href='?src=\ref[src];transfer=0'>Stop</A>" : "<A href='?src=\ref[src];transfer=1'>Transfer</A> Stopped"]
+\t\t   <B>Chemicals Used</B>: [t1]
+\t\t<B>Freezer status</B>: [t2]
+\t\t   <A href='?src=\ref[src];cp=-5'>-</A> <A href='?src=\ref[src];cp=-1'>-</A> [c_used] <A href='?src=\ref[src];cp=1'>+</A> <A href='?src=\ref[src];cp=5'>+</A>
+
+\t[d1]
+
+
+
+\t<A href='?src=\ref[user];mach_close=freezer'>Close</A>
+\t</PRE></BODY></HTML>"}
+		user << browse(dat, "window=freezer;size=400x500")
+	else
+		var/d1
+		if(locate(/obj/item/weapon/flasks) in src)
+			var/counter = 1
+			for(var/obj/item/weapon/flasks/F in src)
+				d1 += "<A href = '?src=\ref[src];flask=[counter]'><B>[stars("Flask")] [counter]</B></A>: [stars("[F:oxygen] / [F:plasma] / [F:coolant]")]<BR>"
+				counter++
+			d1 += "Key:    Oxygen / Plasma / Coolant<BR>"
+		else
+			d1 = "<B>No flasks!</B>"
+		var/t1
+		switch(t_flags)
+			if(0)
+				t1 = "<A href = '?src=\ref[src];oxygen=1'>[stars("Oxygen-No")]</A> <A href = '?src=\ref[src];plasma=1'>[stars("Plasma-No")]</A>"
+			if(1)
+				t1 = "<A href = '?src=\ref[src];oxygen=0'>[stars("Oxygen-Yes")]</A> <A href = '?src=\ref[src];plasma=1'>[stars("Plasma-No")]</A>"
+			if(2)
+				t1 = "<A href = '?src=\ref[src];oxygen=1'>[stars("Oxygen-No")]</A> <A href = '?src=\ref[src];plasma=0'>[stars("Plasma-Yes")]</A>"
+			if(3)
+				t1 = "<A href = '?src=\ref[src];oxygen=0'>[stars("Oxygen-Yes")]</A> <A href = '?src=\ref[src];plasma=0'>[stars("Plasma-Yes")]</A>"
+		var/t2
+		if(status) t2 = "Cooling-[c_used] <A href = '?src=\ref[src];cool=0'>[stars("Stop")]</A>"
+		else t2 = "<A href = '?src=\ref[src];cool=1'>Cool</A> [stars("Stopped")]"
+		var/dat = {"<HTML><HEAD></HEAD><BODY><PRE>
+\t\t<B>[stars("Temperature")]</B>: [temperature]
+\t\t<B>[stars("Transfer Status")]</B>: [transfer ? "Transfering <A href='?src=\ref[src];transfer=0'>Stop</A>" : "<A href='?src=\ref[src];transfer=1'>Transfer</A> Stopped"]
+\t\t   <B>[stars("Chemicals Used")]</B>: [t1]
+\t\t<B>[stars("Freezer status")]</B>: [t2]
+\t\t   <A href='?src=\ref[src];cp=-5'>-</A> <A href='?src=\ref[src];cp=-1'>-</A> [c_used] <A href='?src=\ref[src];cp=1'>+</A> <A href='?src=\ref[src];cp=5'>+</A>
+
+\t[d1]
+
+
+
+\t<A href='?src=\ref[user];mach_close=freezer'>Close</A>
+\t</PRE></BODY></HTML>"}
+		user << browse(dat, "window=freezer;size=400x500")
+/obj/machinery/freezer/Topic(href, href_list)
+	if(!istype(usr, /mob/human))
+		usr << "\red You don't have the dexterity to do this!"
+		return
+	if(usr.stat || usr.handcuffed) return
+	if(usr.contents:Find(src) || get_dist(src, usr) <= 1 && istype(loc, /turf))
+		usr.machine = src
+		if(href_list["cp"])
+			var/cp = text2num(href_list["cp"])
+			c_used += cp
+			c_used = min(max(round(c_used), 0), 10)
+		if(href_list["oxygen"])
+			var/t1 = text2num(href_list["oxygen"])
+			if(t1) t_flags |= 1
+			else t_flags &= 65534
+		if(href_list["plasma"])
+			var/t1 = text2num(href_list["plasma"])
+			if(t1) t_flags |= 2
+			else t_flags &= 65533
+		if(href_list["cool"])
+			status = text2num(href_list["cool"])
+			icon_state = "freezer_[status]"
+		if(href_list["transfer"])
+			transfer = text2num(href_list["transfer"])
+		if(href_list["flask"])
+			var/t1 = text2num(href_list["flask"])
+			if(t1 <= contents:len)
+				var/F = contents[t1]
+				F:loc = loc
+				rebuild_overlay()
+/obj/machinery/freezer/process()
 	var/F1
 	var/F2
 	var/F3
@@ -189,7 +779,7 @@
 	if(transfer)
 		var/u_oxy = 0
 		var/u_pla = 0
-		if(flags & 1)
+		if(t_flags & 1)
 			u_oxy = 1
 			if(F1 && F1:oxygen)
 				if(F1:oxygen >= u_oxy)
@@ -210,7 +800,7 @@
 					u_oxy = F3:oxygen
 					F3:oxygen = 0
 			else u_oxy = 0
-		if(flags & 2)
+		if(t_flags & 2)
 			u_pla = 1
 			if(F3 && F3:plasma)
 				if(F3:plasma >= u_pla)
@@ -238,9 +828,10 @@
 			G:plasma = u_pla
 			G:temperature = temperature
 			spawn(3)
-				if(line_out) line_out:receive_substance(G, src)
-	spawn(10) cycle()
-/obj/machinery/freezer/receive_substance(obj/S, obj/source)
+				if(line_out) line_out:receive_gas(G, src)
+	for(var/mob/M in view(1, src))
+		if(M:client && M:machine == src) attack_hand(M)
+/obj/machinery/freezer/receive_gas(obj/S, obj/source)
 	del(S)
 /obj/machinery/freezer/orient_pipe(obj/P)
 	if(!line_out) line_out = P
@@ -259,17 +850,18 @@
 	new /obj/item/weapon/flasks/coolant(src)
 	new /obj/item/weapon/flasks/plasma(src)
 	rebuild_overlay()
-/obj/machinery/freezer/verb/remove(obj/F in src)
-	set src in oview(1)
-	F:loc = usr
-	rebuild_overlay()
+	spawn(50)
+		for(var/obj/machinery/M in orange(src, 1))
+			if(M:level == level && (p_dir & get_dir(src, M) && M:p_dir & get_dir(M, src)))
+				if(!line_out)
+					line_out = M
 /obj/machinery/freezer/attackby(obj/F, mob/user)
 	if(!istype(F, /obj/item/weapon/flasks)) return
 	if(contents:len >= 3)
 		user << "\blue All slots are full!"
 		return
 	else
-		if(ismob(user)) user:unequip(F)
+		user:drop_item()
 		F:loc = src
 		rebuild_overlay()
 /obj/machinery/freezer/proc/rebuild_overlay()
@@ -288,10 +880,23 @@
 		if(counter >= 3) return
 /obj/machinery/sleeper
 	icon_state = "sleeper_0"
-/obj/item/weapon/flasks/coolant
-	icon_state = "coolant"
+	icon = 'Cryogenic2.dmi'
+	density = 1
 /obj/machinery/sleeper/allow_drop()
 	return 0
+/obj/machinery/sleeper/ex_act(severity)
+	switch(severity)
+		if(1)
+			for(var/atom/movable/A in src)
+				A:loc = loc
+				A:ex_act(severity)
+			del(src)
+		if(2)
+			if(prob(50))
+				for(var/atom/movable/A in src)
+					A:loc = loc
+					A:ex_act(severity)
+				del(src)
 /obj/machinery/sleeper/verb/eject()
 	set src in oview(1)
 	if(usr.stat != 0) return
@@ -303,21 +908,28 @@
 		usr << "\blue<B>The sleeper is already occupied!</B>"
 		return
 	if(ismob(usr.pulling))
-		var/M = usr.pulling
-		usr.pulling = null
-		if(M:client)
-			M:client:perspective = EYE_PERSPECTIVE
-			M:client:eye = src
-		M:loc = src
-		occupant = M
-		icon_state = "sleeper_1"
-		for(var/obj/O in src)
-			O:loc = loc
+		if(get_dist(src, usr) <= 1 && (get_dist(usr, usr.pulling) <= 1 && (isturf(usr.pulling:loc) && isturf(usr.loc))))
+			var/M = usr.pulling
+			if(locate(/obj) in M)
+				usr << "Subject may not have abiotic items on."
+				return
+			usr.pulling = null
+			if(M:client)
+				M:client:perspective = EYE_PERSPECTIVE
+				M:client:eye = src
+			M:loc = src
+			occupant = M
+			icon_state = "sleeper_1"
+			for(var/obj/O in src)
+				O:loc = loc
 /obj/machinery/sleeper/verb/move_inside()
 	set src in oview(1)
 	if(usr.stat != 0) return
 	if(occupant)
 		usr << "\blue<B>The sleeper is already occupied!</B>"
+		return
+	if(locate(/obj) in usr)
+		usr << "Subject may not have abiotic items on."
 		return
 	usr.pulling = null
 	usr.client:perspective = EYE_PERSPECTIVE
@@ -338,6 +950,25 @@
 	occupant = null
 	icon_state = "sleeper_0"
 /obj/machinery/sleeper{anchored = 1; var/occupant}
+/obj/machinery/sleeper/ex_act(severity)
+	switch(severity)
+		if(1)
+			for(var/atom/movable/A in src)
+				A:loc = loc
+				A:ex_act(severity)
+			del(src)
+		if(2)
+			if(prob(50))
+				for(var/atom/movable/A in src)
+					A:loc = loc
+					A:ex_act(severity)
+				del(src)
+		if(3)
+			if(prob(25))
+				for(var/atom/movable/A in src)
+					A:loc = loc
+					A:ex_act(severity)
+				del(src)
 /obj/machinery/sleeper/proc/inject(mob/user)
 	if(occupant)
 		if(occupant:rejuv < 60)
@@ -378,10 +1009,20 @@
 		M:rejuv = 4
 
 /obj/machinery/cryo_cell{icon_state = "celltop"; var/line_in}
-/obj/machinery/sleeper
-	icon = 'Cryogenic2.dmi'
+/obj/machinery/cryo_cell/ex_act(severity)
+	switch(severity)
+		if(1)
+			del(src)
+		if(2)
+			if(prob(50))
+				for(var/x in verbs)
+					verbs -= x
+				icon_state = "broken"
 
-	density = 1
+
+
+
+
 
 
 /obj/machinery/cryo_cell/orient_pipe(obj/P)
@@ -394,6 +1035,11 @@
 /obj/machinery/cryo_cell/New()
 	..()
 	gas = new /obj/substance/gas(null)
+	spawn(50)
+		for(var/obj/machinery/M in orange(src, 1))
+			if(M:level == level && (p_dir & get_dir(src, M) && M:p_dir & get_dir(M, src)))
+				if(!line_in)
+					line_in = M
 /obj/machinery/cryo_cell/verb/move_eject()
 	set src in oview(1)
 	if(usr.stat != 0) return
@@ -405,21 +1051,28 @@
 		usr << "\blue<B>The cell is already occupied!</B>"
 		return
 	if(ismob(usr.pulling))
-		var/M = usr.pulling
-		usr.pulling = null
-		if(M:client)
-			M:client:perspective = EYE_PERSPECTIVE
-			M:client:eye = src
-		M:loc = src
-		occupant = M
-		icon_state = "celltop_1"
-		for(var/obj/O in src)
-			del(O)
+		if(get_dist(src, usr) <= 1 && (get_dist(usr, usr.pulling) <= 1 && (isturf(usr.pulling:loc) && isturf(usr.loc))))
+			var/M = usr.pulling
+			if(locate(/obj) in M)
+				usr << "Subject may not have abiotic items on."
+				return
+			usr.pulling = null
+			if(M:client)
+				M:client:perspective = EYE_PERSPECTIVE
+				M:client:eye = src
+			M:loc = src
+			occupant = M
+			icon_state = "celltop_1"
+			for(var/obj/O in src)
+				del(O)
 /obj/machinery/cryo_cell/verb/move_inside()
 	set src in oview(1)
 	if(usr.stat != 0) return
 	if(occupant)
 		usr << "\blue<B>The cell is already occupied!</B>"
+		return
+	if(locate(/obj) in usr)
+		usr << "Subject may not have abiotic items on."
 		return
 	usr.pulling = null
 	usr.client:perspective = EYE_PERSPECTIVE
@@ -429,35 +1082,71 @@
 	icon_state = "celltop_1"
 	for(var/obj/O in src)
 		O:loc = loc
-/obj/machinery/cryo_cell/verb/console_check()
-	set src in oview(1)
-	usr << "\blue<B>System Statistics:</B>"
-	if(gas:temperature > 0)
-		usr << "\red\t Temperature (Farenheight): [gas:temperature] (MUST be below 0, add coolant to mixture)"
+/obj/machinery/cryo_cell/attack_paw(mob/user)
+	return attack_hand(user)
+/obj/machinery/cryo_cell/attack_hand(mob/user)
+	if(istype(user, /mob/human))
+		var/dat = "<font color='blue'> <B>System Statistics:</B></FONT><BR>"
+		if(gas:temperature > 0)
+			dat += "<font color='red'>\tTemperature (Farenheight): [gas:temperature] (MUST be below 0, add coolant to mixture)</FONT><BR>"
+		else
+			dat += "<font color='blue'>\tTemperature(Farenheight): [gas:temperature] </FONT><BR>"
+		if(gas:plasma < 1)
+			dat += "<font color='red'>\tPlasma Units: [gas:plasma] (Add plasma to mixture!)</FONT><BR>"
+		else
+			dat += "<font color='blue'>\tPlasma Units: [gas:plasma]</FONT><BR>"
+		if(gas:oxygen < 1)
+			dat += "<font color='red'>\tOxygen Units: [gas:oxygen] (Add oxygen to mixture!)</FONT><BR>"
+		else
+			dat += "<font color='blue'>\tOxygen Units: [gas:oxygen]</FONT><BR>"
+		if(occupant)
+			dat += "<font color='blue'><B>Occupant Statistics:</B></FONT><BR>"
+			var/t1
+			switch(occupant:stat)
+				if(0)
+					t1 = "Conscious"
+				if(1)
+					t1 = "Unconscious"
+				if(2)
+					t1 = "*dead*"
+			dat += "[occupant:health > 50 ? "<font color='blue'>" : "<font color='red'>"]\tHealth %: [occupant:health] ([t1])</FONT><BR>"
+			dat += "[occupant:oxyloss < 60 ? "<font color='blue'>" : "<font color='red'>"]\t-Respiratory Damage %: [occupant:oxyloss]</FONT><BR>"
+			dat += "[occupant:toxloss < 60 ? "<font color='blue'>" : "<font color='red'>"]\t-Toxin Content %: [occupant:toxloss]</FONT><BR>"
+			dat += "[occupant:fireloss < 60 ? "<font color='blue'>" : "<font color='red'>"]\t-Burn Severity %: [occupant:fireloss]</FONT>"
+
+		dat += "<BR><BR><A href='?src=\ref[user];mach_close=cryo'>Close</A>"
+		user << browse(dat, "window=cryo;size=400x500")
 	else
-		usr << "\blue\t Temperature(Farenheight): [gas:temperature] "
-	if(gas:plasma < 1)
-		usr << "\red\t Plasma Units: [gas:plasma] (Add plasma to mixture!)"
-	else
-		usr << "\blue\t Plasma Units: [gas:plasma]"
-	if(gas:oxygen < 1)
-		usr << "\red\t Oxygen Units: [gas:oxygen] (Add oxygen to mixture!)"
-	else
-		usr << "\blue\t Oxygen Units: [gas:oxygen]"
-	if(occupant)
-		usr << "\blue<B>Occupant Statistics:</B>"
-		var/t1
-		switch(occupant:stat)
-			if(0)
-				t1 = "Conscious"
-			if(1)
-				t1 = "Unconscious"
-			if(2)
-				t1 = "*dead*"
-		usr << "[occupant:health > 50 ? "\blue" : "\red"]\t Health %: [occupant:health] ([t1])"
-		usr << "[occupant:oxyloss < 60 ? "\blue" : "\red"]\t -Respiratory Damage %: [occupant:oxyloss]"
-		usr << "[occupant:toxloss < 60 ? "\blue" : "\red"]\t -Toxin Content %: [occupant:toxloss]"
-		usr << "[occupant:fireloss < 60 ? "\blue" : "\red"]\t -Burn Severity %: [occupant:fireloss]"
+		var/dat = "<font color='blue'> <B>[stars("System Statistics:")]</B></FONT><BR>"
+		if(gas:temperature > 0)
+			dat += "<font color='red'>\t[stars("Temperature (Farenheight): [gas:temperature] (MUST be below 0, add coolant to mixture)")]</FONT><BR>"
+		else
+			dat += "<font color='blue'>\t[stars("Temperature(Farenheight): [gas:temperature]")] </FONT><BR>"
+		if(gas:plasma < 1)
+			dat += "<font color='red'>\t[stars("Plasma Units: [gas:plasma] (Add plasma to mixture!)")]</FONT><BR>"
+		else
+			dat += "<font color='blue'>\t[stars("Plasma Units: [gas:plasma]")]</FONT><BR>"
+		if(gas:oxygen < 1)
+			dat += "<font color='red'>\t[stars("Oxygen Units: [gas:oxygen] (Add oxygen to mixture!)")]</FONT><BR>"
+		else
+			dat += "<font color='blue'>\t[stars("Oxygen Units: [gas:oxygen]")]</FONT><BR>"
+		if(occupant)
+			dat += "<font color='blue'><B>Occupant Statistics:</B></FONT><BR>"
+			var/t1
+			switch(occupant:stat)
+				if(0)
+					t1 = "Conscious"
+				if(1)
+					t1 = "Unconscious"
+				if(2)
+					t1 = "*dead*"
+			dat += "[occupant:health > 50 ? "<font color='blue'>" : "<font color='red'>"]\t[stars("Health %: [occupant:health] ([t1])")]</FONT><BR>"
+			dat += "[occupant:oxyloss < 60 ? "<font color='blue'>" : "<font color='red'>"]\t[stars("-Respiratory Damage %: [occupant:oxyloss]")]</FONT><BR>"
+			dat += "[occupant:toxloss < 60 ? "<font color='blue'>" : "<font color='red'>"]\t[stars("-Toxin Content %: [occupant:toxloss]")]</FONT><BR>"
+			dat += "[occupant:fireloss < 60 ? "<font color='blue'>" : "<font color='red'>"]\t[stars("-Burn Severity %: [occupant:fireloss]")]</FONT>"
+
+		dat += "<BR><BR><A href='?src=\ref[user];mach_close=cryo'>Close</A>"
+		user << browse(dat, "window=cryo;size=400x500")
 /obj/machinery/cryo_cell/proc/go_out()
 	if(!occupant) return
 	for(var/obj/O in src)
@@ -474,10 +1163,11 @@
 	if(M:health < 0)
 		if(gas:temperature > 0 || gas:plasma < 1)
 			return
+	if(M:stat == 2) return
 	if(gas:oxygen >= 1)
 		gas:oxygen--
 		if(M:oxyloss >= 10)
-			var/mob/amount = max(0.15, 1)
+			var/mob/amount = max(0.15, 2)
 			M:health += amount
 			M:oxyloss -= amount
 		else
@@ -486,7 +1176,7 @@
 	if(gas:temperature < 0 && gas:plasma >= 1)
 		gas:plasma--
 		if(M:toxloss > 5)
-			var/mob/amount = max(0.1, 1)
+			var/mob/amount = max(0.1, 2)
 			M:health += amount
 			M:toxloss -= amount
 		else
@@ -494,7 +1184,7 @@
 			M:toxloss = 0
 
 		if(M:fireloss > 15)
-			var/mob/amount = max(0.3, 1)
+			var/mob/amount = max(0.3, 2)
 			M:health += amount
 			M:fireloss -= amount
 		else
@@ -503,7 +1193,7 @@
 
 
 		if(M:bruteloss > 10)
-			var/mob/amount = max(0.3, 1)
+			var/mob/amount = max(0.3, 2)
 			M:health += amount
 			M:bruteloss -= amount
 		else
@@ -513,14 +1203,18 @@
 		M:paralysis += 5
 	if(gas:temperature < 60)
 		gas:temperature = min(gas:temperature + 1, 60)
+	for(var/mob/E in view(1, src))
+		if(E:client && E:machine == src) attack_hand(E)
 	return
-/obj/machinery/cryo_cell/receive_substance(obj/S, obj/source)
+/obj/machinery/cryo_cell/receive_gas(obj/S, obj/source)
 	if(!istype(S, /obj/substance/gas))
 		del(S)
 		return
 	else
 		gas:merge_into(S)
 		del(S)
+	for(var/mob/M in view(1, src))
+		if(M:client && M:machine == src) attack_hand(M)
 /obj/machinery/cryo_cell/New()
 	..()
 	layer = 5
@@ -539,9 +1233,9 @@
 
 /obj/machinery/cryo_cell
 	icon = 'Cryogenic2.dmi'
-
 	density = 1
 
 
 	anchored = 1
+	p_dir = 8
 	var/gas

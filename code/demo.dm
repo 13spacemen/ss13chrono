@@ -3,20 +3,37 @@
 /atom/proc/meteorhit(obj/meteor)
 	return
 /atom/proc/allow_drop() return 1
-
+var/shuttles = list()
 
 /area/New()
 	..()
 	icon = 'alert.dmi'
 	layer = 10
-
-
-
-/area
-	layer = 1
-	var/fire
 /area/escapezone
 /area/dummy
+/area/vehicles/New()
+	..()
+	sleep(1)
+	var/S = new /obj/shut_controller()
+	shuttles += S
+	for(var/obj/move/O in src)
+		S:parts += O
+		O:master = S
+	spawn(5) world << "Vehicle loaded!"
+
+
+
+
+
+
+
+
+
+
+/area/vehicles/shuttle1
+/area/vehicles/shuttle2
+/area/vehicles/shuttle3
+/area/security
 /area/aircontrol
 /area/shuttle_airlock
 /area/toxinlab
@@ -25,9 +42,75 @@
 		if(icon_state == "red" || icon_state == "blue-red") icon_state = "blue-red"
 		else icon_state = "blue"
 		fire = 1
-		for(var/obj/door/firedoor/D in src)
+		for(var/obj/machinery/door/firedoor/D in src)
 			if(!D:density)
 				spawn(0) D:closefire()
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 /atom/proc/CheckPass(O as mob|obj|turf|area)
 	return !O:density || !src.density
 /atom/proc/CheckExit()
@@ -39,29 +122,45 @@
 		spawn(0) Entered(AM)
 /turf/Enter(O as mob|obj)
 	if(density)
-		spawn(0) if(O) O:Bump(src)
+		spawn(0) if(O) O:Bump(src, 1)
 		return 0
 	if(!isturf(O:loc)) return 1
 	for(var/atom/A in O:loc)
 		if(!A:CheckExit(O, src) && O != A)
-			spawn(0) if(O) O:Bump(A)
+			spawn(0) if(O) O:Bump(A, 1)
 			return 0
 	for(var/atom/A in src)
 		if(!A:CheckPass(O, src) && A != src)
-			spawn(0) if(O) O:Bump(A)
+			spawn(0) if(O) O:Bump(A, 1)
 			return 0
 	return 1
-/obj/meteor
 
-	var/steps
-	var/life = 50
-	var/hits = 3
+
+/obj/meteor/small
+	icon_state = "small"
+/obj/meteor/small/Move()
+	if(steps < 7)
+		steps++
+		if(steps >= 7)
+			icon_state = "smallf"
+	else
+		var/T = loc
+		if(istype(T, /turf))
+			T:firelevel = T:poison + 5
+	..()
+	if(z != 1) del(src)
+	spawn(3)
+		step(src, WEST)
+		if(prob(30))
+			step(src, pick(NORTH, SOUTH))
+/obj/meteor/var/steps
+
+/obj/meteor/var/hits = 3
 /obj/meteor/New()
 	..()
 	sleep(1)
 	step(src, WEST)
 /obj/meteor/density = 1
-/obj/meteor/anchored = 1
 
 /obj/meteor/Move()
 	if(steps < 7)
@@ -73,7 +172,7 @@
 		if(istype(T, /turf))
 			T:firelevel = T:poison + 5
 	..()
-	if(--life <= 0) del(src)
+	if(z != 1) del(src)
 	spawn(3)
 		step(src, WEST)
 		if(prob(30))
@@ -82,8 +181,469 @@
 /obj/meteor/Bump(A as mob|obj|turf|area)
 	if(A) A:meteorhit(src)
 	if(--hits <= 0) del(src)
+/obj/meteor/ex_act(severity)
+	del(src)
+/obj/secloset/desc = "An immobile card-locked storage container. Works by position ... not access levels"
+/obj/secloset/name = "Security closet"
 /obj/meteor
+	anchored = 1
 	icon = 'meteor.dmi'
+/obj/secloset/personal
+	name = "Personal Closet"
+	desc = "The first card swiped gains control."
+/obj/secloset/personal/attackby(W as obj, mob/user)
+	if(opened)
+		user:drop_item()
+		W:loc = loc
+	else if(istype(W, /obj/item/weapon/card/id))
+		var/L = list()
+		if(allowed) L = dd_text2list(allowed, ",")
+		if(L:Find(W:assignment) || (!allowed || L:Find("m[W:registered]")))
+			locked = !locked
+			for(var/mob/O in view(user, 3))
+				if(O:client && !O:blinded)
+					O << "\blue The locker has been [locked ? null : "un"]locked by [user]."
+			if(!allowed)
+				allowed = "m[W:registered],Captain,Head of Personnel"
+				desc = "Owned by [W:registered], Clear by using a card of rank 'Systems'"
+			else if(W:assignment == "Systems")
+				allowed = null
+		else
+			user << "\red Access Denied"
+	else
+		user << "\red It's closed..."
+/obj/secloset/security1
+	allowed = "Security Officer,Captain,Head of Personnel,Head of Research"
+/obj/secloset/security1/New()
+	..()
+	sleep(2)
+	new /obj/item/weapon/gun/taser_gun(src)
+	new /obj/item/weapon/flash(src)
+	new /obj/item/weapon/clothing/under/red(src)
+	new /obj/item/weapon/clothing/shoes/brown(src)
+	new /obj/item/weapon/clothing/suit/armor(src)
+	new /obj/item/weapon/clothing/head/helmet(src)
+/obj/secloset/highsec
+	allowed = "Captain,Head of Personnel,Head of Research"
+	name = "Experimental Technology"
+/obj/secloset/highsec/New()
+	..()
+	sleep(2)
+	new /obj/item/weapon/gun/laser_gun(src)
+
+	new /obj/item/weapon/flash(src)
+	new /obj/item/weapon/storage/id_kit(src)
+	new /obj/item/weapon/clothing/under/green(src)
+	new /obj/item/weapon/clothing/shoes/brown(src)
+/obj/secloset/animal
+	name = "Animal Control"
+	allowed = null
+/obj/secloset/animal/New()
+	..()
+	sleep(2)
+	new /obj/item/weapon/radio/signaler(src)
+	new /obj/item/weapon/radio/electropack(src)
+	new /obj/item/weapon/radio/electropack(src)
+	new /obj/item/weapon/radio/electropack(src)
+	new /obj/item/weapon/radio/electropack(src)
+	new /obj/item/weapon/radio/electropack(src)
+/obj/secloset/medical1
+	name = "Medicine Closet"
+	allowed = "Medical Researcher,Medical Doctor,Captain,Head of Research"
+/obj/secloset/medical1/New()
+	..()
+	sleep(2)
+	new /obj/item/weapon/bottle/toxins(src)
+	new /obj/item/weapon/bottle/rejuvenators(src)
+	new /obj/item/weapon/bottle/s_tox(src)
+	new /obj/item/weapon/bottle/toxins(src)
+	new /obj/item/weapon/bottle/toxins(src)
+	new /obj/item/weapon/bottle/r_epil(src)
+	new /obj/item/weapon/bottle/r_ch_cough(src)
+	new /obj/item/weapon/storage/firstaid/syringes(src)
+	new /obj/item/weapon/storage/gl_kit(src)
+/obj/secloset/medical2
+	allowed = "Medical Researcher,Medical Doctor,Captain,Head of Research"
+	name = "Anesthetic"
+/obj/secloset/medical2/New()
+	..()
+	sleep(2)
+	new /obj/item/weapon/tank/anesthetic(src)
+	new /obj/item/weapon/tank/anesthetic(src)
+	new /obj/item/weapon/tank/anesthetic(src)
+	new /obj/item/weapon/tank/anesthetic(src)
+	new /obj/item/weapon/tank/anesthetic(src)
+	new /obj/item/weapon/clothing/mask/m_mask(src)
+	new /obj/item/weapon/clothing/mask/m_mask(src)
+	new /obj/item/weapon/clothing/mask/m_mask(src)
+	new /obj/item/weapon/clothing/mask/m_mask(src)
+/obj/secloset/ex_act(severity)
+	switch(severity)
+		if(1)
+			for(var/atom/movable/A in src)
+				A:loc = loc
+				A:ex_act(severity)
+			del(src)
+		if(2)
+			if(prob(50))
+				for(var/atom/movable/A in src)
+					A:loc = loc
+					A:ex_act(severity)
+				del(src)
+		if(3)
+			if(prob(5))
+				for(var/atom/movable/A in src)
+					A:loc = loc
+					A:ex_act(severity)
+				del(src)
+/obj/secloset/meteorhit(obj/O)
+	if(O:icon_state == "flaming")
+		for(var/obj/item/I in src)
+			I:loc = loc
+		for(var/mob/M in src)
+			M:loc = loc
+			if(M:client)
+				M:client:eye = M:client:mob
+				M:client:perspective = MOB_PERSPECTIVE
+		icon_state = "secloset1"
+		del(src)
+/obj/secloset
+	name = "Security Locker"
+	icon_state = "secloset0"
+	var/opened = 0
+	var/locked = 1
+	var/allowed
+	icon = 'stationobjs.dmi'
+/obj/secloset/attackby(obj/W, mob/user)
+	if(opened)
+		user:drop_item()
+		W:loc = loc
+	else if(istype(W, /obj/item/weapon/card/id))
+		var/L = list()
+		if(allowed) L = dd_text2list(allowed, ",")
+		if(L:Find(W:assignment) || !allowed)
+			locked = !locked
+			for(var/mob/O in view(user, 3))
+				if(O:client && !O:blinded)
+					O << "\blue The locker has been [locked ? null : "un"]locked by [user]."
+		else
+			user << "\red Access Denied"
+	else
+		user << "\red It's closed..."
+/obj/secloset/relaymove(mob/user)
+	if(!locked)
+		for(var/obj/item/I in src)
+			I:loc = loc
+		for(var/mob/M in src)
+			M:loc = loc
+			if(M:client)
+				M:client:eye = M:client:mob
+				M:client:perspective = MOB_PERSPECTIVE
+		icon_state = "secloset1"
+		opened = 1
+	else
+		user << "\blue It's welded shut!"
+		for(var/mob/M in oview(src))
+			M << "<FONT size=[max(0, 5 - get_dist(src, M))]>BANG, bang!</FONT>"
+/obj/secloset/MouseDrop_T(O as mob|obj, mob/user)
+	if(!istype(O, /atom/movable) || (O:anchored || (get_dist(user, src) > 1 || (get_dist(user, O) > 1 || user:contents:Find(src))))) return
+	O:loc = loc
+	if(user != O)
+		for(var/mob/B in view(user, 3))
+			if(B:client && !B:blinded)
+				B << "\red[user] stuffs [O] into [src]!"
+/obj/secloset/attack_hand(mob/user)
+	if(!opened)
+		if(!locked)
+			for(var/obj/item/I in src)
+				I:loc = loc
+			for(var/mob/M in src)
+				M:loc = loc
+				if(M:client)
+					M:client:eye = M:client:mob
+					M:client:perspective = MOB_PERSPECTIVE
+			icon_state = "secloset1"
+			opened = 1
+		else
+			usr << "\blue It's locked tight!"
+	else
+		for(var/obj/item/I in src.loc)
+			I:loc = src
+		for(var/mob/M in loc)
+			if(M:client)
+				M:client:perspective = EYE_PERSPECTIVE
+				M:client:eye = src
+			M:loc = src
+		icon_state = "secloset0"
+		opened = 0
+/obj/morgue
+	icon_state = "morgue1"
+	icon = 'stationobjs.dmi'
+	density = 1
+	anchored = 1
+	var/connected
+/obj/morgue/proc/update()
+	if(src.connected)
+		src.icon_state = "morgue0"
+	else
+		if(contents:len)
+			icon_state = "morgue2"
+		else
+			icon_state = "morgue1"
+/obj/morgue/attack_hand(mob/user)
+	if(connected)
+		for(var/atom/movable/A in connected:loc)
+			if(!A:anchored)
+				A:loc = src
+		del(connected)
+	else
+		connected = new /obj/m_tray(loc)
+		step(connected, EAST)
+		connected:layer = OBJ_LAYER
+		var/T = get_step(src, EAST)
+		if(T:contents:Find(connected))
+			connected:connected = src
+			icon_state = "morgue0"
+			for(var/atom/movable/A in src)
+				A:loc = connected:loc
+			connected:icon_state = "morguet"
+		else del(connected)
+	update()
+/obj/morgue/attackby(obj/P, mob/user)
+	if(istype(P, /obj/item/weapon/pen))
+		var/t = input(user, "What would you like the label to be?", "[name]") as text
+		if(user:equipped() != P) return
+		if(get_dist(src, usr) > 1 && loc != user) return
+		t = html_encode(t)
+		if(t)
+			name = "Morgue- '[t]'"
+		else
+			name = "Morgue"
+
+/obj/morgue/relaymove(mob/user)
+	connected = new /obj/m_tray(loc)
+	step(connected, EAST)
+	connected:layer = OBJ_LAYER
+	var/T = get_step(src, EAST)
+	if(T:contents:Find(connected))
+		connected:connected = src
+		icon_state = "morgue0"
+		for(var/atom/movable/A in src)
+			A:loc = connected:loc
+		connected:icon_state = "morguet"
+	else del(connected)
+/obj/m_tray
+	icon_state = "morguet"
+	icon = 'stationobjs.dmi'
+	density = 1
+	layer = 2
+	anchored = 1
+	var/obj/morgue/connected
+/obj/m_tray/attack_hand(mob/user)
+	if(connected)
+		for(var/atom/movable/A in src.loc)
+			if(!A:anchored)
+				A:loc = connected
+		connected:connected = null
+		connected:update()
+		del(src)
+/obj/m_tray/MouseDrop_T(O as mob|obj, mob/user)
+	if(!istype(O, /atom/movable) || (O:anchored || (get_dist(user, src) > 1 || (get_dist(user, O) > 1 || user:contents:Find(src))))) return
+	O:loc = loc
+	if(user != O)
+		for(var/mob/B in view(user, 3))
+			if(B:client && !B:blinded)
+				B << "\red[user] stuffs [O] into [src]!"
+/obj/closet
+	icon_state = "closet"
+	var/original = "closet"
+	var/opened = 0
+	name = "Closet"
+	density = 1
+	flags = 64
+/obj/closet/wardrobe
+	name = "Wardrobe"
+	icon_state = "wardrobe-b"
+	original = "wardrobe-b"
+/obj/closet/wardrobe/New()
+	new /obj/item/weapon/clothing/under/blue(src)
+	new /obj/item/weapon/clothing/under/blue(src)
+	new /obj/item/weapon/clothing/under/blue(src)
+	new /obj/item/weapon/clothing/under/blue(src)
+	new /obj/item/weapon/clothing/under/blue(src)
+	new /obj/item/weapon/clothing/under/blue(src)
+	new /obj/item/weapon/clothing/shoes/brown(src)
+	new /obj/item/weapon/clothing/shoes/brown(src)
+	new /obj/item/weapon/clothing/shoes/brown(src)
+	new /obj/item/weapon/clothing/shoes/brown(src)
+	new /obj/item/weapon/clothing/shoes/brown(src)
+	new /obj/item/weapon/clothing/shoes/brown(src)
+/obj/closet/wardrobe/orange
+	name = "Prisoners Wardrobe"
+	icon_state = "wardrobe-o"
+	original = "wardrobe-o"
+/obj/closet/wardrobe/orange/New()
+	new /obj/item/weapon/clothing/under/orange(src)
+	new /obj/item/weapon/clothing/under/orange(src)
+	new /obj/item/weapon/clothing/under/orange(src)
+	new /obj/item/weapon/clothing/under/orange(src)
+	new /obj/item/weapon/clothing/under/orange(src)
+	new /obj/item/weapon/clothing/under/orange(src)
+	new /obj/item/weapon/clothing/shoes/orange(src)
+	new /obj/item/weapon/clothing/shoes/orange(src)
+	new /obj/item/weapon/clothing/shoes/orange(src)
+	new /obj/item/weapon/clothing/shoes/orange(src)
+	new /obj/item/weapon/clothing/shoes/orange(src)
+	new /obj/item/weapon/clothing/shoes/orange(src)
+/obj/closet/wardrobe/mixed
+	name = "Mixed Wardrobe"
+	icon_state = "wardrobe-bp"
+	original = "wardrobe-bp"
+/obj/closet/wardrobe/mixed/New()
+	new /obj/item/weapon/clothing/under/blue(src)
+	new /obj/item/weapon/clothing/under/blue(src)
+	new /obj/item/weapon/clothing/under/blue(src)
+	new /obj/item/weapon/clothing/under/pink(src)
+	new /obj/item/weapon/clothing/under/pink(src)
+	new /obj/item/weapon/clothing/under/pink(src)
+	new /obj/item/weapon/clothing/shoes/brown(src)
+	new /obj/item/weapon/clothing/shoes/brown(src)
+	new /obj/item/weapon/clothing/shoes/brown(src)
+	new /obj/item/weapon/clothing/shoes/brown(src)
+	new /obj/item/weapon/clothing/shoes/brown(src)
+	new /obj/item/weapon/clothing/shoes/brown(src)
+/obj/closet/wardrobe/white
+	name = "Medical Wardrobe"
+	icon_state = "wardrobe-w"
+	original = "wardrobe-w"
+/obj/closet/wardrobe/white/New()
+	new /obj/item/weapon/clothing/under/white(src)
+	new /obj/item/weapon/clothing/under/white(src)
+	new /obj/item/weapon/clothing/under/white(src)
+	new /obj/item/weapon/clothing/under/white(src)
+	new /obj/item/weapon/clothing/under/white(src)
+	new /obj/item/weapon/clothing/shoes/white(src)
+	new /obj/item/weapon/clothing/shoes/white(src)
+	new /obj/item/weapon/clothing/shoes/white(src)
+	new /obj/item/weapon/clothing/shoes/white(src)
+	new /obj/item/weapon/clothing/shoes/white(src)
+	new /obj/item/weapon/storage/lglo_kit(src)
+	new /obj/item/weapon/storage/stma_kit(src)
+/obj/closet/wardrobe/desc = "A bulky (yet mobile) wardrobe closet. Comes prestocked with 6 changes of clothes."
+/obj/closet/desc = "It's a closet!"
+/obj/closet/ex_act(severity)
+	switch(severity)
+		if(1)
+			for(var/atom/movable/A in src)
+				A:loc = loc
+				A:ex_act(severity)
+			del(src)
+		if(2)
+			if(prob(50))
+				for(var/atom/movable/A in src)
+					A:loc = loc
+					A:ex_act(severity)
+				del(src)
+		if(3)
+			if(prob(5))
+				for(var/atom/movable/A in src)
+					A:loc = loc
+					A:ex_act(severity)
+				del(src)
+/obj/closet/meteorhit(obj/O)
+	if(O:icon_state == "flaming")
+		for(var/obj/item/I in src)
+			I:loc = loc
+		for(var/mob/M in src)
+			M:loc = loc
+			if(M:client)
+				M:client:eye = M:client:mob
+				M:client:perspective = MOB_PERSPECTIVE
+		icon_state = "emcloset1"
+		del(src)
+/obj/closet
+	var/welded = 0
+	icon = 'stationobjs.dmi'
+/obj/closet/attackby(obj/W, mob/user)
+	if(opened || (W:damtype != "fire" || !istype(W, /obj/item/weapon/weldingtool)))
+		user:drop_item()
+		W:loc = loc
+	else
+		welded = !welded
+		for(var/mob/O in view(user, 3))
+			if(O:client)
+				O << "\red[user] stuffs [O] into [src]!"
+		for(var/mob/M in view(user))
+			if(M:client)
+				if(M:blinded)
+					M << "\red[src] has been [welded ? "welded shut" : "unwelded"] by [user]."
+				else
+					M << "\red You hear welding."
+/obj/closet/relaymove(mob/user)
+	if(!welded)
+		for(var/obj/item/I in src)
+			I:loc = loc
+		for(var/mob/M in src)
+			M:loc = loc
+			if(M:client)
+				M:client:eye = M:client:mob
+				M:client:perspective = MOB_PERSPECTIVE
+		icon_state = "emcloset1"
+		opened = 1
+	else
+		user << "\blue It's welded shut!"
+		for(var/mob/M in oview(src))
+			M << "<FONT size=[max(0, 5 - get_dist(src, M))]>BANG, bang!</FONT>"
+/obj/closet/MouseDrop_T(O as mob|obj, mob/user)
+	if(!istype(O, /atom/movable) || (O:anchored || (get_dist(user, src) > 1 || (get_dist(user, O) > 1 || user:contents:Find(src))))) return
+	O:loc = loc
+	if(user != O) view() << "\red[user] stuffs [O] into [src]!"
+/obj/closet/attack_hand(mob/user)
+	if(!opened)
+		if(!welded)
+			for(var/obj/item/I in src)
+				I:loc = loc
+			for(var/mob/M in src)
+				M:loc = loc
+				if(M:client)
+					M:client:eye = M:client:mob
+					M:client:perspective = MOB_PERSPECTIVE
+			icon_state = "emcloset1"
+			opened = 1
+		else
+			usr << "\blue It's welded shut!"
+	else
+		for(var/obj/item/I in src.loc)
+			I:loc = src
+		for(var/mob/M in loc)
+			if(M:client)
+				M:client:perspective = EYE_PERSPECTIVE
+				M:client:eye = src
+			M:loc = src
+		icon_state = original
+		opened = 0
+
+
+/obj/closet/weight = 500
+/obj/emcloset/ex_act(severity)
+	switch(severity)
+		if(1)
+			for(var/atom/movable/A in src)
+				A:loc = loc
+				A:ex_act(severity)
+			del(src)
+		if(2)
+			if(prob(50))
+				for(var/atom/movable/A in src)
+					A:loc = loc
+					A:ex_act(severity)
+				del(src)
+		if(3)
+			if(prob(5))
+				for(var/atom/movable/A in src)
+					A:loc = loc
+					A:ex_act(severity)
+				del(src)
 /obj/emcloset/meteorhit(obj/O)
 	if(O:icon_state == "flaming")
 		for(var/obj/item/I in src)
@@ -95,21 +655,22 @@
 				M:client:perspective = MOB_PERSPECTIVE
 		icon_state = "emcloset1"
 		del(src)
-/obj/stool/chair/icon_state = "chair"
 /obj/emcloset
-	name = "Emergency Closet"
-	icon_state = "emcloset0"
 	var/opened = 0
-	var/welded
+
+
+
+
 /obj/emcloset/attackby(obj/W, mob/user)
-	if(W:damtype != "fire")
-		user:equipped = null
-		W:setsuffix(user)
+	if(opened || (W:damtype != "fire" || !istype(W, /obj/item/weapon/weldingtool)))
+		user:drop_item()
 		W:loc = loc
 	else
 		welded = !welded
-		view(user) << "\red [src] has been [welded ? "welded shut" : "unwelded"] by [usr]."
+		view(user) << "\red[src] has been [welded ? "welded shut" : "unwelded"] by [user]."
 /obj/emcloset/New()
+	..()
+	sleep(2)
 	new /obj/item/weapon/tank/oxygentank(src)
 	new /obj/item/weapon/clothing/mask/gasmask(src)
 /obj/emcloset/relaymove(mob/user)
@@ -127,33 +688,35 @@
 		user << "\blue It's welded shut!"
 		for(var/mob/M in oview(src))
 			M << "<FONT size=[max(0, 5 - get_dist(src, M))]>BANG, bang!</FONT>"
+/obj/emcloset
 
-/obj/emcloset/verb/stuff()
-	set src in oview(1)
-	if(usr.pulling && !usr.pulling:anchored)
-		usr.pulling:loc = loc
-		view() << "\red [usr] stuffs [usr.pulling] into [src]!"
-		usr.pulling = null
-/obj/emcloset/verb/open()
-	set src in oview(1)
-	if(usr.stat) return
-	if(!welded)
-		for(var/obj/item/I in src)
-			I:loc = loc
-		for(var/mob/M in src)
-			M:loc = loc
-			if(M:client)
-				M:client:eye = M:client:mob
-				M:client:perspective = MOB_PERSPECTIVE
-		icon_state = "emcloset1"
-		opened = 1
+	var/welded = 0
+	desc = "A bulky (yet mobile) closet. Comes prestocked with a gasmask and o2 tank for emergencies"
+	name = "Emergency Closet"
+	icon_state = "emcloset0"
+	icon = 'stationobjs.dmi'
+/obj/emcloset/MouseDrop_T(O as mob|obj, mob/user)
+	if(!istype(O, /atom/movable) || (O:anchored || (get_dist(user, src) > 1 || (get_dist(user, O) > 1 || user:contents:Find(src))))) return
+	O:loc = loc
+	if(user != O)
+		for(var/mob/M in view(user))
+			if(M:client && !M:blinded)
+				M << "\red[user] stuffs [O] into [src]!"
+/obj/emcloset/attack_hand(mob/user)
+	if(!opened)
+		if(!welded)
+			for(var/obj/item/I in src)
+				I:loc = loc
+			for(var/mob/M in src)
+				M:loc = loc
+				if(M:client)
+					M:client:eye = M:client:mob
+					M:client:perspective = MOB_PERSPECTIVE
+			icon_state = "emcloset1"
+			opened = 1
+		else
+			usr << "\blue It's welded shut!"
 	else
-		usr << "\blue It's welded shut!"
-
-/obj/emcloset/verb/close()
-	set src in oview(1)
-	if(usr.stat) return
-	if(opened)
 		for(var/obj/item/I in src.loc)
 			I:loc = src
 		for(var/mob/M in loc)
@@ -163,112 +726,627 @@
 			M:loc = src
 		icon_state = "emcloset0"
 		opened = 0
-/obj/stool/chair/anchored = 1
-/obj/emcloset
-	icon = 'stationobjs.dmi'
-	density = 1
+/obj/l3closet{desc = "A bulky (yet mobile) closet. Comes prestocked with level 3 biohazard gear for emergencies."; var/opened = 0}
 
 
+/obj/l3closet/ex_act(severity)
+	switch(severity)
+		if(1)
+			for(var/atom/movable/A in src)
+				A:loc = loc
+				A:ex_act(severity)
+			del(src)
+		if(2)
+			if(prob(50))
+				for(var/atom/movable/A in src)
+					A:loc = loc
+					A:ex_act(severity)
+				del(src)
+		if(3)
+			if(prob(5))
+				for(var/atom/movable/A in src)
+					A:loc = loc
+					A:ex_act(severity)
+				del(src)
+/obj/l3closet/meteorhit(obj/O)
+	if(O:icon_state == "flaming")
+		for(var/obj/item/I in src)
+			I:loc = loc
+		for(var/mob/M in src)
+			M:loc = loc
+			if(M:client)
+				M:client:eye = M:client:mob
+				M:client:perspective = MOB_PERSPECTIVE
+		icon_state = "l3closet1"
+		del(src)
+/obj/stool
+	icon_state = "stool"
+	icon = 'Icons.dmi'
+	flags = 64
+/obj/l3closet/name = "Level 3 Biohazard Suit"
+/obj/l3closet/icon_state = "l3closet0"
+/obj/l3closet/attackby(obj/W, mob/user)
+	if(opened || (W:damtype != "fire" || !istype(W, /obj/item/weapon/weldingtool)))
+		user:drop_item()
+		W:loc = loc
+	else
+		welded = !welded
+		view(user) << "\red[src] has been [welded ? "welded shut" : "unwelded"] by [user]."
+/obj/l3closet/New()
+	..()
+	sleep(2)
+	new /obj/item/weapon/tank/oxygentank(src)
+	new /obj/item/weapon/clothing/mask/gasmask(src)
+	new /obj/item/weapon/clothing/suit/bio_suit(src)
+	new /obj/item/weapon/clothing/under/white(src)
+	new /obj/item/weapon/clothing/shoes/white(src)
+	new /obj/item/weapon/clothing/gloves/latex(src)
+	new /obj/item/weapon/clothing/head/bio_hood(src)
+/obj/l3closet/relaymove(mob/user)
+	if(!welded)
+		for(var/obj/item/I in src)
+			I:loc = loc
+		for(var/mob/M in src)
+			M:loc = loc
+			if(M:client)
+				M:client:eye = M:client:mob
+				M:client:perspective = MOB_PERSPECTIVE
+		icon_state = "l3closet1"
+		opened = 1
+	else
+		user << "\blue It's welded shut!"
+		for(var/mob/M in oview(src))
+			M << "<FONT size=[max(0, 5 - get_dist(src, M))]>BANG, bang!</FONT>"
 
+/obj/l3closet/var/welded = 0
+/obj/emcloset/density = 1
+/obj/emcloset/flags = 64
+/obj/l3closet/icon = 'stationobjs.dmi'
+/obj/l3closet/density = 1
+/obj/l3closet/flags = 64
+/obj/l3closet/MouseDrop_T(O as mob|obj, mob/user)
+	if(!istype(O, /atom/movable) || (O:anchored || (get_dist(user, src) > 1 || (get_dist(user, O) > 1 || user:contents:Find(src))))) return
+	O:loc = loc
+	if(user != O)
+		for(var/mob/M in view(user))
+			if(M:client && !M:blinded)
+				M << "\red[user] stuffs [O] into [src]!"
+/obj/l3closet/attack_hand(mob/user)
+	if(!opened)
+		if(!welded)
+			for(var/obj/item/I in src)
+				I:loc = loc
+			for(var/mob/M in src)
+				M:loc = loc
+				if(M:client)
+					M:client:eye = M:client:mob
+					M:client:perspective = MOB_PERSPECTIVE
+			icon_state = "l3closet1"
+			opened = 1
+		else
+			usr << "\blue It's welded shut!"
+	else
+		for(var/obj/item/I in src.loc)
+			I:loc = src
+		for(var/mob/M in loc)
+			if(M:client)
+				M:client:perspective = EYE_PERSPECTIVE
+				M:client:eye = src
+			M:loc = src
+		icon_state = "l3closet0"
+		opened = 0
+/obj/secloset{density = 1; anchored = 1}
+
+
+/obj/stool/ex_act(severity)
+	switch(severity)
+		if(1)
+			del(src)
+		if(2)
+			if(prob(50)) del(src)
+		if(3)
+			if(prob(5)) del(src)
+
+
+/obj/stool/attackby(obj/W, mob/user)
+	if(istype(W, /obj/item/weapon/wrench))
+		new /obj/item/weapon/sheet/metal(loc)
+		del(src)
+		return
+/obj/stool/bed
+	icon_state = "bed"
+	anchored = 1
+/obj/stool/bed/attackby(obj/W, mob/user)
+/obj/stool/chair
+	icon_state = "chair"
+	anchored = 1
+/obj/stool/chair/ex_act(severity)
+	for(var/mob/M in loc)
+		M:buckled = null
+	switch(severity)
+		if(1)
+			del(src)
+		if(2)
+			if(prob(50)) del(src)
+		if(3)
+			if(prob(5)) del(src)
 /obj/stool/chair/New()
 	verbs -= /atom/movable/verb/pull
 	if(dir == NORTH)
 		layer = FLY_LAYER
 	..()
+/obj/stool/chair/Del()
+	for(var/mob/M in loc)
+		if(M:buckled == src) M:buckled = null
+	..()
 
 /obj/stool/chair/verb/rotate()
+	set src in oview(1)
 	dir = turn(dir, 90)
 	if(dir == NORTH)
 		layer = FLY_LAYER
 	else layer = OBJ_LAYER
-/obj/stool/chair/verb/buckle()
-	set src in usr.loc
-	if(!ismob(usr)) return
-	if(usr.stat) return
-	view() << "[usr] buckles in!"
-	usr.anchored = 1
-	usr.buckled = 1
-	usr.loc = loc
-/obj/stool/chair/verb/unbuckle()
-	set src in view(1)
-	if(!ismob(usr)) return
-	if(usr.stat) return
+
+
+
+
+
+
+
+
+/obj/stool/chair/MouseDrop_T(mob/M, mob/user)
+	if(!istype(M, /mob) || (get_dist(src, user) > 1 || (M:loc != loc || (user:handcuffed || usr.stat)))) return
+	if(M == usr)
+		for(var/mob/O in view(user))
+			if(O:client && !O:blinded)
+				O << "\blue[user] buckles in!"
+	else
+		for(var/mob/O in view(user))
+			if(O:client && !O:blinded)
+				O << "\blue[M] is buckled in by [user]!"
+	M:anchored = 1
+	M:buckled = src
+	M:loc = loc
+/obj/stool/chair/attack_hand(mob/user)
 	for(var/mob/M in loc)
 		if(M:buckled)
-			if(M != usr) view() << "[M] is unbuckled by [src]."
-			else view() << "[M] is unbuckleas."
+			if(M != user)
+				for(var/mob/O in view(user))
+					if(O:client && !O:blinded)
+						O << "\blue[M] is unbuckled by [user]."
+			else
+				for(var/mob/O in view(user))
+					if(O:client && !O:blinded)
+						O << "\blue[M] is unbuckles."
 			M:anchored = 0
-			M:buckled = 0
-/obj/stool
-	icon = 'Icons.dmi'
-	icon_state = "stool"
-/obj/item/weapon/clothing/verb/wear()
-	usr.UpdateClothing()
-/obj/item/weapon/clothing/verb/remove()
-	usr.UpdateClothing()
-
-/obj/item/weapon/clothing/suit/wear()
-	if(usr.canmove)
-		if(usr.wear_suit) usr.wear_suit:suffix = null
-		usr.wear_suit = src
-		usr.wear_suit:suffix = "wearing"
-	..()
-/obj/item/weapon/clothing/suit/remove()
-	if(usr.canmove)
-		usr.wear_suit:suffix = null
-		usr.wear_suit = null
-	..()
-
-/obj/item/weapon/clothing/suit/firesuit
-	icon_state = "firesuit"
-/obj/item/weapon/clothing/suit/attack(mob/target, mob/user)
-	if(!target:canmove)
-		if(target:wear_suit) target:wear_suit:suffix = null
-		target:wear_suit = src
-		target:wear_suit:suffix = "wearing"
-		target:UpdateClothing()
-		user:equipped = null
-		loc = target
-		oview() << "\red<B>[user] puts a [src] on [target].</B>"
-	else
-		user << "\green you can't do that while [target] is conscious!"
+			M:buckled = null
 
 
-/obj/item/weapon/clothing/mask/wear()
-	if(usr.canmove)
-		if(usr.wear_mask) usr.wear_mask:suffix = null
-		usr.wear_mask = src
-		usr.wear_mask:suffix = "wearing"
-	..()
-/obj/item/weapon/clothing/mask/remove()
-	if(usr.canmove)
-		usr.wear_mask:suffix = null
-		usr.wear_mask = null
-	..()
-/obj/item/weapon/clothing/mask/gasmask
-	icon = 'turfs2.dmi'
-	icon_state = "mask"
-/obj/item/weapon/clothing/mask/gasmask/drop()
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+/obj/item/weapon/clothing
+	var/a_filter = 0
+	var/fb_filter = 0
+	var/h_filter = 0
+/obj/item/weapon/clothing/head/helmet
+	icon_state = "helmet"
+/obj/item/weapon/clothing/head/wig
+/obj/item/weapon/clothing/head/bio_hood
+	icon_state = "bio_hood"
+	fb_filter = 9
+	flags = 6
+/obj/item/weapon/clothing/head/bio_hood/burn(fi_amount)
+	if(fi_amount > 2500)
+		spawn(0)
+			var/t = icon_state
+			icon_state = ""
+			icon = 'b_items.dmi'
+			flick("[t]", src)
+			spawn(14)
+				del(src)
+/obj/item/weapon/clothing/head/sp_hood
+	icon_state = "sp_hood"
+	flags = 6
+/obj/item/weapon/clothing/head/sp_hood/burn(fi_amount)
+	if(fi_amount > 50000)
+		spawn(0)
+			var/t = icon_state
+			icon_state = ""
+			icon = 'b_items.dmi'
+			flick("[t]", src)
+			spawn(14)
+				del(src)
+
+/obj/item/weapon/clothing/gloves/examine()
 	set src in usr
-	if(usr.internal)
-		usr.internal = null
-	else
-		..()
-/obj/item/weapon/clothing/mask/attack(mob/target, mob/user)
-	if(!target:canmove)
-		if(target:wear_mask) target:wear_mask:suffix = null
-		target:wear_mask = src
-		target:wear_mask:suffix = "wearing"
-		target:UpdateClothing()
-		user:equipped = null
-		loc = target
-		oview() << "\red<B>[user] puts a [src] on [target].</B>"
-	else
-		user << "\green you can't do that while [target] is conscious!"
+	..()
+/obj/item/weapon/clothing/gloves/burn(fi_amount)
+	if(fi_amount > 200)
+		spawn(0)
+			var/t = icon_state
+			icon_state = ""
+			icon = 'b_items.dmi'
+			flick("[t]", src)
+			spawn(14)
+				del(src)
+/obj/item/weapon/clothing/gloves/latex
+	name = "Latex Gloves"
+	icon_state = "lgloves"
+	s_istate = "lgloves"
+	h_filter = 5
+/obj/item/weapon/clothing/gloves/robot
+	name = "Robot Gloves"
+	icon_state = "r_hands"
+	s_istate = "r_hands"
+	desc = "These gloves are somewhat fire-resistant."
+	h_filter = 4
+/obj/item/weapon/clothing/gloves/black
+	desc = "These gloves are somewhat fire-resistant."
+	name = "Black Gloves"
+	icon_state = "bgloves"
+	s_istate = "bgloves"
+	h_filter = 4
+/obj/item/weapon/clothing/gloves/black/burn(fi_amount)
+	if(fi_amount > 2500)
+		spawn(0)
+			var/t = icon_state
+			icon_state = ""
+			icon = 'b_items.dmi'
+			flick("[t]", src)
+			spawn(14)
+				del(src)
+/obj/item/weapon/clothing/glasses
+	w_class = 2
+/obj/item/weapon/clothing/glasses/meson
+	name = "Optical Meson Scanner"
+	icon_state = "m_glasses"
+	s_istate = "glasses"
+/obj/item/weapon/clothing/glasses/regular
+	s_istate = "glasses"
+	name = "Prescription Glasses"
+	icon_state = "p_glasses"
+/obj/item/weapon/clothing/glasses/blindfold
+	icon_state = "blindfold"
+	s_istate = "blindfold"
+/obj/item/weapon/clothing/glasses/blindfold/burn(fi_amount)
+	if(fi_amount > 300)
+		spawn(0)
+			var/t = icon_state
+			icon_state = ""
+			icon = 'b_items.dmi'
+			flick("[t]", src)
+			spawn(14)
+				del(src)
+/obj/item/weapon/clothing
+	var/color
+/obj/item/weapon/clothing/shoes
+	var/chained = 0
+/obj/item/weapon/clothing/shoes/burn(fi_amount)
+	if(fi_amount > 2500)
+		spawn(0)
+			var/t = icon_state
+			icon_state = ""
+			icon = 'b_items.dmi'
+			flick("[t]", src)
+			spawn(14)
+				del(src)
+/obj/item/weapon/clothing/shoes/orange
+	icon_state = "o_shoes"
+	name = "Orange Shoes"
+/obj/item/weapon/clothing/shoes/orange/attack_self(mob/user)
+	if(chained)
+		chained = null
+		new /obj/item/weapon/handcuffs(user:loc)
+		icon_state = "o_shoes"
+/obj/item/weapon/clothing/shoes/orange/attackby(obj/H, loc)
+	if(istype(H, /obj/item/weapon/handcuffs) && !chained)
+		del(H)
+		chained = 1
+		icon_state = "o_shoes1"
+
+/obj/item/weapon/clothing/shoes/black
+	icon_state = "bl_shoes"
+	name = "Black Shoes"
+/obj/item/weapon/clothing/shoes/brown
+	icon_state = "b_shoes"
+	name = "Brown Shoes"
+/obj/item/weapon/clothing/shoes/white
+	icon_state = "w_shoes"
+	name = "White Shoes"
+	fb_filter = 5
+/obj/item/weapon/clothing/under
+	fb_filter = 1
+/obj/item/weapon/clothing/shoes/fb_filter = 1
+/obj/item/weapon/clothing/under/burn(fi_amount)
+	if(fi_amount > 300)
+		spawn(0)
+			var/t = icon_state
+			icon_state = ""
+			icon = 'b_items.dmi'
+			flick("[t]", src)
+			spawn(14)
+				del(src)
+
+
+
+
+
+
+
+
+/obj/item/weapon/clothing/shoes/robot
+	icon_state = "r_feet"
+	name = "Robot Shoes"
+/obj/item/weapon/clothing/under/orange
+	icon_state = "o_suit"
+	name = "Orange Jumpsuit"
+	color = "orange"
+/obj/item/weapon/clothing/under/blue
+	icon_state = "b_suit"
+	name = "Blue Jumpsuit"
+	color = "blue"
+/obj/item/weapon/clothing/under/red
+	icon_state = "r_suit"
+	name = "Red Jumpsuit"
+	color = "red"
+/obj/item/weapon/clothing/under/pink
+	icon_state = "p_suit"
+	name = "Pink Jumpsuit (F)"
+	color = "pink"
+/obj/item/weapon/clothing/under/black
+	icon_state = "bl_suit"
+	name = "Black Jumpsuit"
+	color = "black"
+/obj/item/weapon/clothing/under/white
+	icon_state = "w_suit"
+	name = "White Jumpsuit"
+	desc = "Made of a special fiber that gives special protection against biohazards"
+	color = "white"
+	fb_filter = 5
+/obj/item/weapon/clothing/under/green
+	icon_state = "g_suit"
+	name = "Green Jumpsuit"
+	color = "green"
+/obj/item/weapon/clothing/suit/firesuit
+	fb_filter = 6
+	h_filter = 6
+	a_filter = 4
+	s_istate = "fire_suit"
+	icon_state = "firesuit"
+	flags = 10
 /obj/item/weapon/tank
 	var/maximum
 	var/obj/substance/gas/gas
+	var/i_used = 200
 	icon = 'turfs2.dmi'
+	flags = 67
+	weight = 25
+	force = 5
+	throwforce = 10
+	throwspeed = 4
+/obj/item/weapon/clothing/suit/firesuit/burn(fi_amount)
+	if(fi_amount > 50000)
+		spawn(0)
+			var/t = icon_state
+			icon_state = ""
+			icon = 'b_items.dmi'
+			flick("[t]", src)
+			spawn(14)
+				del(src)
+/obj/item/weapon/clothing/suit/armor
+	icon_state = "armor"
+	s_istate = "armor"
+/obj/item/weapon/clothing/suit/robot_suit
+	fb_filter = 9
+	a_filter = 9
+	h_filter = 9
+	icon_state = "ro_suit"
+	s_istate = "ro_suit"
+	flags = 10
+/obj/item/weapon/clothing/suit/bio_suit
+	fb_filter = 9
+	a_filter = 9
+	h_filter = 9
+	icon_state = "bio_suit"
+	s_istate = "bio_suit"
+	flags = 10
+/obj/item/weapon/clothing/suit/bio_suit/burn(fi_amount)
+	if(fi_amount > 2500)
+		spawn(0)
+			var/t = icon_state
+			icon_state = ""
+			icon = 'b_items.dmi'
+			flick("[t]", src)
+			spawn(14)
+				del(src)
+/obj/item/weapon/clothing/suit/sp_suit
+	fb_filter = 6
+	h_filter = 6
+	a_filter = 4
+	icon_state = "sp_suit"
+	s_istate = "sp_suit"
+	flags = 10
+/obj/item/weapon/clothing/suit/sp_suit/burn(fi_amount)
+	if(fi_amount > 50000)
+		spawn(0)
+			var/t = icon_state
+			icon_state = ""
+			icon = 'b_items.dmi'
+			flick("[t]", src)
+			spawn(14)
+				del(src)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+/obj/item/weapon/clothing/mask/robot
+	flags = 10
+	w_class = 3
+	fb_filter = 5
+	a_filter = 6
+	name = "Robot Mask"
+	icon_state = "r_head"
+	s_istate = "r_head"
+/obj/item/weapon/clothing/mask/gasmask
+	flags = 10
+	w_class = 3
+	fb_filter = 5
+	a_filter = 6
+	s_istate = "gas_mask"
+	icon_state = "mask"
+/obj/item/weapon/clothing/mask/gasmask/burn(fi_amount)
+	if(fi_amount > 50000)
+		spawn(0)
+			var/t = icon_state
+			icon_state = ""
+			icon = 'b_items.dmi'
+			flick("[t]", src)
+			spawn(14)
+				del(src)
+/obj/item/weapon/clothing/mask/m_mask
+	flags = 14
+	w_class = 3
+	fb_filter = 4
+	a_filter = 6
+	name = "Medical Mask"
+	icon_state = "m_mask"
+	s_istate = "m_mask"
+	desc = "This mask does not work very well in low pressure environments."
+/obj/item/weapon/clothing/mask/m_mask/burn(fi_amount)
+	if(fi_amount > 500)
+		spawn(0)
+			var/t = icon_state
+			icon_state = ""
+			icon = 'b_items.dmi'
+			flick("[t]", src)
+			spawn(14)
+				del(src)
+/obj/item/weapon/clothing/mask/muzzle
+	w_class = 2
+	a_filter = 3
+	icon_state = "muzzle"
+	s_istate = "muzzle"
+/obj/item/weapon/clothing/mask/muzzle/burn(fi_amount)
+	if(fi_amount > 200)
+		spawn(0)
+			var/t = icon_state
+			icon_state = ""
+			icon = 'b_items.dmi'
+			flick("[t]", src)
+			spawn(14)
+				del(src)
+/obj/item/weapon/clothing/mask/surgical
+	w_class = 1
+	flags = 6
+	fb_filter = 5
+	a_filter = 6
+	icon_state = "s_mask"
+	s_istate = "s_mask"
+	name = "Sterile Mask"
+/obj/item/weapon/clothing/mask/surgical/burn(fi_amount)
+	if(fi_amount > 100)
+		spawn(0)
+			var/t = icon_state
+			icon_state = ""
+			icon = 'b_items.dmi'
+			flick("[t]", src)
+			spawn(14)
+				del(src)
+
+
+
+
+
+
+/obj/item/weapon/tank/attack_self(mob/user)
+	user:machine = src
+	var/dat = {"<PRE><B>Tank</B>
+<FONT color = 'blue'><B>Contains/Capacity</B> [gas:tot_gas()] / [maximum]</FONT>
+Interals Valve: <A href='?src=\ref[src];stat=1'>[loc == user && user:internal == src ? "Stop" : "Restore"] Gas Flow</A>
+\t<A href='?src=\ref[src];cp=-50'>-</A> <A href='?src=\ref[src];cp=-5'>-</A> <A href='?src=\ref[src];cp=-1'>-</A> [i_used] <A href='?src=\ref[src];cp=1'>+</A> <A href='?src=\ref[src];cp=5'>+</A> <A href='?src=\ref[src];cp=50'>+</A>
+
+<A href='?src=\ref[user];mach_close=tank'>Close</A>
+</PRE>"}
+	user << browse(dat, "window=tank;size=600x300")
+
+
+
+/obj/item/weapon/tank/Topic(href, href_list)
+	if(usr.stat) return
+	if(loc == usr)
+		usr.machine = src
+		if(href_list["cp"])
+			var/cp = text2num(href_list["cp"])
+			i_used += cp
+			i_used = min(max(round(i_used), 0), 200)
+		if(href_list["stat"] && loc == usr)
+			if(usr.internal == src)
+				usr.internal = null
+				return
+			if(usr.internal) usr.internal = null
+			if(!usr.wear_mask || !(usr.wear_mask:flags & 8)) return
+			usr.internal = src
+			usr << "\blue Now running on internals!"
+		for(var/mob/M in view(1, loc))
+			if(M:client && M:machine == src) attack_self(M)
+	else
+		usr << browse(null, "window=tank")
+		return
+/obj/item/weapon/tank/proc/process(mob/M)
+	var/amount = i_used
+	var/total = gas:tot_gas()
+	if(amount > total) amount = total
+	if(total > 0)
+		var/inoxy = gas:oxygen * amount / total
+		var/inpoison = gas:plasma * amount / total
+		var/ingas = gas:sl_gas * amount / total
+		var/t1 = inoxy / 2
+		gas:plasma -= inpoison
+		gas:sl_gas -= ingas
+		gas:oxygen -= t1
+		M:t_sl_gas = ingas
+		var/T = M:loc
+		if(istype(T, /turf))
+			var/O = locate(/obj/move) in T
+			if(O)
+				O:co2 += t1
+			else
+				T:co2 += t1
+		if(total >= amount && inoxy >= 100)
+			if(M:client) M:internals:icon_state = "internal1"
+			M:t_oxygen = 0
+		else
+			if(M:client) M:internals:icon_state = "internal2"
+			M:t_oxygen = 1
+		if(inpoison <= 100)
+			M:t_plasma = 0
+		else
+			M:t_plasma = 1
+	else
+		if(M:client) M:internals:icon_state = "internal2"
+		M:t_oxygen = 1
 /obj/item/weapon/tank/attack(mob/M, mob/user)
 	..()
 	if(prob(60) && M:stat < 2)
@@ -276,7 +1354,9 @@
 		if(M:paralysis < time)
 			M:paralysis = time
 		M:stat = 1
-		view() << "\red<B>[M] has been knocked unconscious!</B>"
+		for(var/mob/O in view(M))
+			if(O:client && !O:blinded)
+				O << "\red<B>[M] has been knocked unconscious!</B>"
 		M << "\red<B>This was a [time * 100 / 120]% hit. Roleplay it! (personality/memory change if the hit was severe enough)</B>"
 /obj/item/weapon/tank/New()
 	..()
@@ -289,72 +1369,211 @@
 
 
 
-/obj/item/weapon/tank/setsuffix(mob/user)
-	if(user && user:equipped == src)
-		suffix = "equipped \[[gas:plasma + gas:oxygen]\]"
-	else suffix = "\[[gas:plasma + gas:oxygen]\]"
-/obj/item/weapon/tank/drop()
-	set src in usr
-	if(usr.internal == src)
-		usr.internal = null
-	..()
+/obj/item/weapon/tank/examine()
+	set src in view(1)
+	usr << "\blue The \icon[src] contains [gas:tot_gas()] unit\s of gas."
 
-/obj/item/weapon/tank/verb/setinternal()
-	set src in usr
-	if(usr.internal) return
-	if(!usr.wear_mask) return
-	usr.internal = src
-	usr << "Now running on internals!"
-/obj/item/weapon/tank/verb/removeinternal()
-	set src in usr
-	usr.internal = null
-/obj/item/weapon/tank
-	weight = 25
-	force = 5
-	throwforce = 10
-/obj/item/weapon/tank/oxygentank/suffix = "100000"
+/obj/item/weapon/tank/oxygentank
+	icon_state = "oxygen"
+	maximum = 30000
 /obj/item/weapon/tank/oxygentank/New()
 	..()
 	gas:oxygen = maximum
-/obj/item/weapon/tank/oxygentank
-	icon_state = "oxygen"
-	maximum = 20000
-/obj/item/weapon/tank/plasmatank/suffix = "75000"
+/obj/item/weapon/tank/anesthetic
+	icon_state = "an_tank"
+	maximum = 30000
+	i_used = 1
+/obj/item/weapon/tank/anesthetic/New()
+	..()
+	gas:sl_gas = 1000
+/obj/item/weapon/tank/plasmatank
+	icon_state = "plasma"
+	maximum = 17500
+/obj/item/weapon/tank/plasmatank/proc/ignite()
+	if(gas:plasma < 17500 || gas:temperature < 500) return
+	var/T = loc
+	while(!istype(T, /turf)) T = T:loc
+	master:loc = null
+	for(var/mob/M in range(T))
+		flick("flash", M:flash)
+
+
+
+
+	var/m_range = 2
+	for(var/obj/machinery/atmoalter/canister/C in range(2, T))
+		if(!C:destroyed)
+			if(C:gas:plasma >= 35000)
+				C:destroyed = 1
+				m_range++
+	var/min = m_range
+	var/med = m_range * 2
+	var/max = m_range * 3
+	var/u_max = m_range * 4
+	var/sw = locate(max(T:x - u_max, 1), max(T:y - u_max, 1), T:z)
+	var/ne = locate(min(T:x + u_max, world.maxx), min(T:y + u_max, world.maxy), T:z)
+	for(var/U as turf in block(sw, ne))
+		var/zone = 4
+		if(U:y <= T:y + max && (U:y >= T:y - max && (U:x <= T:x + max && U:x >= T:x - max))) zone = 3
+		if(U:y <= T:y + med && (U:y >= T:y - med && (U:x <= T:x + med && U:x >= T:x - med))) zone = 2
+		if(U:y <= T:y + min && (U:y >= T:y - min && (U:x <= T:x + min && U:x >= T:x - min))) zone = 1
+		if(zone == 4)
+			for(var/mob/A in U)
+				flick("flash", A:flash)
+		else
+			for(var/atom/A in U)
+				A:ex_act(zone)
+		U:ex_act(zone)
+
+
+
+
+
+
+
+
+	del(master)
+/obj/item/weapon/tank/plasmatank/attackby(obj/W, mob/user)
+	if(istype(W, /obj/item/weapon/assembly/rad_ignite))
+		var/S = W
+		if(!S:status) return
+		var/R = new /obj/item/weapon/assembly/r_i_ptank(user)
+		R:part1 = S:part1
+		S:part1:loc = R
+		S:part1:master = R
+		R:part2 = S:part2
+		S:part2:loc = R
+		S:part2:master = R
+
+		S:layer = initial(S:layer)
+		if(user:client) user:client:screen -= S
+
+		if(user:r_hand == S)
+			user:u_equip(S)
+			user:r_hand = R
+		else
+			user:u_equip(S)
+			user:l_hand = R
+
+		master = R
+		layer = initial(layer)
+		user:u_equip(src)
+		if(user:client) user:client:screen -= src
+		loc = R
+
+		R:part3 = src
+		R:layer = 20
+		R:loc = user
+
+		S:part1 = null
+		S:part2 = null
+
+		del(S)
 /obj/item/weapon/tank/plasmatank/New()
 	..()
 	gas:plasma = maximum
 
 
-/obj/item/verb/get()
-	set src in oview(1)
-	if(!usr.stat) loc = usr
-	else usr << "Your dead!"
-/obj/item/verb/drop()
-	set src in usr
-	if(!loc:allow_drop(src)) return
-	if(usr.internal == src || usr.wear_mask == src) usr.internal = null
-	loc = usr.loc
-/obj/item/weapon/tank/plasmatank
-	icon_state = "plasma"
-	maximum = 10000
-/obj/item/weapon/tank/throwspeed = 4
-/obj/firealarm
-	icon = 'items.dmi'
+
+
+/obj/machinery/igniter
+	icon_state = "igniter1"
+	icon = 'stationobjs.dmi'
+	anchored = 1
+	var/on = 1
+/obj/machinery/igniter/attack_hand()
+	..()
+	on = !on
+	icon_state = "igniter[on]"
+/obj/machinery/igniter/process()
+	if(on)
+		var/T = loc
+		if(locate(/obj/move) in T) T = locate(/obj/move) in T
+		if(T:firelevel < 100) T:firelevel = T:poison
+/obj/machinery/firealarm
 	icon_state = "firealarm"
 	var/detecting = 1
 	var/working = 1
+	icon = 'items.dmi'
 	anchored = 1
-/obj/firealarm/attackby(obj/W, mob/user)
+	var/time = 10
+	var/timing = 0
+/obj/machinery/firealarm/burn(fi_amount)
+	alarm()
+/obj/machinery/firealarm/attack_paw(mob/user)
+	return attack_hand(user)
+/obj/machinery/firealarm/attackby(obj/W, mob/user)
 	if(istype(W, /obj/item/weapon/wirecutters))
 		detecting = !detecting
 		if(detecting)
-			view(user) << "\red [user] has reconnected [src]'s detecting unit!"
+			view(user) << "\red[user] has reconnected [src]'s detecting unit!"
 		else
-			view(user) << "\red [user] has disconnected [src]'s detecting unit!"
-	..()
-/obj/firealarm/verb/reset()
-	set src in oview(1)
+			view(user) << "\red[user] has disconnected [src]'s detecting unit!"
+	else
+		alarm()
+/obj/machinery/firealarm/process()
+	if(timing)
+		if(time > 0)
+			time = round(time) - 1
+		else
+			alarm()
+			time = 0
+			timing = 0
+		for(var/mob/M in view(1, src))
+			if(M:client && M:machine == src) attack_hand(M)
+/obj/machinery/firealarm/attack_hand(mob/user)
+	user:machine = src
+	var/d1
+	var/d2
+	var/A = loc
+	if(istype(user, /mob/human))
+		A = A:loc
+		if(A:fire) d1 = "<A href='?src=\ref[src];reset=1'>Reset - Lockdown</A>"
+		else d1 = "<A href='?src=\ref[src];alarm=1'>Alarm - Lockdown</A>"
+		if(timing) d2 = "<A href='?src=\ref[src];time=0'>Stop Time Lock</A>"
+		else d2 = "<A href='?src=\ref[src];time=1'>Initiate Time Lock</A>"
+		var/second = time % 60
+		var/minute = (time - second) / 60
+		var/dat = {"<HTML><HEAD></HEAD><BODY><PRE><B>Fire alarm</B> [d1]
+<HR>
+Timer System: [d2]
+Time Left: [minute ? "[minute]:" : null][second] <A href='?src=\ref[src];tp=-30'>-</A> <A href='?src=\ref[src];tp=-1'>-</A> <A href='?src=\ref[src];tp=1'>+</A> <A href='?src=\ref[src];tp=30'>+</A>
+</PRE></BODY></HTML>"}
+		user << browse(dat, "window=firealarm")
+	else
+		A = A:loc
+		if(A:fire) d1 = "<A href='?src=\ref[src];reset=1'>[stars("Reset - Lockdown")]</A>"
+		else d1 = "<A href='?src=\ref[src];alarm=1'>[stars("Alarm - Lockdown")]</A>"
+		if(timing) d2 = "<A href='?src=\ref[src];time=0'>[stars("Stop Time Lock")]</A>"
+		else d2 = "<A href='?src=\ref[src];time=1'>[stars("Initiate Time Lock")]</A>"
+		var/second = time % 60
+		var/minute = (time - second) / 60
+		var/dat = {"<HTML><HEAD></HEAD><BODY><PRE><B>[stars("Fire alarm")]</B> [d1]
+<HR>
+Timer System: [d2]
+Time Left: [minute ? "[minute]:" : null][second] <A href='?src=\ref[src];tp=-30'>-</A> <A href='?src=\ref[src];tp=-1'>-</A> <A href='?src=\ref[src];tp=1'>+</A> <A href='?src=\ref[src];tp=30'>+</A>
+</PRE></BODY></HTML>"}
+		user << browse(dat, "window=firealarm")
+/obj/machinery/firealarm/Topic(href, href_list)
 	if(usr.stat) return
+	if(usr.contents:Find(src) || get_dist(src, usr) <= 1 && istype(loc, /turf))
+		usr.machine = src
+		if(href_list["reset"])
+			reset()
+		else if(href_list["alarm"])
+			alarm()
+		else if(href_list["time"])
+			timing = text2num(href_list["time"])
+		else if(href_list["tp"])
+			var/tp = text2num(href_list["tp"])
+			time += tp
+			time = min(max(round(time), 0), 120)
+		for(var/mob/M in view(1, src))
+			if(M:client && M:machine == src) attack_hand(M)
+	else
+		usr << browse(null, "window=firealarm")
+		return
+/obj/machinery/firealarm/proc/reset()
 	if(!working) return
 	var/A = loc
 	A = A:loc
@@ -362,50 +1581,39 @@
 	A:fire = 0
 	if(A:icon_state == "blue-red") A:icon_state = "red"
 	else A:icon_state = null
-	for(var/obj/door/firedoor/D in A)
+	for(var/obj/machinery/door/firedoor/D in A)
 		if(D:density)
 			spawn(0) D:openfire()
-/obj/firealarm/verb/alarm()
-	set src in oview(1)
-	if(usr.stat) return
+/obj/machinery/firealarm/proc/alarm()
 	if(!working) return
 	var/A = loc
 	A = A:loc
 	if(!istype(A, /area)) return
 	A:firealert()
-/obj/firealarm/verb/timelock(timeto as num)
-	set name = "Timer Lock"
-	set desc = "Milliseconds please. Timelock: 0-600 milliseconds"
-	set src in oview(1)
-	if(usr.stat) return
-	if(!working) return
-	timeto = min(max(timeto, 0), 600)
-	view(2) << "\blue Locking in [timeto] milliseconds!"
-	sleep(timeto)
-	var/A = loc
-	A = A:loc
-	if(!istype(A, /area)) return
-	A:firealert()
-/obj/door
-	opacity = 1
-	density = 1
+/obj/machinery/door
+	icon_state = "door1"
 	var/visible = 1
 	var/r_air = 0
 	var/r_engine = 0
 	var/r_access = 0
 	var/r_lab = 0
-	anchored = 1
-/obj/door/meteorhit(obj/M)
+	var/p_open = 0
+	opacity = 1
+	density = 1
+/obj/machinery/door/meteorhit(obj/M)
 	open()
-/obj/door/Move()
+/obj/machinery/door/Move()
 	..()
 	if(density)
 		var/location = loc
 		if(istype(location, /turf))
 			location:updatecell = 0
-/obj/door/attackby(obj/I, mob/user)
+/obj/machinery/door/attackby(obj/I, mob/user)
 	if(operating) return
-	var/card = user:wear_id
+	var/obj/item/weapon/card/id/card
+	if(istype(usr, /mob/human))
+		var/H = usr
+		card = H:wear_id
 	if(istype(I, /obj/item/weapon/card/id))
 		card = I
 	if(!istype(card, /obj/item/weapon/card/id))
@@ -414,72 +1622,218 @@
 		if(density) open()
 		else close()
 	else
-		user << "\blue [card] does not have the sufficient access level."
-
-/obj/door/window/close()
+		user << "\blue[card] does not have the sufficient access level."
+/obj/machinery/door/anchored = 1
+/obj/machinery/door/window/close()
 	..()
 	var/T = loc
 	if(T) T:updatecell = 1
-/obj/door/window/New()
+/obj/machinery/door/window/New()
 	..()
 	var/T = loc
 	if(T) T:updatecell = 1
 	if(r_air || (r_engine || (r_access || r_lab)))
 		icon = 'security.dmi'
-/obj/door/window
+/obj/machinery/door/window
 	name = "interior door"
 	icon = 'windoor.dmi'
 	opacity = 0
 	visible = 0
-/obj/door/window/Bumped(AM as mob|obj)
+/obj/machinery/door/window/Bumped(AM as mob|obj)
+	if(!ticker) return
 	if(operating) return
-	if(istype(AM, /mob))
-		var/mob/M = AM
-		var/card = M:wear_id
-		if(istype(M:equipped, /obj/item/weapon/card/id))
-			card = M:equipped
-		if(istype(card, /obj/item/weapon/card/id)) attackby(M:equipped, M)
-		else if(r_air == 0 && (r_engine == 0 && (r_lab == 0 && r_access == 0)))
-			open()
-			sleep(50)
-			close()
-		else M << "\blue You need an access card with the appropriate access level."
-/obj/door/window/CheckPass(O as mob|obj, turf/target)
+	if(r_air == 0 && (r_engine == 0 && (r_lab == 0 && r_access == 0)))
+		open()
+		sleep(50)
+		close()
+/obj/machinery/door/window/CheckPass(O as mob|obj, turf/target)
 	if(density)
-		var/mob/direct = get_dir(O, target)
+		var/direct = get_dir(O, target)
 		if(direct == NORTH && dir & 12)
 			return 0
 		else if(direct == WEST && dir == SOUTH) return 0
 	return 1
-/obj/door/window/CheckExit(O as mob|obj, turf/target)
+/obj/machinery/door/window/CheckExit(O as mob|obj, turf/target)
 	if(density)
-		var/mob/direct = get_dir(O, target)
+		var/direct = get_dir(O, target)
 		if(direct == SOUTH && dir & 12)
 			return 0
 		else if(direct == EAST && dir == SOUTH) return 0
 	return 1
-/obj/door/window/attack_to(mob/attacker, target as mob|obj|turf|area)
+/obj/machinery/door/window/attack_to(mob/attacker, target as mob|obj|turf|area)
 	return CheckPass(attacker, target)
-/obj/door/window/attack_from(mob/attacker, target as mob|obj|turf|area)
+/obj/machinery/door/window/attack_from(mob/attacker, target as mob|obj|turf|area)
 	return CheckExit(attacker, target)
-/obj/door/airlock
+/obj/machinery/door/airlock
+	var/blocked
+	var/powered = 1
+	var/locked = 0
+	var/wires = 511
 	icon = 'Door1.dmi'
-/obj/door/airlock/close()
+/obj/machinery/door/airlock/proc/update()
+	if((!(wires & 2) || (!(wires & 8) || (!(wires & 32) || (!(wires & 64) || (!(wires & 128) || !(wires & 256)))))) && powered)
+		locked = 1
+	if(!(wires & 1) && (!(wires & 4) && !(wires & 16)))
+		powered = 0
+	else
+		powered = 1
+/obj/machinery/door/airlock/attack_hand(mob/user)
+	if(p_open)
+		user:machine = src
+		lbl1
+		var/t1 = {"<B>Access Panel</B><br>
+Orange Wire: [wires & 256 ? "<A href='?src=\ref[src];wires=256'>Cut Wire</A>" : "<A href='?src=\ref[src];wires=4'>Mend Wire</A>"]<br>
+Dark Red Wire:   [wires & 128 ? "<A href='?src=\ref[src];wires=128'>Cut Wire</A>" : "<A href='?src=\ref[src];wires=2'>Mend Wire</A>"]<br>
+White Wire:  [wires & 64 ? "<A href='?src=\ref[src];wires=64'>Cut Wire</A>" : "<A href='?src=\ref[src];wires=1'>Mend Wire</A>"]<br>
+Yellow Wire: [wires & 32 ? "<A href='?src=\ref[src];wires=32'>Cut Wire</A>" : "<A href='?src=\ref[src];wires=4'>Mend Wire</A>"]<br>
+Red Wire:   [wires & 16 ? "<A href='?src=\ref[src];wires=16'>Cut Wire</A>" : "<A href='?src=\ref[src];wires=2'>Mend Wire</A>"]<br>
+Blue Wire:  [wires & 8 ? "<A href='?src=\ref[src];wires=8'>Cut Wire</A>" : "<A href='?src=\ref[src];wires=1'>Mend Wire</A>"]<br>
+Green Wire: [wires & 4 ? "<A href='?src=\ref[src];wires=4'>Cut Wire</A>" : "<A href='?src=\ref[src];wires=4'>Mend Wire</A>"]<br>
+Grey Wire:   [wires & 2 ? "<A href='?src=\ref[src];wires=2'>Cut Wire</A>" : "<A href='?src=\ref[src];wires=2'>Mend Wire</A>"]<br>
+Black Wire:  [wires & 1 ? "<A href='?src=\ref[src];wires=1'>Cut Wire</A>" : "<A href='?src=\ref[src];wires=1'>Mend Wire</A>"]<br>
+<br>
+[locked ? "The door bolts have fallen!" : "The door bolts look up."]<br>
+[powered ? "The test light is on." : "The test light is off!"]"}
+		user << browse(t1, "window=airlock")
+/obj/machinery/door/airlock/Topic(href, href_list)
+	if(usr.stat) return
+	if(get_dist(src, usr) <= 1 && istype(loc, /turf))
+		usr.machine = src
+		if(href_list["wires"])
+			var/t1 = text2num(href_list["wires"])
+			if(!istype(usr.equipped(), /obj/item/weapon/wirecutters)) return
+			if(!p_open) return
+			if(t1 & 1)
+				if(wires & 1)
+					wires &= 65534
+				else
+					wires |= 1
+			else if(t1 & 2)
+				if(wires & 2)
+					wires &= 65533
+				else
+					wires |= 2
+			else if(t1 & 4)
+				if(wires & 4)
+					wires &= 65531
+				else
+					wires |= 4
+			else if(t1 & 8)
+				if(wires & 8)
+					wires &= 65527
+				else
+					wires |= 8
+			else if(t1 & 16)
+				if(wires & 16)
+					wires &= 65519
+				else
+					wires |= 16
+			else if(t1 & 32)
+				if(wires & 32)
+					wires &= 65503
+				else
+					wires |= 32
+			else if(t1 & 64)
+				if(wires & 64)
+					wires &= 65471
+				else
+					wires |= 64
+			else if(t1 & 128)
+				if(wires & 128)
+					wires &= 65407
+				else
+					wires |= 128
+			else if(t1 & 256)
+				if(wires & 256)
+					wires &= 65279
+				else
+					wires |= 256
+	update()
+	for(var/mob/M in view(1, src))
+		if(M:client && M:machine == src) attack_hand(M)
+
+/obj/machinery/door/airlock/attackby(obj/C, mob/user)
+	if(istype(C, /obj/item/weapon/weldingtool) && (!operating && density))
+		var/W = C
+		if(W:weldfuel > 2)
+			W:weldfuel -= 2
+		if(!blocked)
+			blocked = 1
+			icon_state = "[p_open ? "o_" : null]doorl"
+		else
+			blocked = null
+			icon_state = "[p_open ? "o_" : null]door1"
+		return
+	else if(istype(C, /obj/item/weapon/wrench))
+		if(p_open)
+			if(powered)
+				locked = null
+			else user << alert("You need power assist!")
+		update()
+	else if(istype(C, /obj/item/weapon/screwdriver))
+		p_open = !p_open
+		icon_state = "[p_open ? "o_" : null]door[density]"
+		update()
+	else if(!istype(C, /obj/item/weapon/crowbar)) return ..()
+	if(density && (!blocked && (!operating && (!powered && !locked))))
+		spawn(0)
+			operating = 1
+			flick("[p_open ? "o_" : null]doorc0", src)
+			icon_state = "[p_open ? "o_" : null]door0"
+			sleep(15)
+			density = 0
+			opacity = 0
+			var/T = loc
+			if(istype(T, /turf))
+				T:updatecell = 1
+			operating = 0
+/obj/machinery/door/airlock/open()
+	if(blocked || (locked || !powered))
+		return
+	..()
+/obj/machinery/door/airlock/close()
+	if(!powered) return
 	..()
 	var/T = loc
 	if(T) T:firelevel = 0
-/obj/door/firedoor
-	icon = 'Door1.dmi'
-	icon_state = "door0"
-	opacity = 0
-	density = 0
-/obj/door/firedoor/open()
+/obj/machinery/door/icon = 'doors.dmi'
+
+/obj/machinery/dna_scanner
+	icon_state = "scanner_0"
+	name = "DNA Scanner/Implanter"
+/obj/machinery/door/firedoor/open()
 	usr << "This is a remote firedoor!"
-/obj/door/firedoor/close()
+/obj/machinery/door/firedoor/close()
 	usr << "This is a remote firedoor!"
-/obj/door/firedoor/proc/openfire()
+
+/obj/machinery/door/firedoor/attackby(obj/C, mob/user)
+	if(istype(C, /obj/item/weapon/weldingtool) && (!operating && density))
+		var/W = C
+		if(W:weldfuel > 2)
+			W:weldfuel -= 2
+		if(!blocked)
+			blocked = 1
+			icon_state = "doorl"
+		else
+			blocked = 0
+			icon_state = "door1"
+		return
+	else if(!istype(C, /obj/item/weapon/crowbar)) return
+	if(density && (!blocked && !operating))
+		spawn(0)
+			operating = 1
+			flick("doorc0", src)
+			icon_state = "door0"
+			sleep(15)
+			density = 0
+			opacity = 0
+			var/T = loc
+			if(istype(T, /turf))
+				T:updatecell = 1
+			operating = 0
+/obj/machinery/door/firedoor/proc/openfire()
 	set src in oview(1)
-	if(operating) return
+	if(operating || blocked) return
 	operating = 1
 	flick("doorc0", src)
 	icon_state = "door0"
@@ -490,7 +1844,7 @@
 	if(istype(T, /turf))
 		T:updatecell = 1
 	operating = 0
-/obj/door/firedoor/proc/closefire()
+/obj/machinery/door/firedoor/proc/closefire()
 	set src in oview(1)
 	if(operating) return
 	operating = 1
@@ -504,23 +1858,23 @@
 		T:firelevel = 0
 	sleep(15)
 	operating = 0
-
-
-
-
-
-/obj/door
-	icon = 'doors.dmi'
-/obj/door/New()
+/obj/machinery/door/firedoor
+	icon_state = "door0"
+	var/blocked
+	icon = 'Door1.dmi'
+	opacity = 0
+/obj/machinery/door
+	var/operating
+/obj/machinery/door/New()
 	..()
 	var/T = loc
 	if(istype(T, /turf))
 		if(density) T:updatecell = 0
-/obj/door/proc/open()
+/obj/machinery/door/proc/open()
 	if(operating) return
 	operating = 1
-	flick("doorc0", src)
-	icon_state = "door0"
+	flick("[p_open ? "o_" : null]doorc0", src)
+	icon_state = "[p_open ? "o_" : null]door0"
 	sleep(15)
 	density = 0
 	opacity = 0
@@ -528,11 +1882,11 @@
 	if(istype(T, /turf))
 		T:updatecell = 1
 	operating = 0
-/obj/door/proc/close()
+/obj/machinery/door/proc/close()
 	if(operating) return
 	operating = 1
-	flick("doorc1", src)
-	icon_state = "door1"
+	flick("[p_open ? "o_" : null]doorc1", src)
+	icon_state = "[p_open ? "o_" : null]door1"
 	density = 1
 	if(visible) opacity = 1
 	var/T = loc
@@ -541,39 +1895,57 @@
 	sleep(15)
 	operating = 0
 /obj/grille
-	icon = 'turfs2.dmi'
 	icon_state = "grille"
+	desc = "A piece of metal with evenly spaced gridlike holes in it. Blocks large projectile type object but lets small items or energy beams through."
+	icon = 'turfs2.dmi'
 	density = 1
+	anchored = 1
+	flags = 64
 	var/health = 10
 	var/destroyed = 0
-	anchored = 1
+/obj/grille/ex_act(severity)
+	switch(severity)
+		if(1)
+			del(src)
+		if(2)
+			if(prob(50)) del(src)
+		if(3)
+			if(prob(25))
+				health -= 11
+				healthcheck()
 /obj/grille/meteorhit()
 	if(icon_state == "flaming")
-		health--
+		health -= 3
 		healthcheck()
-/obj/grille/CheckPass()
-	return !density
+/obj/grille/CheckPass(obj/B)
+	if(istype(B, /obj/effects) || (istype(B, /obj/beam) || istype(B, /obj/meteor/small))) return 1
+	else return !density
 /obj/grille/attackby(obj/W, mob/user)
-	if(!destroyed)
-		if(istype(W, /obj/item/weapon/wirecutters))
-			health = 0
-		else if(istype(W, /obj/item/weapon/screwdriver) && (istype(loc, /turf/station) || anchored))
-			anchored = !anchored
-			user << (anchored ? "You have fastened the grille to the floor." : "You have unfastened the grill.")
-		else
-			switch(W:damtype)
-				if("fire")
-					health -= W:force
-				if("brute")
-					health -= W:force * 0.05
-		healthcheck()
-		..()
+	if(istype(W, /obj/item/weapon/wirecutters))
+		health = 0
+	else if(istype(W, /obj/item/weapon/screwdriver) && (istype(loc, /turf/station) || anchored))
+		anchored = !anchored
+		user << (anchored ? "You have fastened the grille to the floor." : "You have unfastened the grill.")
+	else
+		switch(W:damtype)
+			if("fire")
+				health -= W:force
+			if("brute")
+				health -= W:force * 0.1
+	healthcheck()
+	..()
+/obj/machinery/door/firedoor/density = 0
 /obj/grille/proc/healthcheck()
 	if(health <= 0)
-		icon_state = "brokengrille"
-		density = 0
-		destroyed = 1
-		new /obj/item/weapon/rods(loc)
+		if(!destroyed)
+			icon_state = "brokengrille"
+			density = 0
+			destroyed = 1
+			new /obj/item/weapon/rods(loc)
+		else
+			if(health <= -10)
+				new /obj/item/weapon/rods(loc)
+				del(src)
 /obj/window
 	icon = 'turfs2.dmi'
 /obj/window
@@ -581,17 +1953,29 @@
 
 
 
+/obj/window/ex_act(severity)
+	switch(severity)
+		if(1)
+			del(src)
+		if(2)
+			new /obj/item/weapon/shard(loc)
+			del(src)
+		if(3)
+			if(prob(50))
+				new /obj/item/weapon/shard(loc)
+				del(src)
 /obj/window/CheckPass(O as mob|obj, turf/target)
+	if(istype(O, /obj/beam)) return 1
 	if(dir == SOUTHWEST) return 0
 	else if(get_dir(target, O:loc) == dir) return 0
 	return 1
 /obj/window/CheckExit(O as mob|obj, turf/target)
+	if(istype(O, /obj/beam)) return 1
 	if(get_dir(O:loc, target) == dir) return 0
 	return 1
 /obj/window/meteorhit()
 	health = 0
-	for(var/index, index < rand(3, 6), index++)
-		new /obj/item/weapon/shard(loc)
+	new /obj/item/weapon/shard(loc)
 	del(src)
 /obj/window/attack_to(mob/attacker, target as mob|obj|turf|area)
 	return CheckPass(attacker, target)
@@ -604,8 +1988,7 @@
 		anchored = 0
 		step(src, get_dir(W, src))
 	if(health <= 0)
-		for(var/index, index < rand(3, 6), index++)
-			new /obj/item/weapon/shard(loc)
+		new /obj/item/weapon/shard(loc)
 		del(src)
 	..()
 /obj/window/attackby(obj/W, mob/user)
@@ -643,23 +2026,63 @@
 /obj/window/Move()
 	..()
 	dir = ini_dir
+
 /obj/window
+
 	density = 1
 	weight = 25
 	anchored = 1
-
 /turf/station/wall
 	icon = 'wall.dmi'
 	opacity = 1
 	density = 1
 	var/state = 2
 	updatecell = 0
+/turf/station/wall/ex_act(severity)
+	switch(severity)
+		if(1)
+			del(src)
+		if(2)
+			if(prob(50))
+				opacity = 0
+				updatecell = 1
+				state = 1
+				intact = 0
+				new /obj/item/weapon/sheet/metal(src)
+				new /obj/item/weapon/sheet/metal(src)
+				icon_state = "girder"
+			else
+				state = 0
+				var/F = new /turf/station/floor(locate(x, y, z))
+				F:burnt = 1
+				F:health = 30
+				F:icon_state = "Floor1"
+				new /obj/item/weapon/sheet/metal(F)
+				new /obj/item/weapon/sheet/metal(F)
+		if(3)
+			if(prob(50))
+				opacity = 0
+				updatecell = 1
+				intact = 0
+				state = 1
+				new /obj/item/weapon/sheet/metal(src)
+				new /obj/item/weapon/sheet/metal(src)
+				icon_state = "girder"
+/turf/station/wall/unburn()
+	if(state == 1)
+		icon_state = "girder"
+	else icon_state = ""
 /turf/station/wall/attackby(obj/W, mob/user)
+	if(!istype(user, /mob/human))
+		user << "\red You don't have the dexterity to do this!"
+		return
 	if(istype(W, /obj/item/weapon/wrench) && state == 1)
 		var/T = user:loc
+		if(!istype(T, /turf)) return
 		user << "\blue Now dissembling the reinforced girders. Please stand still. This is a long process."
 		sleep(100)
-		if(user:loc == T && state == 1)
+		if(!istype(src, /turf/station/wall)) return
+		if(user:loc == T && (state == 1 && user:equipped() == W))
 			state = 0
 			var/F = new /turf/station/floor(locate(x, y, z))
 			F:oxygen = 1000
@@ -667,16 +2090,19 @@
 			new /obj/item/weapon/sheet/metal(F)
 	else if(istype(W, /obj/item/weapon/weldingtool) && state == 2)
 		var/T = user:loc
+		if(!istype(T, /turf)) return
 		var/WT = W
 		if(WT:weldfuel < 5)
 			user << "\blue You need more welding fuel to complete this task."
+			return
 		WT:weldfuel -= 5
 		user << "\blue Now dissembling the outer wall plating. Please stand still."
 		sleep(50)
-		if(user:loc == T && state == 2)
+		if(user:loc == T && (state == 2 && user:equipped() == W))
 			opacity = 0
 			updatecell = 1
 			state = 1
+			intact = 0
 			new /obj/item/weapon/sheet/metal(src)
 			new /obj/item/weapon/sheet/metal(src)
 			icon_state = "girder"
@@ -697,26 +2123,52 @@
 			F:oxygen = 1000
 			new /obj/item/weapon/sheet/metal(F)
 			new /obj/item/weapon/sheet/metal(F)
+/turf/station/floor{var/health = 150; icon_state = "Floor"; var/burnt}
 
 
-/turf/station/alarm
-	icon_state = "alarm:0"
-	density = 1
-	updatecell = 1
-/turf/station/alarm/updatecell()
-	..()
-	icon_state = "alarm:[oxygen < 900 && co2 > 200 ? "1" : "0"]"
-/turf/station/brokenwall
-	icon_state = "brokenwall"
-	updatecell = 1
-/turf/station/brokenwall/proc/deleteme(turf/T)
-	del(T)
+/turf/station/floor/ex_act(severity)
+	switch(severity)
+		if(1)
+			del(src)
+		if(2)
+			if(prob(50))
+				del(src)
+			else
+				icon_state = "burning"
+				burnt = 1
+				health = 30
+				intact = 0
+				firelevel = 200
+		if(3)
+			if(prob(50))
+				burnt = 1
+				health = 1
+				intact = 0
+				icon_state = "Floor1"
 
 
-/turf/station/floor
-	icon_state = "Floor"
-	var/health = 70
-	var/burnt
+
+
+
+/turf/station/floor/attackby(obj/C, mob/user)
+	if(istype(C, /obj/item/weapon/crowbar))
+		if(health > 100)
+			burnt = 1
+			intact = 0
+			health = 100
+			new /obj/item/weapon/tile(src)
+	else if(istype(C, /obj/item/weapon/tile))
+		if(health <= 100)
+			intact = 1
+			health = 150
+			burnt = 0
+			if(firelevel >= 100)
+				icon_state = "burning"
+			else
+				icon_state = "Floor"
+			var/T = C
+			T:amount--
+			if(T:amount < 1) del(T)
 /turf/station/floor/unburn()
 	icon_state = "Floor[burnt ? "1" : ""]"
 /turf/station/floor/updatecell()
@@ -726,46 +2178,78 @@
 			health--
 		if(health <= 0)
 			burnt = 1
+			intact = 0
 			del(src)
-		else if(health <= 35)
+		else if(health <= 100)
 			burnt = 1
+			intact = 0
+/turf/station/floor/grid
+	icon_state = "grid"
+	icon = 'weap_sat.dmi'
+/obj/dispenser/ex_act(severity)
+	switch(severity)
+		if(1)
+			del(src)
+		if(2)
+			if(prob(50)) del(src)
+		if(3)
+			if(prob(25))
+				for(, o2tanks > 0, o2tanks--)
+					new /obj/item/weapon/tank/oxygentank(loc)
+				for(, pltanks > 0, pltanks--)
+					new /obj/item/weapon/tank/plasmatank(loc)
+
 /obj/dispenser
+	desc = "A simple yet bulky one-way storage device for gas tanks. Holds 10 plasma and 10 oxygen tanks."
 	icon_state = "dispenser"
 	name = "Tank Storage Unit"
 	var/o2tanks = 10
 	var/pltanks = 10
-/turf/station/floor
-	name = "floor"
-	icon = 'Icons.dmi'
-	updatecell = 1
 /obj/dispenser/meteorhit()
 	for(, o2tanks > 0, o2tanks--)
 		new /obj/item/weapon/tank/oxygentank(loc)
 	for(, pltanks > 0, pltanks--)
 		new /obj/item/weapon/tank/plasmatank(loc)
 	del(src)
-/obj/dispenser/verb/dispense()
-	set src in oview(1)
+/obj/dispenser/attack_hand(mob/user)
+	user:machine = src
+	var/dat = {"<PRE><B>Loaded Tank Dispensing Unit</B>
+<FONT color = 'blue'><B>Oxygen</B>: [o2tanks]</FONT> [o2tanks ? "<A href='?src=\ref[src];oxygen=1'>Dispense</A>" : "empty"]
+<FONT color = 'orange'><B>Plasma</B>: [pltanks]</FONT> [pltanks ? "<A href='?src=\ref[src];plasma=1'>Dispense</A>" : "empty"]
+</PRE>"}
+	user << browse(dat, "window=dispenser")
+/obj/dispenser/Topic(href, href_list)
 	if(usr.stat) return
-	var/L = list()
-	if(o2tanks) L += "Oxygen"
-	if(pltanks) L += "Plasma"
-	var/choice = input("Dispense what?", "Tank Storage Unit") as null|anything in L
-	if(!choice) return
-	switch(choice)
-		if("Oxygen")
-			if(o2tanks > 0)
-				new /obj/item/weapon/tank/oxygentank(usr)
-				o2tanks--
-		if("Plasma")
-			if(pltanks > 0)
-				new /obj/item/weapon/tank/plasmatank(usr)
-				pltanks--
+	if(!istype(usr, /mob/human))
+		usr << "\red You don't have the dexterity to do this!"
+		return
+	if(usr.contents:Find(src) || get_dist(src, usr) <= 1 && istype(loc, /turf))
+		usr.machine = src
+		if(href_list["oxygen"])
+			if(text2num(href_list["oxygen"]))
+				if(o2tanks > 0)
+					new /obj/item/weapon/tank/oxygentank(loc)
+					o2tanks--
+			if(istype(loc, /mob))
+				attack_hand(loc)
+		else if(href_list["plasma"])
+			if(text2num(href_list["plasma"]))
+				if(pltanks > 0)
+					new /obj/item/weapon/tank/plasmatank(loc)
+					pltanks--
+			if(istype(loc, /mob))
+				attack_hand(loc)
+		for(var/mob/M in view(1, src))
+			if(M:client && M:machine == src) attack_hand(M)
+	else
+		usr << browse(null, "window=dispenser")
+		return
 
 /obj/dispenser
-
 	icon = 'turfs2.dmi'
 	density = 1
-
-
 	anchored = 1
+/turf/station/floor
+	name = "floor"
+	icon = 'Icons.dmi'
+	updatecell = 1
