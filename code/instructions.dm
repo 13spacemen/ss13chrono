@@ -1,8 +1,8 @@
 
 
-
 /turf/station/command/floor
 	name = "floor"; icon_state = "Floor3"
+
 	icon = 'Icons.dmi'
 	updatecell = 1
 /turf/station/command/floor/other
@@ -53,6 +53,12 @@
 
 
 
+
+
+
+
+
+
 /obj/begin
 	icon_state = "begin"
 	icon = 'stationobjs.dmi'
@@ -65,13 +71,7 @@
 	density = 1
 	updatecell = 0
 /turf/station/command/wall/other
-	icon = 'wall.dmi'
 	icon_state = "r_wall"
-
-
-
-
-
 /obj/begin/verb/ready()
 	set src in usr.loc
 	if(!istype(usr, /mob/human) || usr.start)
@@ -131,13 +131,13 @@
 		M:l_hand = I
 	M:start = 1
 	M:update_face()
+	M:update_body()
 /obj/begin/proc/get_dna_ready(mob/user)
 	var/M = user
 	if(!M:primary)
 		M:r_hair = M:nr_hair
 		M:b_hair = M:nb_hair
 		M:g_hair = M:ng_hair
-		M:ns_tone = rand(1, 100)
 		M:s_tone = M:ns_tone
 
 		var/t1 = rand(1000, 1500)
@@ -166,7 +166,7 @@
 		t2 = add_zero(num2hex(M:b_eyes), 2)
 		M:primary:uni_identity = "[M:primary:uni_identity][t2]"
 
-		t2 = add_zero(num2hex(M:s_tone), 2)
+		t2 = add_zero(num2hex(-M:ns_tone + 35), 2)
 		M:primary:uni_identity = "[M:primary:uni_identity][t2]"
 		t2 = M:gender == "male" ? "[num2hex(rand(1, 124))]" : "[num2hex(rand(127, 250))]"
 		if(length(t2) < 2)
@@ -287,26 +287,125 @@
 		M << "\blue Now teleporting."
 		M:loc = S
 
-/mob/human
-	icon = 'mob.dmi'
-	gender = "male"
-	var/need_gl = 0
-	var/be_epil = 0
-	var/be_cough = 0
-	var/be_tur = 0
-	var/be_stut = 0
-	var/r_hair = 0
-	var/g_hair = 0
-	var/b_hair = 0
-	var/h_style = "Short Hair (M)"
-	var/nr_hair = 0
-	var/ng_hair = 0
-	var/nb_hair = 0
-	var/ns_tone = 10
-	var/r_eyes = 0
-	var/g_eyes = 0
-	var/b_eyes = 0
-	var/s_tone = 10
-	var/age = 30
-	var/b_type = "A+"
-	weight = 2.5e+06
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+/obj/machinery/computer/hologram_comp
+	icon_state = "holo_console0"
+	name = "Hologram Computer"
+	var/projector
+	var/temp
+	var/lumens = 0
+	var/h_r = 245
+	var/h_g = 245
+	var/h_b = 245
+	icon = 'stationobjs.dmi'
+/obj/machinery/computer/hologram_comp/New()
+	..()
+	spawn(10)
+		projector = locate(/obj/machinery/hologram_proj) in get_step(loc, NORTH)
+/obj/machinery/computer/hologram_comp/DblClick()
+	if(get_dist(src, usr) > 1)
+		return 0
+	show_console(usr)
+/obj/machinery/computer/hologram_comp/proc/render()
+	var/icon/I = icon('human.dmi', "male")
+	if(lumens >= 0)
+		I:Blend(rgb(lumens, lumens, lumens), 0)
+	else
+		I:Blend(rgb(-lumens, -lumens, -lumens), 1)
+	I:Blend(icon('human.dmi', "mouth"), 3)
+
+	var/icon/U = icon('human.dmi', "diaper")
+
+	I:Blend(U, 3)
+	U = icon('mob.dmi', "hair_a")
+	U:Blend(rgb(h_r, h_g, h_b), 0)
+	I:Blend(U, 3)
+	projector:projection:icon = I
+/obj/machinery/computer/hologram_comp/proc/show_console(mob/user)
+	user:machine = src
+	var/dat
+	if(temp)
+		dat = "[temp]<BR><BR><A href='?src=\ref[src];temp=1'>Clear</A>"
+	else
+		lbl1
+
+
+
+
+
+
+
+
+
+		dat = "<B>Hologram Status:</B><HR>\nPower: <A href='?src=\ref[src];power=1'>[projector:projection ? "On" : "Off"]</A><HR>\n<B>Hologram Control:</B><BR>\nColor Luminosity: [-lumens + 35]/220 <A href='?src=\ref[src];reset=1'>\[Reset\]</A><BR>\nLighten: <A href='?src=\ref[src];light=1'>1</A> <A href='?src=\ref[src];light=10'>10</A><BR>\nDarken: <A href='?src=\ref[src];light=-1'>1</A> <A href='?src=\ref[src];light=-10'>10</A><BR>\n<BR>\nHair Color: ([h_r],[h_g],[h_b]) <A href='?src=\ref[src];h_reset=1'>\[Reset\]</A><BR>\nRed (0-255): <A href='?src=\ref[src];h_r=-300'>\[0\]</A> <A href='?src=\ref[src];h_r=-10'>-10</A> <A href='?src=\ref[src];h_r=-1'>-1</A> [h_r] <A href='?src=\ref[src];h_r=1'>1</A> <A href='?src=\ref[src];h_r=10'>10</A> <A href='?src=\ref[src];h_r=300'>\[255\]</A><BR>\nGreen (0-255): <A href='?src=\ref[src];h_g=-300'>\[0\]</A> <A href='?src=\ref[src];h_g=-10'>-10</A> <A href='?src=\ref[src];h_g=-1'>-1</A> [h_g] <A href='?src=\ref[src];h_g=1'>1</A> <A href='?src=\ref[src];h_g=10'>10</A> <A href='?src=\ref[src];h_g=300'>\[255\]</A><BR>\nBlue (0-255): <A href='?src=\ref[src];h_b=-300'>\[0\]</A> <A href='?src=\ref[src];h_b=-10'>-10</A> <A href='?src=\ref[src];h_b=-1'>-1</A> [h_b] <A href='?src=\ref[src];h_b=1'>1</A> <A href='?src=\ref[src];h_b=10'>10</A> <A href='?src=\ref[src];h_b=300'>\[255\]</A><BR>"
+
+	user << browse(dat, "window=hologram_console")
+/obj/machinery/computer/hologram_comp/Topic(href, href_list)
+	if(get_dist(src, usr) <= 1)
+		flick("holo_console1", src)
+		if(href_list["power"])
+			if(projector:projection)
+				projector:icon_state = "hologram0"
+				del(projector:projection)
+			else
+				projector:projection = new /obj/projection(projector:loc)
+				projector:projection:icon = 'human.dmi'
+				projector:projection:icon_state = "male"
+				projector:icon_state = "hologram1"
+				render()
+		else
+
+
+
+
+
+			if(href_list["h_r"])
+				if(projector:projection)
+					h_r += text2num(href_list["h_r"])
+					h_r = min(max(h_r, 0), 255)
+					render()
+			else if(href_list["h_g"])
+				if(projector:projection)
+					h_g += text2num(href_list["h_g"])
+					h_g = min(max(h_g, 0), 255)
+					render()
+			else if(href_list["h_b"])
+				if(projector:projection)
+					h_b += text2num(href_list["h_b"])
+					h_b = min(max(h_b, 0), 255)
+					render()
+			else
+				if(href_list["light"])
+					if(projector:projection)
+						lumens += text2num(href_list["light"])
+						lumens = min(max(lumens, -185), 35)
+						render()
+				else
+					if(href_list["reset"])
+						if(projector:projection)
+							lumens = 0
+							render()
+					else
+						if(href_list["temp"])
+							temp = null
+		for(var/mob/M in viewers(1, src))
+			if(M:client && M:machine == src) show_console(M)
+
+/obj/projection
+	name = "Projection"
+	anchored = 1

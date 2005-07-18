@@ -225,8 +225,7 @@
 		t_status = 2
 	else t_status = 3
 	if(auto) t_status = 4
-	icon_state = "siphon:[t_status != 3 ? "1" : "0"]"
-
+	setstate()
 
 /obj/machinery/atmoalter/siphs/proc/release(amount, flag)
 	var/T = loc
@@ -264,6 +263,7 @@
 
 
 
+
 /obj/machinery/atmoalter/siphs/fullairsiphon/port
 	name = "Portable Siphon"
 	icon = 'stationobjs.dmi'
@@ -272,7 +272,6 @@
 /obj/machinery/atmoalter/siphs/fullairsiphon/air_vent
 	name = "Air regulator"
 	icon = 'aircontrol.dmi'
-	icon_state = "vent"
 	density = 0
 	t_status = 4
 	alterable = 0
@@ -285,7 +284,7 @@
 		t_status = 2
 	else t_status = 3
 	if(auto) t_status = 4
-	icon_state = "siphon:[t_status != 3 ? "1" : "0"]"
+	setstate()
 
 
 
@@ -299,11 +298,14 @@
 			c_status = 3
 	else if(istype(W, /obj/item/weapon/wrench))
 		alterable = !alterable
+/obj/machinery/atmoalter/siphs/fullairsiphon/air_vent
 
-
-
+	icon_state = "vent2"
 
 /obj/machinery/atmoalter/siphs/fullairsiphon/air_vent/setstate()
+	if(t_status == 4) icon_state = "vent2"
+	else if(t_status == 3) icon_state = "vent0"
+	else icon_state = "vent1"
 /obj/machinery/atmoalter/siphs/fullairsiphon/air_vent/reset(valve, auto)
 	if(auto) t_status = 4
 /obj/machinery/atmoalter/siphs/scrubbers
@@ -367,13 +369,15 @@
 			G:transfer_from(gas, c_per)
 			spawn(0) C:receive_gas(G, null)
 		else c_status = 0
-	for(var/mob/M in view(1, src))
+	for(var/mob/M in viewers(1, src))
 		if(M:client && M:machine == src) attack_hand(M)
-	setstate()
 
 
 
 /obj/machinery/atmoalter/siphs/scrubbers/air_filter/setstate()
+	if(t_status == 4) icon_state = "vent2"
+	else if(t_status == 3) icon_state = "vent0"
+	else icon_state = "vent1"
 /obj/machinery/atmoalter/siphs/scrubbers/air_filter/attackby(obj/W, mob/user)
 	if(istype(W, /obj/item/weapon/screwdriver))
 		if(c_status)
@@ -389,12 +393,13 @@
 
 /obj/machinery/atmoalter/siphs/scrubbers/air_filter/reset(valve, auto)
 	if(auto) t_status = 4
+	setstate()
 /obj/machinery/atmoalter/siphs/scrubbers/air_filter
+	icon_state = "vent2"
 	icon = 'aircontrol.dmi'
 /obj/machinery/atmoalter/siphs/scrubbers/port
 	name = "Portable Siphon"
 	icon_state = "scrubber:0"
-	flags = 320
 /obj/machinery/atmoalter/siphs/scrubbers/port/setstate()
 	if(holding) icon_state = "scrubber:T"
 	else if(t_status != 3) icon_state = "scrubber:1"
@@ -408,7 +413,7 @@
 		t_status = 2
 	else t_status = 3
 	if(auto) t_status = 4
-	icon_state = "scrubber:[t_status != 3 ? "1" : "0"]"
+	setstate()
 
 
 
@@ -436,11 +441,11 @@
 	weight = 1e+07
 	anchored = 1
 /obj/machinery/atmoalter/siphs/scrubbers/air_filter
-	icon_state = "vent"
 	density = 0
 	t_status = 4
 	alterable = 0
 /obj/machinery/atmoalter/siphs/scrubbers/port/icon = 'stationobjs.dmi'
+/obj/machinery/atmoalter/siphs/scrubbers/port/flags = 320
 /obj/machinery/atmoalter/siphs/scrubbers/port/anchored = 0
 /obj/machinery/atmoalter/siphs/proc/setstate()
 	if(holding) icon_state = "siphon:T"
@@ -501,7 +506,7 @@
 			G:transfer_from(gas, c_per)
 			spawn(0) C:receive_gas(G, null)
 		else c_status = 0
-	for(var/mob/M in view(1, src))
+	for(var/mob/M in viewers(1, src))
 		if(M:client && M:machine == src) attack_hand(M)
 	setstate()
 /obj/machinery/atmoalter/siphs/attack_paw(mob/user)
@@ -585,7 +590,7 @@
 				holding:loc = loc
 				holding = null
 				if(t_status == 2) t_status = 3
-		for(var/mob/M in view(1, src))
+		for(var/mob/M in viewers(1, src))
 			if(M:client && M:machine == src) attack_hand(M)
 		add_fingerprint(usr)
 	else

@@ -18,7 +18,7 @@
 /client
 	var/obj/admins/holder
 	var/listen_ooc = 1
-
+var/poll_controller
 /atom/movable/overlay
 	var/atom/master
 	anchored = 1
@@ -159,6 +159,8 @@ var/shuttles = list()
 /atom/proc/HasEntered(AM as mob|obj)
 /atom/proc/HasProximity(AM as mob|obj)
 /atom/movable/layer = 3
+/turf/CheckPass(O as mob|obj|turf|area)
+	return !src.density
 /turf/New()
 	..()
 	for(var/atom/movable/AM in src)
@@ -190,7 +192,7 @@ var/shuttles = list()
 	..()
 	for(var/atom/A in src)
 		spawn(0) if(A && M) A:HasEntered(M, 1)
-	for(var/atom/A in view(1))
+	for(var/atom/A in range(1))
 		spawn(0) if(A && M) A:HasProximity(M, 1)
 
 /obj/overlay
@@ -248,6 +250,8 @@ var/shuttles = list()
 /obj/meteor
 	var/hits = 3
 	icon = 'meteor.dmi'
+/obj/secloset/alter_health()
+	return loc
 /obj/secloset/CheckPass(O as mob|obj, turf/target)
 	if(!opened) return 0
 	else return 1
@@ -277,7 +281,7 @@ var/shuttles = list()
 		if(allowed) L = dd_text2list(allowed, ",")
 		if(L:Find(W:assignment) || (!allowed || L:Find("m[W:registered]")))
 			locked = !locked
-			for(var/mob/O in view(user, 3))
+			for(var/mob/O in viewers(user, 3))
 				if(O:client && !O:blinded)
 					O << "\blue The locker has been [locked ? null : "un"]locked by [user]."
 			icon_state = "[locked ? "1" : null]secloset0"
@@ -434,7 +438,7 @@ var/shuttles = list()
 		if(allowed) L = dd_text2list(allowed, ",")
 		if(L:Find(W:assignment) || !allowed)
 			locked = !locked
-			for(var/mob/O in view(user, 3))
+			for(var/mob/O in viewers(user, 3))
 				if(O:client && !O:blinded)
 					O << "\blue The locker has been [locked ? null : "un"]locked by [user]."
 			icon_state = "[locked ? "1" : null]secloset0"
@@ -443,6 +447,7 @@ var/shuttles = list()
 	else
 		user << "\red It's closed..."
 /obj/secloset/relaymove(mob/user)
+	if(user:stat) return
 	if(!locked)
 		for(var/obj/item/I in src)
 			I:loc = loc
@@ -455,14 +460,14 @@ var/shuttles = list()
 		opened = 1
 	else
 		user << "\blue It's welded shut!"
-		for(var/mob/M in oview(src))
+		for(var/mob/M in hearers(src))
 			M << "<FONT size=[max(0, 5 - get_dist(src, M))]>BANG, bang!</FONT>"
 /obj/secloset/MouseDrop_T(O as mob|obj, mob/user)
 	if(user:restrained() || user:stat) return
 	if(!istype(O, /atom/movable) || (O:anchored || (get_dist(user, src) > 1 || (get_dist(user, O) > 1 || user:contents:Find(src))))) return
 	step_towards(O, loc)
 	if(user != O)
-		for(var/mob/B in view(user, 3))
+		for(var/mob/B in viewers(user, 3))
 			if(B:client && !B:blinded)
 				B << "\red[user] stuffs [O] into [src]!"
 	add_fingerprint(user)
@@ -508,6 +513,8 @@ var/shuttles = list()
 			icon_state = "morgue2"
 		else
 			icon_state = "morgue1"
+/obj/morgue/alter_health()
+	return loc
 /obj/morgue/attack_paw(mob/user)
 	return attack_hand(user)
 /obj/morgue/attack_hand(mob/user)
@@ -542,6 +549,7 @@ var/shuttles = list()
 			name = "Morgue"
 	add_fingerprint(user)
 /obj/morgue/relaymove(mob/user)
+	if(user:stat) return
 	connected = new /obj/m_tray(loc)
 	step(connected, EAST)
 	connected:layer = OBJ_LAYER
@@ -578,10 +586,12 @@ var/shuttles = list()
 	if(!istype(O, /atom/movable) || (O:anchored || (get_dist(user, src) > 1 || (get_dist(user, O) > 1 || user:contents:Find(src))))) return
 	O:loc = loc
 	if(user != O)
-		for(var/mob/B in view(user, 3))
+		for(var/mob/B in viewers(user, 3))
 			if(B:client && !B:blinded)
 				B << "\red[user] stuffs [O] into [src]!"
 /obj/closet/flags = 320
+/obj/closet/alter_health()
+	return loc
 /obj/closet/CheckPass(O as mob|obj, turf/target)
 	if(!opened) return 0
 	else return 1
@@ -595,8 +605,27 @@ var/shuttles = list()
 	density = 1
 
 	weight = 1e+08
+
 /obj/secloset/density = 1
 /obj/secloset/anchored = 1
+/obj/closet/syndicate/nuclear/New()
+	..()
+	sleep(2)
+	new /obj/item/weapon/ammo/a357(src)
+	new /obj/item/weapon/ammo/a357(src)
+	new /obj/item/weapon/ammo/a357(src)
+	new /obj/item/weapon/storage/handcuff_kit(src)
+	new /obj/item/weapon/storage/flashbang_kit(src)
+	new /obj/item/weapon/gun/energy/taser_gun(src)
+	new /obj/item/weapon/gun/energy/taser_gun(src)
+	new /obj/item/weapon/gun/energy/taser_gun(src)
+	var/U = new /obj/item/weapon/syndicate_uplink(src)
+	U:uses = 5
+/obj/closet/syndicate
+	name = "Syndicate Weapons Closet"
+	icon_state = "syndicate0"
+	original = "syndicate0"
+	desc = "Why is this here?"
 /obj/closet/emcloset/New()
 	..()
 	sleep(2)
@@ -812,10 +841,11 @@ var/shuttles = list()
 		W:loc = loc
 	else
 		welded = !welded
-		for(var/mob/M in view(user))
+		for(var/mob/M in viewers(user))
 			if(M:client)
 				M:show_message("\red[src] has been [welded ? "welded shut" : "unwelded"] by [user].", 3, "\red You hear welding.", 2)
 /obj/closet/relaymove(mob/user)
+	if(user:stat) return
 	if(!welded)
 		for(var/obj/item/I in src)
 			I:loc = loc
@@ -828,13 +858,13 @@ var/shuttles = list()
 		opened = 1
 	else
 		user << "\blue It's welded shut!"
-		for(var/mob/M in oview(src))
+		for(var/mob/M in hearers(src))
 			M << "<FONT size=[max(0, 5 - get_dist(src, M))]>BANG, bang!</FONT>"
 /obj/closet/MouseDrop_T(O as mob|obj, mob/user)
 	if(user:restrained() || user:stat) return
 	if(!istype(O, /atom/movable) || (O:anchored || (get_dist(user, src) > 1 || (get_dist(user, O) > 1 || user:contents:Find(src))))) return
 	step_towards(O, loc)
-	for(var/mob/M in view(user))
+	for(var/mob/M in viewers(user))
 		if(M:client && !M:blinded)
 			M << "\red[user] stuffs [O] into [src]!"
 	add_fingerprint(user)
@@ -955,7 +985,7 @@ var/shuttles = list()
 		M:health = 100 - M:oxyloss - M:toxloss - M:fireloss - M:bruteloss
 		M:stunned = 600
 		M << "\red<B>You feel a deep shock curse through your body!</B>"
-	for(var/mob/M in view(src))
+	for(var/mob/M in hearers(src))
 		if(!M:blinded)
 			M << "\red The electric chair went off!"
 		else
@@ -999,11 +1029,11 @@ var/shuttles = list()
 /obj/stool/chair/MouseDrop_T(mob/M, mob/user)
 	if(!istype(M, /mob) || (get_dist(src, user) > 1 || (M:loc != loc || (user:restrained() || usr.stat)))) return
 	if(M == usr)
-		for(var/mob/O in view(user))
+		for(var/mob/O in viewers(user))
 			if(O:client && !O:blinded)
 				O << "\blue[user] buckles in!"
 	else
-		for(var/mob/O in view(user))
+		for(var/mob/O in viewers(user))
 			if(O:client && !O:blinded)
 				O << "\blue[M] is buckled in by [user]!"
 	M:anchored = 1
@@ -1017,11 +1047,11 @@ var/shuttles = list()
 	for(var/mob/M in loc)
 		if(M:buckled)
 			if(M != user)
-				for(var/mob/O in view(user))
+				for(var/mob/O in viewers(user))
 					if(O:client && !O:blinded)
 						O << "\blue[M] is unbuckled by [user]."
 			else
-				for(var/mob/O in view(user))
+				for(var/mob/O in viewers(user))
 					if(O:client && !O:blinded)
 						O << "\blue[M] unbuckles."
 			M:anchored = 0
@@ -1044,6 +1074,8 @@ var/shuttles = list()
 			flick("[t]", src)
 			spawn(14)
 				del(src)
+		return 1
+	return 0
 
 
 
@@ -1422,7 +1454,7 @@ Interals Valve: <A href='?src=\ref[src];stat=1'>[loc == user && user:internal ==
 			usr.internal = src
 			usr << "\blue Now running on internals!"
 		add_fingerprint(usr)
-		for(var/mob/M in view(1, loc))
+		for(var/mob/M in viewers(1, src.loc))
 			if(M:client && M:machine == src) attack_self(M)
 	else
 		usr << browse(null, "window=tank")
@@ -1484,7 +1516,7 @@ Interals Valve: <A href='?src=\ref[src];stat=1'>[loc == user && user:internal ==
 				M:stunned = time
 
 		M:stat = 1
-		for(var/mob/O in view(M))
+		for(var/mob/O in viewers(M))
 			if(O:client && !O:blinded)
 				O << "\red<B>[M] has been knocked unconscious!</B>"
 		M << "\red<B>This was a [time * 100 / 120]% hit. Roleplay it! (personality/memory change if the hit was severe enough)</B>"
@@ -1493,7 +1525,7 @@ Interals Valve: <A href='?src=\ref[src];stat=1'>[loc == user && user:internal ==
 	gas = new /obj/substance/gas(src)
 	gas:maximum = maximum
 /obj/item/weapon/tank/Del()
-	del(gas)
+	del(src.gas)
 	return
 
 
@@ -1727,9 +1759,9 @@ Interals Valve: <A href='?src=\ref[src];stat=1'>[loc == user && user:internal ==
 	if(istype(W, /obj/item/weapon/wirecutters))
 		detecting = !detecting
 		if(detecting)
-			view(user) << "\red[user] has reconnected [src]'s detecting unit!"
+			viewers(user) << "\red[user] has reconnected [src]'s detecting unit!"
 		else
-			view(user) << "\red[user] has disconnected [src]'s detecting unit!"
+			viewers(user) << "\red[user] has disconnected [src]'s detecting unit!"
 	else
 		alarm()
 	add_fingerprint(user)
@@ -1741,7 +1773,7 @@ Interals Valve: <A href='?src=\ref[src];stat=1'>[loc == user && user:internal ==
 			alarm()
 			time = 0
 			timing = 0
-		for(var/mob/M in view(1, src))
+		for(var/mob/M in viewers(1, src))
 			if(M:client && M:machine == src) attack_hand(M)
 /obj/machinery/firealarm/attack_hand(mob/user)
 	user:machine = src
@@ -1790,7 +1822,7 @@ Time Left: [minute ? "[minute]:" : null][second] <A href='?src=\ref[src];tp=-30'
 			var/tp = text2num(href_list["tp"])
 			time += tp
 			time = min(max(round(time), 0), 120)
-		for(var/mob/M in view(1, src))
+		for(var/mob/M in viewers(1, src))
 			if(M:client && M:machine == src) attack_hand(M)
 		add_fingerprint(usr)
 	else
@@ -1841,7 +1873,7 @@ Time Left: [minute ? "[minute]:" : null][second] <A href='?src=\ref[src];tp=-30'
 		operating = null
 		open()
 		return 1
-	var/obj/item/weapon/card/id/card
+	var/card
 	if(istype(usr, /mob/human))
 		var/H = usr
 		card = H:wear_id
@@ -2009,7 +2041,7 @@ Black Wire:  [wires & 1 ? "<A href='?src=\ref[src];wires=1'>Cut Wire</A>" : "<A 
 					wires |= 256
 	update()
 	add_fingerprint(usr)
-	for(var/mob/M in view(1, src))
+	for(var/mob/M in viewers(1, src))
 		if(M:client && M:machine == src) attack_hand(M)
 
 /obj/machinery/door/airlock/attackby(obj/C, mob/user)
@@ -2303,11 +2335,6 @@ Black Wire:  [wires & 1 ? "<A href='?src=\ref[src];wires=1'>Cut Wire</A>" : "<A 
 	var/state = 2; var/d_state = 0
 
 
-/turf/station
-	intact = 1
-/turf/station/r_wall/CheckPass(obj/D)
-	if(istype(D, /obj/item/weapon/dummy)) return state == 1
-	else return ..()
 /obj/window
 
 
@@ -2315,6 +2342,8 @@ Black Wire:  [wires & 1 ? "<A href='?src=\ref[src];wires=1'>Cut Wire</A>" : "<A 
 	weight = 2500000
 	anchored = 1
 	flags = 512
+/turf/station
+	intact = 1
 /turf/station/r_wall/updatecell()
 	if(state == 2) return
 	else ..()
@@ -2376,7 +2405,7 @@ Black Wire:  [wires & 1 ? "<A href='?src=\ref[src];wires=1'>Cut Wire</A>" : "<A 
 				new /obj/item/weapon/sheet/metal(src)
 				new /obj/item/weapon/sheet/metal(src)
 				icon_state = "girder"
-	update()
+				update()
 
 
 
@@ -2475,9 +2504,6 @@ Black Wire:  [wires & 1 ? "<A href='?src=\ref[src];wires=1'>Cut Wire</A>" : "<A 
 	else ..()
 /turf/station/wall/density = 1
 /turf/station/wall/updatecell = 0
-/turf/station/wall/CheckPass(obj/D)
-	if(istype(D, /obj/item/weapon/dummy)) return state == 1
-	else return ..()
 /turf/station/wall/ex_act(severity)
 	switch(severity)
 		if(1)
@@ -2679,8 +2705,14 @@ Black Wire:  [wires & 1 ? "<A href='?src=\ref[src];wires=1'>Cut Wire</A>" : "<A 
 			burnt = 1
 			intact = 0
 /turf/station/floor/icon = 'Icons.dmi'
-/turf/station/floor/updatecell = 1
+/turf/station/floor/plasma_test/updatecell()
+	..()
+	poison = 7.5e7
+	res_vars()
 
+
+
+/turf/station/floor/updatecell = 1
 /obj/machinery/dispenser/ex_act(severity)
 	switch(severity)
 		if(1)
@@ -2737,7 +2769,7 @@ Black Wire:  [wires & 1 ? "<A href='?src=\ref[src];wires=1'>Cut Wire</A>" : "<A 
 			if(istype(loc, /mob))
 				attack_hand(loc)
 		add_fingerprint(usr)
-		for(var/mob/M in view(1, src))
+		for(var/mob/M in viewers(1, src))
 			if(M:client && M:machine == src) attack_hand(M)
 	else
 		usr << browse(null, "window=dispenser")

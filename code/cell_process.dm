@@ -4,9 +4,10 @@
 	var/tx
 	var/ty
 /obj/move/CheckPass(O as mob|obj)
-	if(istype(O, /obj/machinery/pod))
-		return 0
-	return ..()
+	return !density
+
+
+
 /obj/move/attack_paw(mob/user)
 	return attack_hand(user)
 /obj/move/attack_hand(mob/user)
@@ -218,19 +219,14 @@
 				else
 					oxygen = 0
 				poison = max(0, poison - 1000)
-				if(locate(/obj/effects/water) in loc)
+				if(locate(/obj/effects/water) in src)
 					firelevel = 0
-				var/A = loc:loc
-				if(!istype(A, /area)) goto label1
-				for(var/obj/machinery/firealarm/F in loc)
-					if(F:working && F:detecting)
-						A:firealert()
-						break
+				for(var/atom/movable/A in src)
+					A:burn(firelevel)
 			else
 				firelevel = 0
 				if(icon_state == "burning")
 					unburn()
-			label1
 			tmpoxy = oxygen
 			tmppoison = poison
 			tmpco2 = co2
@@ -293,16 +289,11 @@
 				co2 += 2500
 				if(locate(/obj/effects/water) in src)
 					firelevel = 0
-				var/A = loc:loc
-				if(!istype(A, /area)) goto label2
-				for(var/obj/machinery/firealarm/F in loc)
-					if(F:working && F:detecting)
-						A:firealert()
-						break
+				for(var/atom/movable/A in src)
+					A:burn(firelevel)
 			else if(icon_state == "burning")
 				firelevel = 0
 				unburn()
-			label2
 			oldoxy = oxygen
 			oldpoison = poison
 			oldco2 = co2
@@ -452,23 +443,23 @@ var/ctf
 	var/updatecell = 1
 
 /turf/proc/res_vars()
-	oldoxy = oxygen
-	tmpoxy = oxygen
+	src.oldoxy = src.oxygen
+	src.tmpoxy = src.oxygen
 
-	oldpoison = poison
-	tmppoison = poison
+	src.oldpoison = src.poison
+	src.tmppoison = src.poison
 
-	oldco2 = co2
-	tmpco2 = co2
+	src.oldco2 = src.co2
+	src.tmpco2 = src.co2
 
-	osl_gas = sl_gas
-	tsl_gas = sl_gas
+	src.osl_gas = src.sl_gas
+	src.tsl_gas = src.sl_gas
 
-	on2 = n2
-	tn2 = n2
+	src.on2 = src.n2
+	src.tn2 = src.n2
 
-	oheat = heat
-	theat = heat
+	src.oheat = src.heat
+	src.theat = src.heat
 
 /turf
 	var/firelevel

@@ -28,3 +28,7 @@
 	if(length(textb) < 2) textr = "0[textb]"
 
 	return "#[textr][textg][textb]"
+
+/mob
+	var/already_placed = 0
+	var/machine

@@ -504,7 +504,7 @@ Important Notes:<BR>
 					P:name = "paper- 'Medical Record'"
 					printing = null
 	add_fingerprint(usr)
-	for(var/mob/M in view(1, src))
+	for(var/mob/M in viewers(1, src))
 		if(M:client && M:machine == src) attack_hand(M)
 /obj/machinery/computer/secure_data
 	var/obj/item/weapon/card/id/scan
@@ -760,7 +760,7 @@ Important Notes:<BR>
 							active1:fields["id"] = t1
 					if("fingerprint")
 						if(istype(active1, /datum/data/record))
-							var/t1 = input("Please input fingerprint hash:", "Secure. records", active1:fields["id"]) as text
+							var/t1 = input("Please input fingerprint hash:", "Secure. records", active1:fields["fingerprint"]) as text
 							if(!t1 || (!authenticated || (usr.stat || (usr.restrained() || (get_dist(src, usr) > 1 || active1 != a1))))) return
 							active1:fields["fingerprint"] = t1
 					if("sex")
@@ -859,11 +859,11 @@ Important Notes:<BR>
 			else if(href_list["criminal"])
 				if(active2)
 					switch(href_list["criminal"])
-						if("none") active1:fields["criminal"] = "None"
-						if("arrest") active1:fields["criminal"] = "*Arrest*"
-						if("incarcerated") active1:fields["criminal"] = "Incarcerated"
-						if("parolled") active1:fields["criminal"] = "Parolled"
-						if("released") active1:fields["criminal"] = "Released"
+						if("none") active2:fields["criminal"] = "None"
+						if("arrest") active2:fields["criminal"] = "*Arrest*"
+						if("incarcerated") active2:fields["criminal"] = "Incarcerated"
+						if("parolled") active2:fields["criminal"] = "Parolled"
+						if("released") active2:fields["criminal"] = "Released"
 			else if(href_list["del_r"])
 				if(active2)
 					temp = {"Are you sure you wish to delete the record (Security Portion Only)?<br>
@@ -1015,7 +1015,7 @@ Important Notes:<BR>
 					P:name = "paper- 'Security Record'"
 					printing = null
 	add_fingerprint(usr)
-	for(var/mob/M in view(1, src))
+	for(var/mob/M in viewers(1, src))
 		if(M:client && M:machine == src) attack_hand(M)
 
 /obj/machinery/computer/sleep_console
@@ -1068,11 +1068,11 @@ Important Notes:<BR>
 			if(connected)
 				connected:inject(usr)
 		if(href_list["refresh"])
-			for(var/mob/M in view(1, src))
+			for(var/mob/M in viewers(1, src))
 				if(M:client && M:machine == src) attack_hand(M)
 		add_fingerprint(usr)
 /obj/machinery/computer/sleep_console/process()
-	for(var/mob/M in view(1, src))
+	for(var/mob/M in viewers(1, src))
 		if(M:client && M:machine == src) attack_hand(M)
 /obj/item/weapon/flasks
 	icon = 'Cryogenic2.dmi'
@@ -1392,7 +1392,7 @@ Important Notes:<BR>
 			G:temperature = temperature
 			spawn(3)
 				if(line_out) line_out:receive_gas(G, src)
-	for(var/mob/M in view(1, src))
+	for(var/mob/M in viewers(1, src))
 		if(M:client && M:machine == src) attack_hand(M)
 /obj/machinery/freezer/receive_gas(obj/S, obj/source)
 	del(S)
@@ -1448,7 +1448,7 @@ Important Notes:<BR>
 /obj/machinery/sleeper/allow_drop()
 	return 0
 /obj/machinery/sleeper/process()
-	for(var/mob/M in view(1, src))
+	for(var/mob/M in viewers(1, src))
 		if(M:client && M:machine == src) attack_hand(M)
 /obj/machinery/sleeper/ex_act(severity)
 	switch(severity)
@@ -1729,7 +1729,8 @@ Important Notes:<BR>
 	occupant:loc = loc
 	occupant = null
 	icon_state = "celltop"
-/obj/machinery/cryo_cell/relaymove()
+/obj/machinery/cryo_cell/relaymove(mob/user)
+	if(user:stat) return
 	go_out()
 /obj/machinery/cryo_cell/alter_health(mob/M)
 	if(M:health < 0)
@@ -1780,7 +1781,7 @@ Important Notes:<BR>
 		M:paralysis += 5
 	if(gas:temperature < 60)
 		gas:temperature = min(gas:temperature + 1, 60)
-	for(var/mob/E in view(1, src))
+	for(var/mob/E in viewers(1, src))
 		if(E:client && E:machine == src) attack_hand(E)
 	return
 /obj/machinery/cryo_cell/receive_gas(obj/S, obj/source)
@@ -1790,7 +1791,7 @@ Important Notes:<BR>
 	else
 		gas:merge_into(S)
 		del(S)
-	for(var/mob/M in view(1, src))
+	for(var/mob/M in viewers(1, src))
 		if(M:client && M:machine == src) attack_hand(M)
 /obj/machinery/cryo_cell/New()
 	..()

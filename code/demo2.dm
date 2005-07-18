@@ -58,7 +58,7 @@
 			G:transfer_from(gas, c_per)
 			spawn(0) C:receive_gas(G, null)
 		else c_status = 0
-	for(var/mob/M in view(1, src))
+	for(var/mob/M in viewers(1, src))
 		if(M:client && M:machine == src) attack_hand(M)
 	setstate()
 /obj/machinery/atmoalter/heater/New()
@@ -152,7 +152,7 @@ Pipe Valve Status: [ct]<BR>
 				holding:loc = loc
 				holding = null
 				if(t_status == 2) t_status = 3
-		for(var/mob/M in view(1, src))
+		for(var/mob/M in viewers(1, src))
 			if(M:client && M:machine == src) attack_hand(M)
 		add_fingerprint(usr)
 	else
@@ -247,7 +247,7 @@ Pipe Valve Status: [ct]<BR>
 			spawn(0) C:receive_gas(G, null)
 			update_icon()
 		else c_status = 0
-	for(var/mob/M in view(1, src))
+	for(var/mob/M in viewers(1, src))
 		if(M:client && M:machine == src) attack_hand(M)
 /obj/machinery/atmoalter/canister/New()
 	..()
@@ -336,7 +336,7 @@ Pipe Valve Status: [ct]<BR>
 				holding:loc = loc
 				holding = null
 				if(t_status == 2) t_status = 3
-		for(var/mob/M in view(1, src))
+		for(var/mob/M in viewers(1, src))
 			if(M:client && M:machine == src) attack_hand(M)
 		add_fingerprint(usr)
 		update_icon()

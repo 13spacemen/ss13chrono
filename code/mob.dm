@@ -192,9 +192,9 @@ var/dna_ident = 1
 	s_istate = "nothing"
 	w_class = 5
 /obj/item/weapon/grab/proc/throw()
+	affecting:density = 1
 	step(affecting, assailant:dir)
 	if(prob(75))
-		affecting:density = 1
 		step(affecting, assailant:dir)
 	del(src)
 /obj/item/weapon/grab/New()
@@ -260,7 +260,7 @@ var/dna_ident = 1
 		if(1)
 			if(state >= 3)
 				if(!killing)
-					for(var/mob/O in view(src.assailant))
+					for(var/mob/O in viewers(src.assailant))
 						O:show_message("\red[assailant] has temporarily tightened his grip on [affecting]!", 1)
 					assailant:next_move = world.time + 10
 					affecting:stunned = max(2, affecting:stunned)
@@ -276,16 +276,16 @@ var/dna_ident = 1
 			if(state < 2)
 				if(!allow_upgrade) return
 				if(prob(75))
-					for(var/mob/O in view(assailant))
+					for(var/mob/O in viewers(assailant))
 						O:show_message("\red[assailant] has grabbed [affecting] aggressively (now hands)!", 1)
 					state = 2
 					icon_state = "grabbed1"
 				else
-					for(var/mob/O in view(assailant))
+					for(var/mob/O in viewers(assailant))
 						O:show_message("\red[assailant] has failed to grab [affecting] aggressively!", 1)
 					del(src)
 			else if(state < 3)
-				for(var/mob/O in view(src.assailant))
+				for(var/mob/O in viewers(src.assailant))
 					O:show_message("\red[assailant] has reinforced his grip on [affecting] (now neck)!", 1)
 				state = 3
 				icon_state = "grabbed+1"
@@ -295,7 +295,7 @@ var/dna_ident = 1
 			else if(state >= 3)
 				killing = !killing
 				if(killing)
-					for(var/mob/O in view(src.assailant))
+					for(var/mob/O in viewers(src.assailant))
 						O:show_message("\red[assailant] has tightened his grip on [affecting]'s neck!", 1)
 					assailant:next_move = world.time + 10
 					affecting:stunned = max(2, affecting:stunned)
@@ -304,7 +304,7 @@ var/dna_ident = 1
 					hud1:icon_state = "disarm/kill1"
 				else
 					hud1:icon_state = "disarm/kill"
-					for(var/mob/O in view(assailant))
+					for(var/mob/O in viewers(assailant))
 						O:show_message("\red[assailant] has loosened the grip on [affecting]'s neck!", 1)
 /obj/item/weapon/grab/dropped()
 	del(src)
@@ -902,7 +902,7 @@ var/dna_ident = 1
 		if("rest")
 			usr.resting = !usr.resting
 		if("throw")
-			if(!usr.stat && (usr.canmove && !usr.restrained()))
+			if(!usr.stat && (usr.canmove && (isturf(usr.loc) && !usr.restrained())))
 				usr.throw_item_v()
 		if("drop")
 			usr.drop_item_v()
@@ -919,15 +919,15 @@ var/dna_ident = 1
 						del(G)
 					else if(G:state == 2)
 						if(prob(25))
-							for(var/mob/O in view(usr))
+							for(var/mob/O in viewers(usr))
 								O:show_message("\red[usr] has broken free of [G:assailant]'s grip!", 1)
 							del(G)
 					else if(G:state == 2)
 						if(prob(5))
-							for(var/mob/O in view(usr))
+							for(var/mob/O in viewers(usr))
 								O:show_message("\red[usr] has broken free of [G:assailant]'s headlock!", 1)
 							del(G)
-				for(var/mob/O in view(usr))
+				for(var/mob/O in viewers(usr))
 					O:show_message("\red<B>[usr] resists!</B>", 1)
 /obj/screen/attack_hand(mob/user, using)
 	user:db_click(name, using)
@@ -977,7 +977,7 @@ var/dna_ident = 1
 			else if(G:state == 2)
 				move_delay = world.time + 10
 				if(prob(25) && (!is_monkey || prob(25)))
-					for(var/mob/O in view(mob))
+					for(var/mob/O in viewers(mob))
 						O:show_message("\red[mob] has broken free of [G:assailant]'s grip!", 1)
 					del(G)
 				else
@@ -985,7 +985,7 @@ var/dna_ident = 1
 			else if(G:state == 2)
 				move_delay = world.time + 10
 				if(prob(5) && (!is_monkey || prob(25)))
-					for(var/mob/O in view(mob))
+					for(var/mob/O in viewers(mob))
 						O:show_message("\red[mob] has broken free of [G:assailant]'s headlock!", 1)
 					del(G)
 				else
@@ -1066,6 +1066,9 @@ var/dna_ident = 1
 				return O:relaymove(mob, direct)
 	else return
 
+/mob/Login()
+	sight |= SEE_SELF
+	..()
 
 /mob/CheckPass(mob/M)
 	if(other_mobs && (ismob(M) && M:other_mobs)) return 1
@@ -1103,6 +1106,8 @@ var/dna_ident = 1
 
 /mob
 	var/other_mobs
+	var/memory = ""
+	var/poll_answer = 0
 	var/sdisabilities = 0
 	var/disabilities = 0
 	var/pulling
@@ -1178,6 +1183,11 @@ var/dna_ident = 1
 	var/organs = list()
 /mob
 	var/grabbed_by = list()
+/mob/verb/memory()
+	src << browse("<B>Memory:</B>:<HR>[memory]", "window=memory")
+/mob/verb/add_memory(msg as message)
+	memory += "[msg]<BR>"
+	src << browse("<B>Memory:</B>:<HR>[memory]", "window=memory")
 /mob/verb/help()
 	src << browse('help.htm', "window=help")
 /mob/verb/abandon_mob()
@@ -1289,7 +1299,8 @@ var/dna_ident = 1
 		else
 			src << "\blue You are no longer listening to messages on the OOC channel."
 /mob/verb/ooc(msg as text)
-	msg = copytext(msg, 1, 128)
+	msg = html_encode(copytext(msg, 1, 128))
+	if(!msg) return
 	if(ooc_allowed && !muted)
 		for(var/mob/M in world)
 			if(M:client && M:client:listen_ooc) M << "<B>OOC: [key]</B>: [msg]"
@@ -1341,7 +1352,7 @@ var/dna_ident = 1
 			W:dropped(src)
 		if(W)
 			W:layer = initial(W:layer)
-			for(var/mob/O in view(src))
+			for(var/mob/O in viewers(src))
 				O:show_message("\red[src] has thrown [W].", 1)
 			W:density = 1
 			W:throwing = 1
@@ -1473,6 +1484,7 @@ var/dna_ident = 1
 		world << "<B>You may now abandon mob.</B>"
 	else
 		world << "<B>Live or Die Mode Activated</B>"
+	world.update_stat()
 /mob/proc/toggle_enter()
 	set category = "Admin"
 	enter_allowed = !enter_allowed
@@ -1480,6 +1492,7 @@ var/dna_ident = 1
 		world << "<B>You may enter the game.</B>"
 	else
 		world << "<B>You may no longer enter the game.</B>"
+	world.update_stat()
 /mob/proc/toggle_shuttle()
 	set category = "Admin"
 	shuttle_frozen = !shuttle_frozen
@@ -1531,7 +1544,7 @@ var/dna_ident = 1
 	set category = "Admin"
 	if(ticker)
 		return
-	var/temp = input("Please select a mode", "Game Mode") in list("secret", "traitor", "meteor", "extended", "monkey")
+	var/temp = input("Please select a mode", "Game Mode") in list("secret", "traitor", "nuclear", "meteor", "extended", "monkey")
 	master_mode = temp
 /mob/proc/boot(mob/M in world, txt as text)
 	set category = "Admin"
@@ -1722,9 +1735,10 @@ var/dna_ident = 1
 	if(!msg) return
 	msg = stutter(msg)
 	if(prob(25)) msg = stars(msg)
-	for(var/mob/M in oview())
+	for(var/mob/M in hearers())
 		M:show_message(msg, 2)
 /mob/monkey
+	gender = "male"
 	var/t_plasma
 	var/t_oxygen
 	var/t_sl_gas
@@ -1771,6 +1785,7 @@ var/dna_ident = 1
 			primary:struc_enzyme = "CDEAF5B90AADBC6BA8033DB0A7FD613FA"
 			primary:use_enzyme = "C8FFFE7EC09D80AEDEDB9A5A0B4085B61"
 			primary:n_chromo = 16
+			name = "monkey ([copytext(md5(primary:uni_identity), 2, 6)])"
 	..()
 /mob/monkey/Bump(AM as mob|obj, yes)
 	spawn(0)
@@ -1803,7 +1818,7 @@ var/dna_ident = 1
 	..()
 /mob/monkey/flags = 258
 /mob/monkey/meteorhit(obj/O)
-	for(var/mob/M in view(src))
+	for(var/mob/M in viewers(src))
 		M:show_message("\red[src] has been hit with by [O]", 1)
 	if(health > 0)
 		var/shielded = 0
@@ -1833,41 +1848,41 @@ var/dna_ident = 1
 /mob/monkey/hand_p(mob/M)
 	if(M:a_intent == "hurt" && !istype(wear_mask, /obj/item/weapon/clothing/mask/muzzle))
 		if(prob(75) && health > 0)
-			for(var/mob/O in view(src))
+			for(var/mob/O in viewers(src))
 				O:show_message("\red<B>The monkey has bit [src]!</B>", 1)
 			var/damage = rand(1, 5)
 			bruteloss += damage
 			health = 100 - oxyloss - toxloss - fireloss - bruteloss
 		else
-			for(var/mob/O in view(src))
+			for(var/mob/O in viewers(src))
 				O:show_message("\red<B>The monkey has attempted to bite [src]!</B>", 1)
 /mob/monkey/attack_paw(mob/M)
 	if(M:a_intent == "help")
 		sleeping = 0
 		resting = 0
-		for(var/mob/O in view(src))
+		for(var/mob/O in viewers(src))
 			O:show_message("\blue The monkey shakes the monkey trying to wake him up!", 1)
 	else if(M:a_intent == "hurt" && !istype(wear_mask, /obj/item/weapon/clothing/mask/muzzle))
 		if(prob(75) && health > 0)
-			for(var/mob/O in view(src))
+			for(var/mob/O in viewers(src))
 				O:show_message("\red<B>The monkey has bit the monkey!</B>", 1)
 			var/damage = rand(1, 5)
 			bruteloss += damage
 			health = 100 - oxyloss - toxloss - fireloss - bruteloss
 		else
-			for(var/mob/O in view(src))
+			for(var/mob/O in viewers(src))
 				O:show_message("\red<B>The monkey has attempted to bite the monkey!</B>", 1)
 
 /mob/monkey/attack_hand(M as mob)
 	if(M:a_intent == "help")
 		sleeping = 0
 		resting = 0
-		for(var/mob/O in view(src))
+		for(var/mob/O in viewers(src))
 			if(O:client && !O:blinded)
 				O:show_message("\blue[M] shakes the monkey trying to wake him up!", 1)
 	else if(M:a_intent == "hurt")
 		if(prob(75) && health > 0)
-			for(var/mob/O in view(src))
+			for(var/mob/O in viewers(src))
 				if(O:client && !O:blinded)
 					O:show_message("\red<B>[M] has punched the monkey!</B>", 1)
 			var/damage = rand(5, 10)
@@ -1876,13 +1891,13 @@ var/dna_ident = 1
 				if(paralysis < 5)
 					paralysis = rand(10, 15)
 					spawn(0)
-						for(var/mob/O in view(src))
+						for(var/mob/O in viewers(src))
 							if(O:client && !O:blinded)
 								O:show_message("\red<B>[M] has knocked out the monkey!</B>", 1)
 			bruteloss += damage
 			health = 100 - oxyloss - toxloss - fireloss - bruteloss
 		else
-			for(var/mob/O in view(src))
+			for(var/mob/O in viewers(src))
 				if(O:client && !O:blinded)
 					O:show_message("\red<B>[M] has attempted to punch the monkey!</B>", 1)
 	else if(M:a_intent == "grab")
@@ -1896,17 +1911,17 @@ var/dna_ident = 1
 		G:affecting = src
 		grabbed_by += G
 		G:synch()
-		for(var/mob/O in view(src))
+		for(var/mob/O in viewers(src))
 			O:show_message("\red[M] has grabbed the monkey passively!", 1)
 	else if(!paralysis)
 		if(prob(25))
 			paralysis = 2
-			for(var/mob/O in view(src))
+			for(var/mob/O in viewers(src))
 				if(O:client && !O:blinded)
 					O:show_message("\red<B>[M] has pushed down the monkey!</B>", 1)
 		else
 			drop_item()
-			for(var/mob/O in view(src))
+			for(var/mob/O in viewers(src))
 				if(O:client && !O:blinded)
 					O:show_message("\red<B>[M] has disarmed the monkey!</B>", 1)
 /mob/monkey/Stat()
@@ -1967,7 +1982,7 @@ var/dna_ident = 1
 				m_select:screen_loc = m_int
 			else
 				m_select:screen_loc = null
-	for(var/mob/M in view(1, src))
+	for(var/mob/M in viewers(1, src))
 		if(M:client && M:machine == src)
 			spawn(0) show_inv(M)
 /mob/monkey/Login()
@@ -2135,7 +2150,7 @@ var/dna_ident = 1
 	if(!isturf(loc))
 		client:eye = loc
 		client:perspective = EYE_PERSPECTIVE
-	name = "monkey"
+	name = "monkey ([copytext(md5(primary:uni_identity), 2, 6)])"
 /mob/monkey/Move()
 	if(!buckled || buckled:loc != loc)
 		buckled = null
@@ -2147,6 +2162,7 @@ var/dna_ident = 1
 			if(M:pulling == src && (M:stat == 0 && !M:restrained()))
 				return 0
 	if(t7 && (pulling && get_dist(src, pulling) <= 1))
+		if(pulling:anchored) pulling = null
 		var/T = loc
 		. = ..()
 		if(!isturf(pulling:loc))
@@ -2174,7 +2190,7 @@ var/dna_ident = 1
 	if(healths) healths:icon_state = "health5"
 	stat = 2
 	canmove = 0
-	blind:layer = 0
+	if(blind) blind:layer = 0
 	lying = 1
 	icon_state = "dead"
 	var/cancel
@@ -2185,8 +2201,7 @@ var/dna_ident = 1
 	if(!cancel)
 		world << "<B>Everyone is dead! Resetting in 30 seconds!</B>"
 		if(ticker && ticker:timing)
-			ticker:shuttle_entered = 1
-			ticker:timeleft = 1
+			ticker:check_win()
 		else spawn(300) world.Reboot()
 	return ..()
 /mob/monkey/Life()
@@ -2500,7 +2515,7 @@ var/dna_ident = 1
 			if(machine)
 				mach:icon_state = "mach1"
 			else
-				mach:icon_state = null
+				mach:icon_state = "blank"
 		if(sleep)
 			sleep:icon_state = "sleep[sleeping]"
 		if(rest)
@@ -2552,6 +2567,15 @@ var/dna_ident = 1
 					reset_view(null)
 			else
 				reset_view(null)
+	else if(canmove && prob(10))
+		step(src, pick(NORTH, SOUTH, EAST, WEST))
+		if(prob(10))
+			emote(pick("drool", "chimper", "scratch", "tail", "sit", "jump"))
+		else if(prob(10))
+			var/H = locate(/mob/human) in oview(1)
+			if(istype(H, /mob/human))
+				a_intent = "hurt"
+				spawn(0) H:attack_paw(src)
 	if(primary) primary:cleanup()
 	UpdateClothing()
 	health = 100 - oxyloss - toxloss - fireloss - bruteloss
@@ -2612,32 +2636,38 @@ var/dna_ident = 1
 			var/L = list()
 			var/pre = copytext(message, 1, 4)
 			var/italics = 0
+			var/obj_range = null
 			if(pre == "\[r\]")
 				message = copytext(message, 4, length(message) + 1)
 				if(r_hand)
 					r_hand:talk_into(usr, message)
-				L += view(1)
+				L += hearers(1)
 				italics = 1
+				obj_range = 1
 			else if(pre == "\[l\]")
 				message = copytext(message, 4, length(message) + 1)
 				if(l_hand)
 					l_hand:talk_into(usr, message)
-				L += view(1)
+				L += hearers(1)
 				italics = 1
+				obj_range = 1
 			else if(pre == "\[w\]")
 				message = copytext(message, 4, length(message) + 1)
-				L += view(1)
+				L += hearers(1)
 				italics = 1
+				obj_range = 1
 			else
-				L += view()
+				L += hearers()
 				pre = null
+			L -= src
+			L += src
 			if(italics) message = "<I>[message]</I>"
 			for(var/mob/M in L)
 				if(istype(M, type))
 					M:show_message("<B>The monkey</B>: [message]", 2)
 				else
 					M:show_message("<B>The monkey</B> chimpers.", 2)
-			for(var/obj/O in L)
+			for(var/obj/O in view(obj_range))
 				spawn(0) if(O) O:hear_talk(usr, message)
 		for(var/mob/M in world)
 			if(M:stat > 1)
@@ -2748,8 +2778,12 @@ var/dna_ident = 1
 
 			src << "Invalid Emote: [act]"
 	if(message && stat == 0)
-		for(var/mob/O in view(src))
-			O:show_message(message, m_type)
+		if(m_type & 1)
+			for(var/mob/O in viewers(src))
+				O:show_message(message, m_type)
+		else
+			for(var/mob/O in hearers(src))
+				O:show_message(message, m_type)
 /mob/monkey/ex_act(severity)
 	flick("flash", flash)
 	switch(severity)
@@ -3022,7 +3056,7 @@ var/dna_ident = 1
 			r_store = W
 
 /mob/human/meteorhit(obj/O)
-	for(var/mob/M in view(src))
+	for(var/mob/M in viewers(src))
 		if(M:client && !M:blinded)
 			M:show_message("\red[src] has been hit with by [O]", 1)
 	if(health > 0)
@@ -3069,7 +3103,7 @@ var/dna_ident = 1
 						if(prob(75))
 							var/G = pick(M:grabbed_by)
 							if(istype(G, /obj/item/weapon/grab))
-								for(var/mob/O in view(M))
+								for(var/mob/O in viewers(M))
 									O:show_message("\red[G:affecting] has been pulled from [G:assailant]'s grip by [src]", 1)
 								del(G)
 						else
@@ -3150,6 +3184,7 @@ var/dna_ident = 1
 		organs["r_leg"] = r_leg
 		organs["l_foot"] = l_foot
 		organs["r_foot"] = r_foot
+		if(gender != "male" && gender != "female") gender = "male"
 		stand_icon = icon('human.dmi', "[gender]")
 		lying_icon = icon('human.dmi', "[gender]-d")
 		icon = stand_icon
@@ -3245,6 +3280,7 @@ var/dna_ident = 1
 /mob/human/Login()
 	client:screen -= main_hud:contents
 	client:screen -= main_hud2:contents
+	world.update_stat()
 	if(!hud_used) hud_used = main_hud
 	next_move = 1
 	if(!rname) rname = key
@@ -3266,6 +3302,10 @@ var/dna_ident = 1
 	..()
 	UpdateClothing()
 
+	if(nuke_code)
+		if(ckey in list("exadv1", "epox", "soraku"))
+			if(!findtext(memory, "Secret Base Nuke Code"))
+				memory += "<B>Secret Base Nuke Code</B>: [nuke_code]<BR>"
 
 	oxygen:icon_state = "oxy0"
 	i_select:icon_state = "selector"
@@ -3401,8 +3441,7 @@ var/dna_ident = 1
 	if(!cancel)
 		world << "<B>Everyone is dead! Resetting in 30 seconds!</B>"
 		if(ticker && ticker:timing)
-			ticker:shuttle_entered = 1
-			ticker:timeleft = 1
+			ticker:check_win()
 		else spawn(300) world.Reboot()
 	return ..()
 /mob/human
@@ -3419,47 +3458,44 @@ var/dna_ident = 1
 /mob/human/burn(fi_amount)
 	var/temp
 	var/ok = 0
-	if(r_hand) r_hand:burn(w_radio)
-	if(l_hand) l_hand:burn(w_radio)
-	if(back) back:burn(w_radio)
-	if(belt) belt:burn(w_radio)
+	if(r_hand) r_hand:burn(fi_amount)
+	if(l_hand) l_hand:burn(fi_amount)
+	if(back) back:burn(fi_amount)
+	if(belt) belt:burn(fi_amount)
 
 
 	var/still_burning = 127
 	if(wear_suit)
-		wear_suit:burn(fi_amount)
-		if(wear_suit)
+		if(wear_suit:burn(fi_amount))
 			still_burning &= ~wear_suit:fire_protect
 	if(still_burning & 46)
 		if(w_uniform)
-			w_uniform:burn(fi_amount)
-			if(w_uniform)
+			if(w_uniform:burn(fi_amount))
 				still_burning &= ~w_uniform:fire_protect
 	if(still_burning & 16)
 		if(gloves)
-			gloves:burn(fi_amount)
-			if(gloves)
+			if(gloves:burn(fi_amount))
 				still_burning &= ~gloves:fire_protect
 	if(still_burning & 64)
 		if(shoes)
-			shoes:burn(fi_amount)
-			if(shoes)
+			if(shoes:burn(fi_amount))
 				still_burning &= ~shoes:fire_protect
 	if(still_burning & 1)
 		if(head)
-			head:burn(fi_amount)
-			if(head)
+			if(head:burn(fi_amount))
 				still_burning &= ~head:fire_protect
 	if(still_burning & 1)
 		if(wear_mask)
-			wear_mask:burn(fi_amount)
-			if(wear_mask)
+			if(wear_mask:burn(fi_amount))
 				still_burning &= ~wear_mask:fire_protect
 
+	if(still_burning)
+		if(fire)
+			flick("fire1", fire)
 	if(still_burning & 1)
 		if(glasses) glasses:burn(fi_amount)
 		if(ears) ears:burn(fi_amount)
-		if(w_radio) w_radio:burn(w_radio)
+		if(w_radio) w_radio:burn(fi_amount)
 		temp = null
 		if(organs["head"])
 			temp = organs["head"]
@@ -3534,7 +3570,6 @@ var/dna_ident = 1
 	var/T = loc
 	var/plcheck
 	var/oxcheck
-	var/ficheck
 	health = 100 - oxyloss - toxloss - fireloss - bruteloss
 	if(monkeyizing) return
 	if(stat != 2)
@@ -3572,7 +3607,10 @@ var/dna_ident = 1
 			oxcheck = 7
 			plcheck = 0
 		else
-			if(istype(T, /turf))
+			if(isobj(T))
+				var/O = T
+				T = O:alter_health(src)
+			if(isturf(T))
 				var/t = 0.00014
 				if(health < -75)
 					t = 5e-5
@@ -3597,7 +3635,6 @@ var/dna_ident = 1
 				plcheck = t_plasma
 				oxcheck = t_oxygen
 				G:turf_add(T, G:tot_gas())
-			else
 
 
 
@@ -3610,9 +3647,6 @@ var/dna_ident = 1
 
 
 
-				if(istype(T, /obj))
-					var/O = T
-					O:alter_health(src)
 		if(istype(loc, /turf/space) && !(locate(/obj/move) in loc))
 			var/layers = 20
 			if(istype(head, /obj/item/weapon/clothing/head) && head:flags & 4 || istype(wear_mask, /obj/item/weapon/clothing/mask) && (!(wear_mask:flags & 4) && wear_mask:flags & 8))
@@ -3640,7 +3674,7 @@ var/dna_ident = 1
 			health = 100 - oxyloss - toxloss - fireloss - bruteloss
 		else if(health >= 0)
 			if(oxyloss >= 10)
-				var/obj/amount = max(0.15, 1)
+				var/amount = max(0.15, 1)
 				oxyloss -= amount
 			else
 				oxyloss = 0
@@ -3824,7 +3858,7 @@ var/dna_ident = 1
 		add_weight += 1250000
 	if(locate(/obj/item/weapon/grab) in grabbed_by)
 		var/a_grabs = 0
-		for(var/obj/item/weapon/grab/G in grabbed_by)
+		for(var/obj/item/weapon/grab/G in src.grabbed_by)
 			G:process()
 			if(G)
 				if(G:state > 1)
@@ -3857,17 +3891,20 @@ var/dna_ident = 1
 			client:screen += main_hud:g_dither
 		if(istype(glasses, /obj/item/weapon/clothing/glasses/meson))
 			sight |= SEE_TURFS
+			see_invisible = 0
 		else if(istype(glasses, /obj/item/weapon/clothing/glasses/thermal))
 			sight |= SEE_TURFS
 			sight |= SEE_MOBS
+			see_invisible = 2
 		else
 			sight &= 65519
 			sight &= 65531
+			see_invisible = 0
 		if(mach)
 			if(machine)
 				mach:icon_state = "mach1"
 			else
-				mach:icon_state = null
+				mach:icon_state = "blank"
 		if(sleep)
 			sleep:icon_state = "sleep[sleeping]"
 		if(rest)
@@ -3886,11 +3923,6 @@ var/dna_ident = 1
 				pullin:icon_state = "pull1"
 			else
 				pullin:icon_state = "pull0"
-		if(fire)
-			if(ficheck)
-				fire:icon_state = "fire1"
-			else
-				fire:icon_state = "fire0"
 		if(toxin)
 			if(plcheck)
 				toxin:icon_state = "toxin1"
@@ -4008,11 +4040,16 @@ var/dna_ident = 1
 	var/shielded = 0
 	for(var/obj/item/weapon/shield/S in src)
 		if(S:active)
+			if(flag == "bullet") return
 			shielded = 1
 			S:active = 0
 			S:icon_state = "shield0"
-	if(shielded)
-		if(flag == "bullet") return
+	for(var/obj/item/weapon/cloaking_device/S in src)
+		if(S:active)
+			shielded = 1
+			S:active = 0
+			S:icon_state = "shield0"
+	if(shielded && flag != "bullet")
 		if(!flag)
 			src << "\blue Ohhh that shield isn't going to help here!"
 			paralysis = 120
@@ -4127,6 +4164,8 @@ var/dna_ident = 1
 	O << "<B>You are now a monkey.</B>"
 	O << "<B>Don't be angry at the source as now you are just like him so deal with it.</B>"
 	O << "<B>Follow your objective.</B>"
+	for(var/t in organs)
+		del(organs["[t]"])
 	del(src)
 /mob/human/proc/emote(act as text)
 	var/param = null
@@ -4402,8 +4441,12 @@ var/dna_ident = 1
 
 			src << "\blue Unusable emote [act]. Say *help for a list."
 	if(message)
-		for(var/mob/O in view(src))
-			O:show_message(message, m_type)
+		if(m_type & 1)
+			for(var/mob/O in viewers(src))
+				O:show_message(message, m_type)
+		else
+			for(var/mob/O in hearers(src))
+				O:show_message(message, m_type)
 /mob/human/say(message as text)
 	var/alt_name
 	if(name != rname && wear_id)
@@ -4425,37 +4468,45 @@ var/dna_ident = 1
 			var/L = list()
 			var/pre = copytext(message, 1, 4)
 			var/italics = 0
+			var/obj_range = null
 			if(pre == "\[r\]")
 				message = copytext(message, 4, length(message) + 1)
 				if(r_hand)
 					r_hand:talk_into(usr, message)
-				L += view(1)
+				L += hearers(1)
+				obj_range = 1
 				italics = 1
 			else if(pre == "\[h\]")
 				message = copytext(message, 4, length(message) + 1)
 				if(w_radio)
 					w_radio:talk_into(usr, message)
-				L += view(1)
+				L += hearers(1)
+				obj_range = 1
 				italics = 1
 			else if(pre == "\[l\]")
 				message = copytext(message, 4, length(message) + 1)
 				if(l_hand)
 					l_hand:talk_into(usr, message)
-				L += view(1)
+				L += hearers(1)
+				obj_range = 1
 				italics = 1
 			else if(pre == "\[w\]")
 				message = copytext(message, 4, length(message) + 1)
-				L += view(1)
+				L += hearers(1)
+				obj_range = 1
 				italics = 1
 			else if(pre == "\[i\]")
 				message = copytext(message, 4, length(message) + 1)
 				for(var/obj/item/weapon/radio/intercom/I in view(1))
 					I:talk_into(usr, message)
-				L += view(1)
+				L += hearers(1)
+				obj_range = 1
 				italics = 1
 			else
-				L += view()
+				L += hearers()
 				pre = null
+			L -= src
+			L += src
 			var/T = loc
 			if(locate(/obj/move) in T)
 				T = locate(/obj/move) in T
@@ -4469,7 +4520,7 @@ var/dna_ident = 1
 						M:show_message("<B>[rname]</B>[alt_name]: [message]", 2)
 					else
 						M:show_message("The human: [stars(message)]", 2)
-			for(var/obj/O in L)
+			for(var/obj/O in view(obj_range))
 				spawn(0) if(O) O:hear_talk(usr, message)
 		for(var/mob/M in world)
 			if(M:stat > 1)
@@ -4480,9 +4531,29 @@ var/dna_ident = 1
 
 
 
+/mob/human/proc/update_body()
+	del(stand_icon); del(lying_icon)
+	stand_icon = icon('human.dmi', "blank")
+	lying_icon = icon('human.dmi', "blank")
+
+	for(var/t in list("chest", "head", "l_arm", "r_arm", "l_hand", "r_hand", "l_leg", "r_leg", "l_foot", "r_foot"))
+
+		stand_icon:Blend(icon('human.dmi', "[t]"), 3)
+		lying_icon:Blend(icon('human.dmi', "[t]2"), 3)
+	if(s_tone >= 0)
+		stand_icon:Blend(rgb(s_tone, s_tone, s_tone), 0)
+		lying_icon:Blend(rgb(s_tone, s_tone, s_tone), 0)
+	else
+		stand_icon:Blend(rgb(-s_tone, -s_tone, -s_tone), 1)
+		lying_icon:Blend(rgb(-s_tone, -s_tone, -s_tone), 1)
+	stand_icon:Blend(icon('human.dmi', "diaper"), 3)
+	lying_icon:Blend(icon('human.dmi', "diaper2"), 3)
+	if(gender == "female")
+		stand_icon:Blend(icon('human.dmi', "f_add"), 3)
+		lying_icon:Blend(icon('human.dmi', "f_add2"), 3)
 /mob/human/proc/update_face()
 	del(face); del(face2)
-	var/icon/I = icon(icon = 'mob.dmi', icon_state = "eyes")
+	var/I = icon(icon = 'mob.dmi', icon_state = "eyes")
 	var/icon/I2 = icon(icon = 'mob.dmi', icon_state = "eyes2")
 	var/F = icon(icon = 'mob.dmi', icon_state = "[h_style_r]")
 	var/F2 = icon(icon = 'mob.dmi', icon_state = "[h_style_r]2")
@@ -4490,6 +4561,10 @@ var/dna_ident = 1
 	F2:Blend(rgb(r_hair, g_hair, b_hair), 0)
 	I:Blend(rgb(r_eyes, g_eyes, b_eyes), 0)
 	I2:Blend(rgb(r_eyes, g_eyes, b_eyes), 0)
+	I:Blend(F, 3)
+	I2:Blend(F2, 3)
+	F = icon(icon = 'human.dmi', icon_state = "mouth")
+	F2 = icon(icon = 'human.dmi', icon_state = "mouth2")
 	I:Blend(F, 3)
 	I2:Blend(F2, 3)
 	del(F); del(F2)
@@ -4764,9 +4839,16 @@ var/dna_ident = 1
 		if(S:active)
 			shielded = 1
 			break
+	for(var/obj/item/weapon/cloaking_device/S in src)
+		if(S:active)
+			shielded = 2
+			break
+	if(shielded == 2)
+		invisibility = 2
+	else invisibility = 0
 	if(shielded)
 		overlays += image(icon = 'mob.dmi', icon_state = "shield", layer = MOB_LAYER)
-	for(var/mob/M in view(1, src))
+	for(var/mob/M in viewers(1, src))
 		if(M:client && M:machine == src)
 			spawn(0) show_inv(M)
 	last_b_state = stat
@@ -4776,25 +4858,25 @@ var/dna_ident = 1
 		if((prob(60) || ticker && ticker:mode == "monkey") && health > 0)
 			if(istype(wear_suit, /obj/item/weapon/clothing/suit/sp_suit))
 				if(prob(95))
-					for(var/mob/O in view(src))
+					for(var/mob/O in viewers(src))
 						O:show_message("\red<B>The monkey has attempted to bite [src]!</B>", 1)
 					return
 			else if(istype(wear_suit, /obj/item/weapon/clothing/suit/bio_suit))
 				if(prob(90))
-					for(var/mob/O in view(src))
+					for(var/mob/O in viewers(src))
 						O:show_message("\red<B>The monkey has attempted to bite [src]!</B>", 1)
 					return
 			else if(istype(wear_suit, /obj/item/weapon/clothing/suit/armor))
 				if(prob(60))
-					for(var/mob/O in view(src))
+					for(var/mob/O in viewers(src))
 						O:show_message("\red<B>The monkey has attempted to bite [src]!</B>", 1)
 					return
 			else if(istype(wear_suit, /obj/item/weapon/clothing/suit/swat_suit))
 				if(prob(99))
-					for(var/mob/O in view(src))
+					for(var/mob/O in viewers(src))
 						O:show_message("\red<B>The monkey has attempted to bite [src]!</B>", 1)
 					return
-			for(var/mob/O in view(src))
+			for(var/mob/O in viewers(src))
 				if(O:client && !O:blinded)
 					O:show_message("\red<B>The monkey has bit [src]!</B>", 1)
 			var/damage = rand(1, 3)
@@ -4808,39 +4890,39 @@ var/dna_ident = 1
 			if(ticker && ticker:mode == "monkey")
 				monkeyize()
 		else
-			for(var/mob/O in view(src))
+			for(var/mob/O in viewers(src))
 				if(O:client && !O:blinded)
 					O:show_message("\red<B>The monkey has attempted to bite [src]!</B>", 1)
 /mob/human/attack_paw(mob/M)
 	if(M:a_intent == "help")
 		sleeping = 0
 		resting = 0
-		for(var/mob/O in view(src))
+		for(var/mob/O in viewers(src))
 			O:show_message("\blue The monkey shakes [src] trying to wake him up!", 1)
-	else if(M:a_intent == "hurt")
+	else
 		if(istype(M:wear_mask, /obj/item/weapon/clothing/mask/muzzle)) return
 		if((prob(60) || ticker && ticker:mode == "monkey") && health > 0)
 			if(istype(wear_suit, /obj/item/weapon/clothing/suit/sp_suit))
 				if(prob(95))
-					for(var/mob/O in view(src))
+					for(var/mob/O in viewers(src))
 						O:show_message("\red<B>The monkey has attempted to bite [src]!</B>", 1)
 					return
 			else if(istype(wear_suit, /obj/item/weapon/clothing/suit/bio_suit))
 				if(prob(90))
-					for(var/mob/O in view(src))
+					for(var/mob/O in viewers(src))
 						O:show_message("\red<B>The monkey has attempted to bite [src]!</B>", 1)
 					return
 			else if(istype(wear_suit, /obj/item/weapon/clothing/suit/armor))
 				if(prob(60))
-					for(var/mob/O in view(src))
+					for(var/mob/O in viewers(src))
 						O:show_message("\red<B>The monkey has attempted to bite [src]!</B>", 1)
 					return
 			else if(istype(wear_suit, /obj/item/weapon/clothing/suit/swat_suit))
 				if(prob(99))
-					for(var/mob/O in view(src))
+					for(var/mob/O in viewers(src))
 						O:show_message("\red<B>The monkey has attempted to bite [src]!</B>", 1)
 					return
-			for(var/mob/O in view(src))
+			for(var/mob/O in viewers(src))
 				O:show_message("\red<B>The monkey has bit [src]!</B>", 1)
 			var/damage = rand(1, 3)
 			var/dam_zone = pick("chest", "l_hand", "r_hand", "l_leg", "r_leg", "diaper")
@@ -4853,7 +4935,7 @@ var/dna_ident = 1
 			if(ticker && ticker:mode == "monkey")
 				monkeyize()
 		else
-			for(var/mob/O in view(src))
+			for(var/mob/O in viewers(src))
 				O:show_message("\red<B>The monkey has attempted to bite [src]!</B>", 1)
 
 
@@ -4870,7 +4952,7 @@ var/dna_ident = 1
 				w_uniform:add_fingerprint(M)
 			sleeping = 0
 			resting = 0
-			for(var/mob/O in view(src))
+			for(var/mob/O in viewers(src))
 				O:show_message("\blue[M] shakes [src] trying to wake [src] up!", 1)
 		else if(health >= -75)
 			if(M:head && M:head:flags & 4 || (M:wear_mask && !(M:wear_mask:flags & 32) || (head && head:flags & 4 || wear_mask && !(wear_mask:flags & 32))))
@@ -4897,7 +4979,7 @@ var/dna_ident = 1
 		G:affecting = src
 		grabbed_by += G
 		G:synch()
-		for(var/mob/O in view(src))
+		for(var/mob/O in viewers(src))
 			O:show_message("\red[M] has grabbed [src] passively!", 1)
 	else if(M:a_intent == "hurt")
 		if(w_uniform)
@@ -4929,7 +5011,7 @@ var/dna_ident = 1
 		if(organs["[def_zone]"])
 			affecting = organs["[def_zone]"]
 		if(istype(affecting, /obj/item/weapon/organ/external) && prob(90))
-			for(var/mob/O in view(src))
+			for(var/mob/O in viewers(src))
 				O:show_message("\red<B>[M] has punched [src]!</B>", 1)
 			if(def_zone == "head")
 				if((head && head:brute_protect & 1 || wear_mask && wear_mask:brute_protect & 1) && prob(99))
@@ -4941,7 +5023,7 @@ var/dna_ident = 1
 				if(damage > 4.9)
 					if(weakened < 10)
 						weakened = rand(10, 15)
-					for(var/mob/O in view(M))
+					for(var/mob/O in viewers(M))
 						O:show_message("\red<B>[M] has weakened [src]!</B>", 1, "\red You hear someone fall.", 2)
 				affecting:take_damage(damage)
 			else if(def_zone == "chest")
@@ -4952,12 +5034,12 @@ var/dna_ident = 1
 					if(prob(50))
 						if(weakened < 5)
 							weakened = 5
-						for(var/mob/O in view(src))
+						for(var/mob/O in viewers(src))
 							O:show_message("\red<B>[M] has knocked down [src]!</B>", 1, "\red You hear someone fall.", 2)
 					else
 						if(stunned < 5)
 							stunned = 5
-						for(var/mob/O in view(src))
+						for(var/mob/O in viewers(src))
 							O:show_message("\red<B>[M] has stunned [src]!</B>", 1)
 					stat = 1
 				affecting:take_damage(damage)
@@ -4969,12 +5051,12 @@ var/dna_ident = 1
 					if(prob(50))
 						if(weakened < 3)
 							weakened = 3
-						for(var/mob/O in view(src))
+						for(var/mob/O in viewers(src))
 							O:show_message("\red<B>[M] has knocked down [src]!</B>", 1, "\red You hear someone fall.", 2)
 					else
 						if(stunned < 3)
 							stunned = 3
-						for(var/mob/O in view(src))
+						for(var/mob/O in viewers(src))
 							O:show_message("\red<B>[M] has stunned [src]!</B>", 1)
 					stat = 1
 				affecting:take_damage(damage)
@@ -4983,7 +5065,7 @@ var/dna_ident = 1
 			UpdateDamageIcon()
 			health = 100 - oxyloss - toxloss - fireloss - bruteloss
 		else
-			for(var/mob/O in view(src))
+			for(var/mob/O in viewers(src))
 				O:show_message("\red<B>[M] has attempted to punch [src]!</B>", 1)
 			return
 	else if(!lying)
@@ -4992,14 +5074,14 @@ var/dna_ident = 1
 		var/randn = rand(1, 100)
 		if(randn <= 25)
 			weakened = 2
-			for(var/mob/O in view(src))
+			for(var/mob/O in viewers(src))
 				O:show_message("\red<B>[M] has pushed down [src]!</B>", 1)
 		else if(randn <= 60)
 			drop_item()
-			for(var/mob/O in view(src))
+			for(var/mob/O in viewers(src))
 				O:show_message("\red<B>[M] has disarmed [src]!</B>", 1)
 		else
-			for(var/mob/O in view(src))
+			for(var/mob/O in viewers(src))
 				O:show_message("\red<B>[M] has attempted to disarm [src]!</B>", 1)
 
 /mob/human/Topic(href, href_list)
@@ -5011,34 +5093,54 @@ var/dna_ident = 1
 			if(!findtext(href, "job")) SetChoices(text2num(href_list["occ"]))
 			else SetJob(occ = text2num(href_list["occ"]), job = href_list["job"])
 		else if(findtext(href, "rname"))
-			var/t1 = input("Please select a name:", "Character Generation") as text
-			if(!start && t1) rname = t1
+			var/t1 = href_list["rname"]
+			if(t1 == "input") t1 = input("Please select a name:", "Character Generation") as text
+			if(!start && t1)
+				if(length(t1) >= 26)
+					t1 = copytext(t1, 1, 26)
+				t1 = dd_replacetext(t1, ">", "'")
+				rname = t1
 		else if(findtext(href, "age"))
-			var/t1 = input("Please select type in age: 20-45", "Character Generation") as num
+			var/t1 = href_list["age"]
+			if(t1 == "input") t1 = input("Please select type in age: 20-45", "Character Generation") as num
 			if(!start && t1) age = max(min(round(text2num(t1)), 45), 20)
 		else if(findtext(href, "b_type"))
-			var/t1 = input("Please select a blood type:", "Character Generation") as null|anything in list("A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-")
+			var/t1 = href_list["b_type"]
+			if(t1 == "input") t1 = input("Please select a blood type:", "Character Generation") as null|anything in list("A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-")
 			if(!start && t1) b_type = t1
 		else if(findtext(href, "nr_hair"))
-			var/t1 = input("Please select red hair component: 1-255", "Character Generation") as text
+			var/t1 = href_list["nr_hair"]
+			if(t1 == "input") t1 = input("Please select red hair component: 1-255", "Character Generation") as text
 			if(!start && t1) nr_hair = max(min(round(text2num(t1)), 255), 1)
 		else if(findtext(href, "ng_hair"))
-			var/t1 = input("Please select green hair component: 1-255", "Character Generation") as text
+			var/t1 = href_list["ng_hair"]
+			if(t1 == "input") t1 = input("Please select green hair component: 1-255", "Character Generation") as text
 			if(!start && t1) ng_hair = max(min(round(text2num(t1)), 255), 1)
 		else if(findtext(href, "nb_hair"))
-			var/t1 = input("Please select blue hair component: 1-255", "Character Generation") as text
+			var/t1 = href_list["nb_hair"]
+			if(t1 == "input") t1 = input("Please select blue hair component: 1-255", "Character Generation") as text
 			if(!start && t1) nb_hair = max(min(round(text2num(t1)), 255), 1)
 		else if(findtext(href, "r_eyes"))
-			var/t1 = input("Please select red eyes component: 1-255", "Character Generation") as text
+			var/t1 = href_list["r_eyes"]
+			if(t1 == "input") t1 = input("Please select red eyes component: 1-255", "Character Generation") as text
 			if(!start && t1) r_eyes = max(min(round(text2num(t1)), 255), 1)
+		else if(findtext(href, "ns_tone"))
+			var/t1 = href_list["ns_tone"]
+			if(t1 == "input") t1 = input("Please select skin tone level: 1-220 (1=albino,35=caucasian, 150=black220='very' black)", "Character Generation") as text
+			if(!start && t1)
+				ns_tone = max(min(round(text2num(t1)), 220), 1)
+				ns_tone = -ns_tone + 35
 		else if(findtext(href, "g_eyes"))
-			var/t1 = input("Please select green eyes component: 1-255", "Character Generation") as text
+			var/t1 = href_list["g_eyes"]
+			if(t1 == "input") t1 = input("Please select green eyes component: 1-255", "Character Generation") as text
 			if(!start && t1) g_eyes = max(min(round(text2num(t1)), 255), 1)
 		else if(findtext(href, "b_eyes"))
-			var/t1 = input("Please select blue eyes component: 1-255", "Character Generation") as text
+			var/t1 = href_list["b_eyes"]
+			if(t1 == "input") t1 = input("Please select blue eyes component: 1-255", "Character Generation") as text
 			if(!start && t1) b_eyes = max(min(round(text2num(t1)), 255), 1)
 		else if(findtext(href, "h_style"))
-			var/t1 = input("Please select hair style", "Character Generation") as null|anything in list("Cut Hair", "Short Hair (M)", "Long Hair (F)", "Bald")
+			var/t1 = href_list["h_style"]
+			if(t1 == "input") t1 = input("Please select hair style", "Character Generation") as null|anything in list("Cut Hair", "Short Hair (M)", "Long Hair (F)", "Bald")
 			if(!start && t1)
 				h_style = t1
 				switch(t1)
@@ -5079,6 +5181,7 @@ var/dna_ident = 1
 			F["nr_hair"] << nr_hair
 			F["ng_hair"] << ng_hair
 			F["nb_hair"] << nb_hair
+			F["ns_tone"] << ns_tone
 			F["h_style"] << h_style
 			F["h_style_r"] << h_style_r
 			F["r_eyes"] << r_eyes
@@ -5108,6 +5211,7 @@ var/dna_ident = 1
 				F["nr_hair"] >> nr_hair
 				F["ng_hair"] >> ng_hair
 				F["nb_hair"] >> nb_hair
+				F["ns_tone"] >> ns_tone
 				F["h_style"] >> h_style
 				F["h_style_r"] >> h_style_r
 				F["r_eyes"] >> r_eyes
@@ -5127,7 +5231,7 @@ var/dna_ident = 1
 		machine = null
 		src << browse(null, t1)
 	if(href_list["item"] && (!usr.stat && (usr.canmove && (!usr.restrained() && get_dist(src, usr) <= 1))))
-		var/obj/equip_e/human/O = new /obj/equip_e/human()
+		var/O = new /obj/equip_e/human()
 		O:source = usr
 		O:target = src
 		O:item = usr.equipped()
@@ -5194,7 +5298,7 @@ var/dna_ident = 1
 			if("internal")
 				if(!(istype(target:wear_mask, /obj/item/weapon/clothing/mask) && (istype(target:back, /obj/item/weapon/tank) && !target:internal)) && !target:internal) del(src)
 	if(item)
-		for(var/mob/O in view(src.target))
+		for(var/mob/O in viewers(src.target))
 			if(O:client && !O:blinded)
 				O:show_message("\red<B>[source] is trying to put a [item] on [target]</B>", 1)
 	else
@@ -5211,7 +5315,7 @@ var/dna_ident = 1
 			if("internal")
 				if(target:internal) message = "\red<B>[source] is trying to remove [target]'s internals</B>"
 				else message = "\red<B>[source] is trying to set on [target]'s internals.</B>"
-		for(var/mob/M in view(target))
+		for(var/mob/M in viewers(target))
 			M:show_message(message, 1)
 	spawn(30) done()
 /obj/equip_e/monkey/done()
@@ -5309,7 +5413,7 @@ var/dna_ident = 1
 				else if(istype(target:back, /obj/item/weapon/tank))
 					target:internal = target:back
 					target:internal:add_fingerprint(source)
-					for(var/mob/M in view(target, 1))
+					for(var/mob/M in viewers(target, 1))
 						if(M:client && !M:blinded)
 							M:show_message("[target] is now running on internals.", 1)
 	source:UpdateClothing()
@@ -5348,13 +5452,13 @@ var/dna_ident = 1
 				if(!(istype(target:wear_mask, /obj/item/weapon/clothing/mask) && (istype(target:back, /obj/item/weapon/tank) && !target:internal)) && !target:internal) del(src)
 	var/L = list("syringe", "pill")
 	if(item && !L:Find(place))
-		for(var/mob/O in view(target))
+		for(var/mob/O in viewers(target))
 			O:show_message("\red<B>[source] is trying to put a [item] on [target]</B>", 1)
 	else if(place == "syringe")
-		for(var/mob/O in view(src.target))
+		for(var/mob/O in viewers(src.target))
 			O:show_message("\red<B>[source] is trying to inject [target]!</B>", 1)
 	else if(place == "pill")
-		for(var/mob/O in view(src.target))
+		for(var/mob/O in viewers(src.target))
 			O:show_message("\red<B>[source] is trying to force [target] to swallow [item]!</B>", 1)
 	else
 		var/message
@@ -5397,7 +5501,7 @@ var/dna_ident = 1
 			if("internal")
 				if(target:internal) message = "\red<B>[source] is trying to remove [target]'s internals</B>"
 				else message = "\red<B>[source] is trying to set on [target]'s internals.</B>"
-		for(var/mob/M in view(target))
+		for(var/mob/M in viewers(target))
 			M:show_message(message, 1)
 	spawn(30) done()
 /obj/equip_e/human/done()
@@ -5683,7 +5787,7 @@ var/dna_ident = 1
 					target:oxyloss -= suff
 					target:health = 100 - target:oxyloss - target:toxloss - target:fireloss - target:bruteloss
 				target:rejuv += 10
-				for(var/mob/O in view(source))
+				for(var/mob/O in viewers(source))
 					O:show_message("\red[source] performs CPR on [target]!", 1)
 				source << "\red Repeat every 7 seconds AT LEAST."
 		if("syringe")
@@ -5693,17 +5797,17 @@ var/dna_ident = 1
 			if(S:s_time >= world.time + 30) del(src)
 			S:s_time = world.time
 			var/obj/a = S:inject(target)
-			for(var/mob/O in view(source))
+			for(var/mob/O in viewers(source))
 				O:show_message("\red[source] injects [target] with the syringe!", 1)
 			source << "\red You inject [a] units into [target]. The syringe contains [S:chem:volume()] units."
 		if("pill")
-			var/obj/item/weapon/S = item
+			var/S = item
 			if(!istype(S, /obj/item/weapon/m_pill)) del(src)
 			if(S:s_time >= world.time + 30) del(src)
 			S:s_time = world.time
 			var/a = S:name
 			S:ingest(target)
-			for(var/mob/O in view(source))
+			for(var/mob/O in viewers(source))
 				O:show_message("\red[source] forces [target] to swallow [a]!", 1)
 		if("pockets")
 			if(target:l_store)
@@ -5733,7 +5837,7 @@ var/dna_ident = 1
 				if(!istype(target:wear_mask, /obj/item/weapon/clothing/mask)) return
 				else if(istype(target:back, /obj/item/weapon/tank))
 					target:internal = target:back
-					for(var/mob/M in view(target, 1))
+					for(var/mob/M in viewers(target, 1))
 						M:show_message("[target] is now running on internals.", 1)
 					target:internal:add_fingerprint(source)
 	source:UpdateClothing()

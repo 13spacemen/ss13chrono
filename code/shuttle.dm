@@ -211,7 +211,7 @@
 				del(T)
 		prison_entered = null
 	else if(!prison_entered)
-		if(!ticker:shuttle_entered)
+		if(ticker:shuttle_location != 1)
 			var/A = locate(/area/shuttle_prison)
 			for(var/turf/T as turf in A)
 				if(T:z == 12)
@@ -237,7 +237,7 @@
 			return
 /obj/machinery/computer/prison_shuttle/verb/restabalize()
 	set src in oview(1)
-	view() << "\red<B>Restabalizing prison shuttle atmosphere!</B>"
+	viewers() << "\red<B>Restabalizing prison shuttle atmosphere!</B>"
 	var/A = locate(/area/shuttle_prison)
 	for(var/obj/move/T in A)
 		T:firelevel = 0
@@ -265,7 +265,7 @@
 		T:heat = 9.8892006e8
 		T:oheat = 9.8892006e8
 		T:theat = 9.8892006e8
-	view() << "\red<B>Prison shuttle Restabalized!</B>"
+	viewers() << "\red<B>Prison shuttle Restabalized!</B>"
 	add_fingerprint(usr)
 
 /obj/machinery/computer/shuttle
@@ -323,16 +323,15 @@
 	add_fingerprint(usr)
 /obj/machinery/computer/shuttle/verb/hijack()
 	set src in oview(1)
-	if(!ticker || ticker:shuttle_entered)
+	if(!ticker || ticker:shuttle_location != 10)
 		return
 	if(usr != ticker:killer) return
 	world << "\blue<B>Alert: The shuttle is has been hijacked prematurely by the traitor!</B>"
-	ticker:timing = 1
-	ticker:timeleft = 10
-	ticker:shuttle_entered = 1
+	ticker:timing = 0
+	ticker:check_win()
 	add_fingerprint(usr)
 /obj/machinery/computer/shuttle/attackby(obj/W, mob/user)
-	if(!istype(W, /obj/item/weapon/card/id) || (!ticker || (!ticker:shuttle_entered || !user)))
+	if(!istype(W, /obj/item/weapon/card/id) || (!ticker || (ticker:shuttle_location == 10 || !user)))
 		return
 	if(W:access_level < 1)
 		user << "The access level ([W:access_level]) of [W:registered] card is not high enough. (It must be at least level 1.)"

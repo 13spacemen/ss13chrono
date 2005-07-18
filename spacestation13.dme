@@ -5,10 +5,6 @@
 #define FILE_DIR "a_html"
 #define FILE_DIR "algorithm"
 #define FILE_DIR "code"
-#define FILE_DIR "dir1"
-#define FILE_DIR "dir2"
-#define FILE_DIR "dir3"
-#define FILE_DIR "dir4"
 #define FILE_DIR "rsc"
 // END_FILE_DIR
 // BEGIN_PREFERENCES
@@ -17,11 +13,10 @@
 // BEGIN_INCLUDE
 #include "Test.dm"
 #include "TextHandling.dm"
-#include "cellautomata.dmp"
+#include "spacestation13.dmp"
 #include "a_html\colour2html.dm"
 #include "a_html\hexadecimal.dm"
 #include "a_html\inverthtml.dm"
-#include "a_html\photoshot.dm"
 #include "algorithm\ss13_algorithm2.dm"
 #include "code\aaaDefines.dm"
 #include "code\airtunnel.dm"

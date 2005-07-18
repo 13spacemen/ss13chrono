@@ -93,18 +93,24 @@
 	if(!com) return
 	target = com:locked
 	if(!com:locked)
-		for(var/mob/O in oview(src))
+		for(var/mob/O in hearers(src))
 			O:show_message("\red Failure: Cannot authenticate locked on coordinates. Please reinstantiat coordinate matrix.", 1, "\red Error!", 2)
 		return
 	var/obj/effects/sparks/O = new /obj/effects/sparks(target)
 	O:dir = pick(1, 2, 4, 8)
 	spawn(0) O:Life()
 	if(istype(M, /atom/movable))
-		var/tx = target:x + rand(-2, 2)
-		var/ty = target:y + rand(-2, 2)
-		M:loc = locate(tx, ty, target:z)
+		if(rand(1, 1000) == 7)
+			M << "\red You see a fainting blue light."
+			M:loc = null
+		else
+			var/tx = target:x + rand(-2, 2)
+			var/ty = target:y + rand(-2, 2)
+			tx = max(min(tx, world.maxx), 1)
+			ty = max(min(ty, world.maxy), 1)
+			M:loc = locate(tx, ty, target:z)
 	else
-		for(var/mob/B in oview(src))
+		for(var/mob/B in hearers(src))
 			B:show_message("\blue Test fire completed.", 2)
 /obj/machinery/teleport/station
 	icon_state = "controller"
@@ -114,7 +120,7 @@
 	var/com = locate(/obj/machinery/teleport/hub) in locate(l:x + 1, l:y, l:z)
 	if(com)
 		com:icon_state = "tele1"
-		for(var/mob/O in oview(src))
+		for(var/mob/O in hearers(src))
 			O:show_message("\blue Teleporter engaged!", 2)
 	add_fingerprint(usr)
 /obj/machinery/teleport/station/verb/disengage()
@@ -123,7 +129,7 @@
 	var/com = locate(/obj/machinery/teleport/hub) in locate(l:x + 1, l:y, l:z)
 	if(com)
 		com:icon_state = "tele0"
-		for(var/mob/O in oview(src))
+		for(var/mob/O in hearers(src))
 			O:show_message("\blue Teleporter disengaged!", 2)
 	add_fingerprint(usr)
 /obj/machinery/teleport/station/verb/testfire()
@@ -131,10 +137,11 @@
 	var/turf/l = loc
 	var/obj/machinery/teleport/hub/com = locate(/obj/machinery/teleport/hub) in locate(l:x + 1, l:y, l:z)
 	if(com)
-		for(var/mob/O in oview(src))
+		for(var/mob/O in hearers(src))
 			O:show_message("\blue Test firing!", 2)
 		com:teleport()
 	add_fingerprint(usr)
+
 
 
 /obj/machinery/computer/teleporter
@@ -142,7 +149,6 @@
 	var/locked
 	icon = 'stationobjs.dmi'
 	var/id
-	density = 1
 /obj/machinery/computer/teleporter/New()
 	id = "[rand(1000, 9999)]"
 	..()
@@ -180,7 +186,7 @@
 			R = L["[pick(L)]"]
 			locked = find_loc(R)
 		else locked = null
-	for(var/mob/O in oview(src))
+	for(var/mob/O in hearers(src))
 		O:show_message("\blue Locked In", 2)
 	add_fingerprint(usr)
 /obj/machinery/computer/teleporter/verb/set_id(t as text)
@@ -211,10 +217,10 @@
 				for(var/x in verbs)
 					verbs -= x
 				icon_state = "broken"
+
 /obj/machinery/computer/data
 	icon_state = "computer"
 	icon = 'weap_sat.dmi'
-	density = 1
 /obj/machinery/computer/data/weapon/log/New()
 	..()
 	topics["Super-heater"] = "This turns a can of semi-liquid plasma into a super-heated ball of plasma."

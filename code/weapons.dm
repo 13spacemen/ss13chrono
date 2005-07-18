@@ -59,6 +59,191 @@
 	if(A && (A:density && !istype(A, /obj/beam)))
 		for(var/obj/beam/i_beam/I in src)
 			spawn(0) if(I) I:hit()
+
+
+
+
+
+
+/obj/machinery/nuclearbomb
+	name = "Nuclear Fission Explosive"
+	desc = "Uh oh."
+	icon_state = "nuclearbomb0"
+	var/extended = 0
+	var/timeleft = 60
+	var/timing = 0
+	var/r_code = "ADMIN"
+	var/code = ""
+	var/yes_code = 0
+	var/safety = 1
+	icon = 'stationobjs.dmi'
+	density = 1
+	flags = 320
+	var/auth
+/obj/machinery/nuclearbomb/New()
+	if(nuke_code)
+		r_code = "[nuke_code]"
+	..()
+/obj/machinery/nuclearbomb/process()
+	if(timing)
+		timeleft--
+		if(timeleft <= 0) explode()
+		for(var/mob/M in viewers(1, src))
+			if(M:client && M:machine == src) attack_hand(M)
+/obj/machinery/nuclearbomb/attack_paw(mob/user)
+	return attack_hand(user)
+/obj/machinery/nuclearbomb/attack_hand(mob/user)
+	if(extended)
+		user:machine = src
+		var/dat = {"<TT><B>Nuclear Fission Explosive</B><BR>
+Auth. Disk: <A href='?src=\ref[src];auth=1'>[auth ? "++++++++++" : "----------"]</A><HR>"}
+		if(auth)
+			if(yes_code)
+				dat += {"
+<B>Status</B>: [timing ? "Func/Set" : "Functional"]-[safety ? "Safe" : "Engaged"]<BR>
+<B>Timer</B>: [timeleft]<BR>
+<BR>
+Timer: [timing ? "On" : "Off"] <A href='?src=\ref[src];timer=1'>Toggle</A><BR>
+Time: <A href='?src=\ref[src];time=-10'>-</A> <A href='?src=\ref[src];time=-1'>-</A> [timeleft] <A href='?src=\ref[src];time=1'>+</A> <A href='?src=\ref[src];time=10'>+</A><BR>
+<BR>
+Safety: [safety ? "On" : "Off"] <A href='?src=\ref[src];safety=1'>Toggle</A><BR>
+Anchor: [anchored ? "Engaged" : "Off"] <A href='?src=\ref[src];anchor=1'>Toggle</A><BR>
+"}
+			else
+				dat += {"
+<B>Status</B>: Auth. S2-[safety ? "Safe" : "Engaged"]<BR>
+<B>Timer</B>: [timeleft]<BR>
+<BR>
+Timer: [timing ? "On" : "Off"] Toggle<BR>
+Time: - - [timeleft] + +<BR>
+<BR>
+[safety ? "On" : "Off"] Safety: Toggle<BR>
+Anchor: [anchored ? "Engaged" : "Off"] Toggle<BR>
+"}
+		else if(timing)
+			dat += {"
+<B>Status</B>: Set-[safety ? "Safe" : "Engaged"]<BR>
+<B>Timer</B>: [timeleft]<BR>
+<BR>
+Timer: [timing ? "On" : "Off"] Toggle<BR>
+Time: - - [timeleft] + +<BR>
+<BR>
+Safety: [safety ? "On" : "Off"] Toggle<BR>
+Anchor: [anchored ? "Engaged" : "Off"] Toggle<BR>
+"}
+		else
+			dat += {"
+<B>Status</B>: Auth. S1-[safety ? "Safe" : "Engaged"]<BR>
+<B>Timer</B>: [timeleft]<BR>
+<BR>
+Timer: [timing ? "On" : "Off"] Toggle<BR>
+Time: - - [timeleft] + +<BR>
+<BR>
+Safety: [safety ? "On" : "Off"] Toggle<BR>
+Anchor: [anchored ? "Engaged" : "Off"] Toggle<BR>
+"}
+		var/message = "AUTH"
+		if(auth)
+			message = "[code]"
+			if(yes_code)
+				message = "*****"
+		dat += {"<HR>
+>[message]<BR>
+<A href='?src=\ref[src];type=1'>1</A>-<A href='?src=\ref[src];type=2'>2</A>-<A href='?src=\ref[src];type=3'>3</A><BR>
+<A href='?src=\ref[src];type=4'>4</A>-<A href='?src=\ref[src];type=5'>5</A>-<A href='?src=\ref[src];type=6'>6</A><BR>
+<A href='?src=\ref[src];type=7'>7</A>-<A href='?src=\ref[src];type=8'>8</A>-<A href='?src=\ref[src];type=9'>9</A><BR>
+<A href='?src=\ref[src];type=R'>R</A>-<A href='?src=\ref[src];type=0'>0</A>-<A href='?src=\ref[src];type=E'>E</A><BR>
+</TT>"}
+		user << browse(dat, "window=nuclearbomb;size=300x400")
+	else
+		anchored = 1
+		flick("nuclearbombc", src)
+		icon_state = "nuclearbomb1"
+		extended = 1
+/obj/machinery/nuclearbomb/Topic(href, href_list)
+	if(usr.stat) return
+	if(!istype(usr, /mob/human) && (!ticker || ticker && ticker:mode != "monkey"))
+		usr << "\red You don't have the dexterity to do this!"
+		return
+	if(usr.contents:Find(src) || get_dist(src, usr) <= 1 && istype(loc, /turf))
+		usr.machine = src
+		if(href_list["auth"])
+			if(auth)
+				auth:loc = loc
+				yes_code = 0
+				auth = null
+			else
+				var/I = usr.equipped()
+				if(istype(I, /obj/item/weapon/disk/nuclear))
+					usr.drop_item()
+					I:loc = src
+					auth = I
+		if(auth)
+			if(href_list["type"])
+				if(href_list["type"] == "E")
+					if(code == r_code)
+						yes_code = 1
+						code = null
+					else
+						code = "ERROR"
+				else if(href_list["type"] == "R")
+					yes_code = 0
+					code = null
+				else
+					code += "[href_list["type"]]"
+					if(length(code) > 5)
+						code = "ERROR"
+			if(yes_code)
+				if(href_list["time"])
+					var/time = text2num(href_list["time"])
+					timeleft += time
+					timeleft = min(max(round(timeleft), 5), 600)
+				if(href_list["timer"])
+					if(timing == -1) return
+					timing = !timing
+					if(timing)
+						icon_state = "nuclearbomb2"
+					else
+						icon_state = "nuclearbomb1"
+				if(href_list["safety"])
+					safety = !safety
+				if(href_list["anchor"])
+					anchored = !anchored
+		add_fingerprint(usr)
+		for(var/mob/M in viewers(1, src))
+			if(M:client && M:machine == src) attack_hand(M)
+	else
+		usr << browse(null, "window=nuclearbomb")
+		return
+/obj/machinery/nuclearbomb/ex_act()
+	if(timing == -1) return
+	else return ..()
+/obj/machinery/nuclearbomb/proc/explode()
+	if(safety)
+		timing = 0
+		return
+	timing = -1
+	yes_code = 0
+	icon_state = "nuclearbomb3"
+	sleep(20)
+	var/T = loc
+	while(!istype(T, /turf)) T = T:loc
+	var/min = 50
+	var/med = 250
+	var/max = 500
+
+	var/sw = locate(1, 1, T:z)
+	var/ne = locate(world.maxx, world.maxy, T:z)
+	for(var/U as turf in block(sw, ne))
+		var/zone = 4
+		if(U:y <= T:y + max && (U:y >= T:y - max && (U:x <= T:x + max && U:x >= T:x - max))) zone = 3
+		if(U:y <= T:y + med && (U:y >= T:y - med && (U:x <= T:x + med && U:x >= T:x - med))) zone = 2
+		if(U:y <= T:y + min && (U:y >= T:y - min && (U:x <= T:x + min && U:x >= T:x - min))) zone = 1
+		for(var/atom/A in U)
+			A:ex_act(zone)
+		U:ex_act(zone)
+	ticker:nuclear(z)
+	del(src)
 /obj/bullet
 	icon_state = "bullet"
 	var/yo
@@ -91,6 +276,7 @@
 	anchored = 1
 	flags = 2
 	var/current
+	var/life = 50
 /obj/beam/a_laser/Bump(A as mob|obj|turf|area)
 	spawn(0)
 		A:las_act(null, src)
@@ -100,7 +286,9 @@
 		current = locate(min(max(x + xo, 1), world.maxx), min(max(y + yo, 1), world.maxy), z)
 	if(x == 1 || (x == world.maxx || (y == 1 || y == world.maxy))) del(src)
 	step_towards(src, current)
-	spawn(2) process()
+	life--
+	if(life <= 0) del(src)
+	spawn(1) process()
 /obj/beam/a_laser/s_laser
 	icon_state = "spark"
 /obj/beam/a_laser/s_laser/Bump(A as mob|obj|turf|area)
@@ -166,7 +354,7 @@
 	spawn(10) process()
 
 
-
+/obj/item/weapon/disk
 /obj/item/weapon/infra_sensor
 	icon_state = "infra_sensor"
 	name = "Infrared Sensor"
@@ -210,13 +398,13 @@
 			if(istype(loc, /mob))
 				attack_self(loc)
 			else
-				for(var/mob/M in view(1, src))
+				for(var/mob/M in viewers(1, src))
 					if(M:client) attack_self(M)
 		else
 			if(istype(master:loc, /mob))
 				attack_self(master:loc)
 			else
-				for(var/mob/M in view(1, master))
+				for(var/mob/M in viewers(1, master))
 					if(M:client) attack_self(M)
 		add_fingerprint(usr)
 	else
@@ -237,7 +425,7 @@
 		if(master)
 			spawn(0) master:r_signal(1, src)
 		else
-			for(var/mob/O in view())
+			for(var/mob/O in hearers())
 				O:show_message("\icon[src] *beep* *beep*", 3, "*beep* *beep*", 2)
 /obj/item/weapon/prox_sensor/HasProximity(AM as mob|obj)
 	if(istype(AM, /obj/beam)) return
@@ -295,23 +483,23 @@
 			if(istype(loc, /mob))
 				attack_self(loc)
 			else
-				for(var/mob/M in view(1, src))
+				for(var/mob/M in viewers(1, src))
 					if(M:client) attack_self(M)
 		else
 			if(istype(master:loc, /mob))
 				attack_self(master:loc)
 			else
-				for(var/mob/M in view(1, master))
+				for(var/mob/M in viewers(1, master))
 					if(M:client) attack_self(M)
 	else
 		usr << browse(null, "window=prox")
 		return
 
-
-
-
-
-
+/obj/item/weapon/disk/nuclear
+	icon_state = "nucleardisk"
+	name = "Nuclear Authentication Disk"
+	s_istate = "card-id"
+	w_class = 1
 /obj/item/weapon/prox_sensor/attack_paw(mob/user)
 	return attack_hand(user)
 /obj/item/weapon/prox_sensor/Move()
@@ -330,7 +518,7 @@
 	if(master)
 		spawn(0) master:r_signal(1, src)
 	else
-		for(var/mob/O in view())
+		for(var/mob/O in hearers())
 			O:show_message("\icon[src] *beep* *beep*", 3, "*beep* *beep*", 2)
 /obj/item/weapon/infra/attackby(obj/S, mob/user)
 	if(!istype(S, /obj/item/weapon/radio/signaler) || !S:b_stat) return
@@ -404,13 +592,13 @@
 			if(istype(loc, /mob))
 				attack_self(loc)
 			else
-				for(var/mob/M in view(1, src))
+				for(var/mob/M in viewers(1, src))
 					if(M:client) attack_self(M)
 		else
 			if(istype(master:loc, /mob))
 				attack_self(master:loc)
 			else
-				for(var/mob/M in view(1, master))
+				for(var/mob/M in viewers(1, master))
 					if(M:client) attack_self(M)
 	else
 		usr << browse(null, "window=infra")
@@ -445,7 +633,7 @@
 	if(master)
 		spawn(0) master:r_signal(1, src)
 	else
-		for(var/mob/O in view())
+		for(var/mob/O in hearers())
 			O:show_message("\icon[src] *beep* *beep*", 3, "*beep* *beep*", 2)
 /obj/item/weapon/timer/attackby(obj/S, mob/user)
 	if(!istype(S, /obj/item/weapon/radio/signaler) || !S:b_stat) return
@@ -490,13 +678,13 @@
 			if(istype(loc, /mob))
 				attack_self(loc)
 			else
-				for(var/mob/M in view(1, src))
+				for(var/mob/M in viewers(1, src))
 					if(M:client) attack_self(M)
 		else
 			if(istype(master:loc, /mob))
 				attack_self(master:loc)
 			else
-				for(var/mob/M in view(1, master))
+				for(var/mob/M in viewers(1, master))
 					if(M:client) attack_self(M)
 	spawn(10) process()
 /obj/item/weapon/timer/attack_self(mob/user)
@@ -524,13 +712,13 @@
 			if(istype(loc, /mob))
 				attack_self(loc)
 			else
-				for(var/mob/M in view(1, src))
+				for(var/mob/M in viewers(1, src))
 					if(M:client) attack_self(M)
 		else
 			if(istype(master:loc, /mob))
 				attack_self(master:loc)
 			else
-				for(var/mob/M in view(1, master))
+				for(var/mob/M in viewers(1, master))
 					if(M:client) attack_self(M)
 		add_fingerprint(usr)
 	else
@@ -708,8 +896,8 @@
 		part1:s_signal(1)
 /obj/item/weapon/assembly/rad_infra/verb/rotate()
 	set src in usr
-	src.dir = turn(src.dir, 90)
-	part2:dir = src.dir
+	dir = turn(dir, 90)
+	part2:dir = dir
 	add_fingerprint(usr)
 /obj/item/weapon/assembly/rad_infra/Move()
 	var/t = src.dir
@@ -762,7 +950,7 @@
 	part1:attack_self(user, status)
 	add_fingerprint(user)
 /obj/item/weapon/assembly/prox_ignite/r_signal()
-	for(var/mob/O in view(1, loc))
+	for(var/mob/O in hearers(1, loc))
 		O:show_message("\icon[src] *beep* *beep*", 3, "*beep* *beep*", 2)
 	part2:ignite()
 /obj/item/weapon/assembly/prox_ignite/flags = 322
@@ -800,7 +988,7 @@
 	part1:attack_self(user, status)
 	add_fingerprint(user)
 /obj/item/weapon/assembly/rad_ignite/r_signal()
-	for(var/mob/O in view(1, loc))
+	for(var/mob/O in hearers(1, loc))
 		O:show_message("\icon[src] *beep* *beep*", 3, "*beep* *beep*", 2)
 	part2:ignite()
 /obj/item/weapon/assembly/m_i_ptank
@@ -868,7 +1056,7 @@
 	part1:attack_self(user, 1)
 	add_fingerprint(user)
 /obj/item/weapon/assembly/m_i_ptank/r_signal()
-	for(var/mob/O in view(1))
+	for(var/mob/O in hearers(1))
 		O:show_message("\icon[src] *beep* *beep*", 3, "*beep* *beep*", 2)
 	if(status && prob(90)) part3:ignite()
 /obj/item/weapon/assembly/m_i_ptank
@@ -929,7 +1117,7 @@
 	if(part1) part1:attack_self(user, 1)
 	add_fingerprint(user)
 /obj/item/weapon/assembly/r_i_ptank/r_signal()
-	for(var/mob/O in view(1))
+	for(var/mob/O in hearers(1))
 		O:show_message("\icon[src] *beep* *beep*", 3, "*beep* *beep*", 2)
 	if(status && prob(90)) part3:ignite()
 

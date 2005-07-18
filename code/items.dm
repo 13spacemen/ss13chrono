@@ -1,7 +1,4 @@
-/proc/Shuffle(L)
-	if(!L) return
-	for(var/i = L:len, i > 0, i--)
-		L:Swap(i, rand(1, i))
+
 /obj/manifest
 	icon_state = "x"
 	icon = 'screen1.dmi'
@@ -149,10 +146,10 @@
 	else if(istype(W, /obj/item/weapon/weldingtool))
 		var/T = W
 		if(T:welding && T:weldfuel > 0)
-			view(user) << "[user] burns the paper with the welding tool!"
+			viewers(user) << "[user] burns the paper with the welding tool!"
 			spawn(0) burn(1800000)
 	else if(istype(W, /obj/item/weapon/igniter))
-		view(user) << "[user] burns the paper with the igniter!"
+		viewers(user) << "[user] burns the paper with the igniter!"
 		spawn(0) burn(1800000)
 	update()
 /obj/item/weapon/paper_bin/burn(fi_amount)
@@ -164,7 +161,12 @@
 	update()
 /obj/item/weapon/paper_bin/MouseDrop(mob/user)
 	if(user == usr && (!usr.restrained() && (!usr.stat && (usr.contents:Find(src) || get_dist(src, usr) <= 1))))
-		spawn(0) attack_hand(usr, usr.hand, 1)
+		if(usr.hand)
+			if(!usr.l_hand)
+				spawn(0) attack_hand(usr, 1, 1)
+		else
+			if(!usr.r_hand)
+				spawn(0) attack_hand(usr, 0, 1)
 /obj/item/weapon/paper_bin/attack_paw(mob/user)
 	return attack_hand(user)
 /obj/item/weapon/paper_bin/attack_hand(mob/user, unused, flag)
@@ -213,7 +215,7 @@
 			if(prob(50)) del(src)
 		if(3)
 			if(prob(25))
-				icon_state = "Table2broken"
+
 				density = 0
 
 
@@ -222,7 +224,7 @@
 		step(user, get_dir(user, src))
 		if(user:loc == loc)
 			user:layer = TURF_LAYER
-			for(var/mob/M in view(user))
+			for(var/mob/M in viewers(user))
 				if(!M:blinded)
 					M << "The monkey hides under the table!"
 /obj/table/CheckPass(O as mob|obj, turf/target)
@@ -248,10 +250,10 @@
 	anchored = 1
 /obj/rack
 	icon_state = "rack"
-
-
-
-
+	icon = 'Icons.dmi'
+	density = 1
+	flags = 320
+	anchored = 1
 /obj/rack/ex_act(severity)
 	switch(severity)
 		if(1)
@@ -281,11 +283,11 @@
 		return
 	user:drop_item()
 	if(W:loc != loc) step(W, get_dir(W, src))
-/obj/rack
-
-	icon = 'Icons.dmi'
-	density = 1
-	flags = 320
+/obj/machinery/hologram_proj
+	icon_state = "hologram0"
+	name = "Hologram Projector"
+	var/mob/projection = null
+	icon = 'stationobjs.dmi'
 	anchored = 1
 /obj/rack/meteorhit(obj/O)
 	if(O:icon_state == "flaming")
@@ -326,11 +328,11 @@
 /atom/movable/layer = 3
 /atom/proc/attackby(obj/W, mob/user)
 	if(istype(W, /obj/item/weapon/f_print_scanner))
-		for(var/mob/O in view(src))
+		for(var/mob/O in viewers(src))
 			if(O:client && !O:blinded)
 				O << "\red[src] has been scanned by [user] with the [W]"
 	else if(!istype(W, /obj/item/weapon/grab))
-		for(var/mob/O in view(src))
+		for(var/mob/O in viewers(src))
 			if(O:client && !O:blinded)
 				O << "\red<B>[src] has been hit by [user] with [W]</B>"
 
@@ -343,6 +345,12 @@
 	if(!usr.canmove || usr.stat != 0) return
 	if(!usr.contents:Find(src) && ((!isturf(src) && (!isturf(loc) && (loc && !isturf(loc:loc))) || !isturf(usr.loc)) && (loc != usr.loc && (!istype(src, /obj/screen) && !usr.contents:Find(loc))))) return
 	var/t5 = get_dist(src, usr) <= 1 || loc == usr
+	if(istype(src, /obj/item/weapon/organ) && usr.contents:Find(src))
+		var/H = usr
+		if(istype(H, /mob/human))
+			if(src == H:l_store || src == H:r_store)
+				return
+		else return
 	if((t5 || W && W:flags & 16) && !istype(src, /obj/screen))
 
 
@@ -561,9 +569,11 @@
 /obj/machinery/recharger/attack_hand(mob/user)
 	add_fingerprint(user)
 	if(charging)
+		charging:update_icon()
 		charging:loc = loc
 		charging = null
 /obj/machinery/recharger/attackby(obj/G, mob/user)
+	if(charging) return
 	if(istype(G, /obj/item/weapon/gun/energy))
 		user:drop_item()
 		G:loc = src
@@ -613,7 +623,11 @@
 				M:ex_act(2)
 			else
 				M:ex_act(1)
-		M:loc = locate(tx, ty, target:z)
+		if(rand(1, 1000) <= 10)
+			M << "\red You see a fainting blue light."
+			M:loc = null
+		else
+			M:loc = locate(tx, ty, target:z)
 
 /obj/portal
 	var/obj/target
@@ -685,7 +699,12 @@
 	return attack_hand(user)
 /obj/item/weapon/game_kit/MouseDrop(mob/user)
 	if(user == usr && (!usr.restrained() && (!usr.stat && (usr.contents:Find(src) || get_dist(src, usr) <= 1))))
-		spawn(0) attack_hand(usr, usr.hand, 1)
+		if(usr.hand)
+			if(!usr.l_hand)
+				spawn(0) attack_hand(usr, 1, 1)
+		else
+			if(!usr.r_hand)
+				spawn(0) attack_hand(usr, 0, 1)
 /obj/item/weapon/game_kit
 	var/internet = 1
 /obj/item/weapon/game_kit/proc/update()
@@ -726,31 +745,31 @@
 \ref[src];mode=hia'>[selected ? "Selected: [selected]" : "Nothing Selected"]</a> <a href='?src=\ref[src];mode=remove'>remove</a><HR><table width= 256  border= 0  height= 256  cellspacing= 0  cellpadding= 0 >"
 		for(var/counter = 1, counter <= 8, counter++)
 			dat += {"<tr>
-\t<td><a href='?src=\ref[src];s_board=1 [counter]'><img src='http://www.jozefboer.nl/ss13/cache/board_[copytext(board_stat, ((counter - 1) * 8 + 1) * 2 - 1, ((counter - 1) * 8 + 1) * 2 + 1)][(counter + 1) % 2 ? "W" : "B"].png' width= 32 height= 32 ></td>
-\t<td><a href='?src=\ref[src];s_board=2 [counter]'><img src='http://www.jozefboer.nl/ss13/cache/board_[copytext(board_stat, ((counter - 1) * 8 + 2) * 2 - 1, ((counter - 1) * 8 + 2) * 2 + 1)][(counter + 2) % 2 ? "W" : "B"].png' width= 32 height= 32 ></td>
-\t<td><a href='?src=\ref[src];s_board=3 [counter]'><img src='http://www.jozefboer.nl/ss13/cache/board_[copytext(board_stat, ((counter - 1) * 8 + 3) * 2 - 1, ((counter - 1) * 8 + 3) * 2 + 1)][(counter + 3) % 2 ? "W" : "B"].png' width= 32 height= 32 ></td>
-\t<td><a href='?src=\ref[src];s_board=4 [counter]'><img src='http://www.jozefboer.nl/ss13/cache/board_[copytext(board_stat, ((counter - 1) * 8 + 4) * 2 - 1, ((counter - 1) * 8 + 4) * 2 + 1)][(counter + 4) % 2 ? "W" : "B"].png' width= 32 height= 32 ></td>
-\t<td><a href='?src=\ref[src];s_board=5 [counter]'><img src='http://www.jozefboer.nl/ss13/cache/board_[copytext(board_stat, ((counter - 1) * 8 + 5) * 2 - 1, ((counter - 1) * 8 + 5) * 2 + 1)][(counter + 5) % 2 ? "W" : "B"].png' width= 32 height= 32 ></td>
-\t<td><a href='?src=\ref[src];s_board=6 [counter]'><img src='http://www.jozefboer.nl/ss13/cache/board_[copytext(board_stat, ((counter - 1) * 8 + 6) * 2 - 1, ((counter - 1) * 8 + 6) * 2 + 1)][(counter + 6) % 2 ? "W" : "B"].png' width= 32 height= 32 ></td>
-\t<td><a href='?src=\ref[src];s_board=7 [counter]'><img src='http://www.jozefboer.nl/ss13/cache/board_[copytext(board_stat, ((counter - 1) * 8 + 7) * 2 - 1, ((counter - 1) * 8 + 7) * 2 + 1)][(counter + 7) % 2 ? "W" : "B"].png' width= 32 height= 32 ></td>
-\t<td><a href='?src=\ref[src];s_board=8 [counter]'><img src='http://www.jozefboer.nl/ss13/cache/board_[copytext(board_stat, ((counter - 1) * 8 + 8) * 2 - 1, ((counter - 1) * 8 + 8) * 2 + 1)][(counter + 8) % 2 ? "W" : "B"].png' width= 32 height= 32 ></td>
+\t<td><a href='?src=\ref[src];s_board=1 [counter]'><img src='http://exadv1.aretesoft.com/Game_Board_Files/board_[copytext(board_stat, ((counter - 1) * 8 + 1) * 2 - 1, ((counter - 1) * 8 + 1) * 2 + 1)][(counter + 1) % 2 ? "W" : "B"].png' width= 32 height= 32 ></td>
+\t<td><a href='?src=\ref[src];s_board=2 [counter]'><img src='http://exadv1.aretesoft.com/Game_Board_Files/board_[copytext(board_stat, ((counter - 1) * 8 + 2) * 2 - 1, ((counter - 1) * 8 + 2) * 2 + 1)][(counter + 2) % 2 ? "W" : "B"].png' width= 32 height= 32 ></td>
+\t<td><a href='?src=\ref[src];s_board=3 [counter]'><img src='http://exadv1.aretesoft.com/Game_Board_Files/board_[copytext(board_stat, ((counter - 1) * 8 + 3) * 2 - 1, ((counter - 1) * 8 + 3) * 2 + 1)][(counter + 3) % 2 ? "W" : "B"].png' width= 32 height= 32 ></td>
+\t<td><a href='?src=\ref[src];s_board=4 [counter]'><img src='http://exadv1.aretesoft.com/Game_Board_Files/board_[copytext(board_stat, ((counter - 1) * 8 + 4) * 2 - 1, ((counter - 1) * 8 + 4) * 2 + 1)][(counter + 4) % 2 ? "W" : "B"].png' width= 32 height= 32 ></td>
+\t<td><a href='?src=\ref[src];s_board=5 [counter]'><img src='http://exadv1.aretesoft.com/Game_Board_Files/board_[copytext(board_stat, ((counter - 1) * 8 + 5) * 2 - 1, ((counter - 1) * 8 + 5) * 2 + 1)][(counter + 5) % 2 ? "W" : "B"].png' width= 32 height= 32 ></td>
+\t<td><a href='?src=\ref[src];s_board=6 [counter]'><img src='http://exadv1.aretesoft.com/Game_Board_Files/board_[copytext(board_stat, ((counter - 1) * 8 + 6) * 2 - 1, ((counter - 1) * 8 + 6) * 2 + 1)][(counter + 6) % 2 ? "W" : "B"].png' width= 32 height= 32 ></td>
+\t<td><a href='?src=\ref[src];s_board=7 [counter]'><img src='http://exadv1.aretesoft.com/Game_Board_Files/board_[copytext(board_stat, ((counter - 1) * 8 + 7) * 2 - 1, ((counter - 1) * 8 + 7) * 2 + 1)][(counter + 7) % 2 ? "W" : "B"].png' width= 32 height= 32 ></td>
+\t<td><a href='?src=\ref[src];s_board=8 [counter]'><img src='http://exadv1.aretesoft.com/Game_Board_Files/board_[copytext(board_stat, ((counter - 1) * 8 + 8) * 2 - 1, ((counter - 1) * 8 + 8) * 2 + 1)][(counter + 8) % 2 ? "W" : "B"].png' width= 32 height= 32 ></td>
 \t</tr>"}
 		dat += "</table><HR><B>Chips:</B> "
-		dat += "<a href='?src=\ref[src];s_piece=CB'><img src='http://www.jozefboer.nl/ss13/cache/board_CB.png' width= 32 height= 32 ></A>"
-		dat += "<a href='?src=\ref[src];s_piece=CR'><img src='http://www.jozefboer.nl/ss13/cache/board_CR.png' width= 32 height= 32 ></A>"
+		dat += "<a href='?src=\ref[src];s_piece=CB'><img src='http://exadv1.aretesoft.com/Game_Board_Files/board_CB.png' width= 32 height= 32 ></A>"
+		dat += "<a href='?src=\ref[src];s_piece=CR'><img src='http://exadv1.aretesoft.com/Game_Board_Files/board_CR.png' width= 32 height= 32 ></A>"
 		dat += "<HR><B>Chess pieces:</B><BR>"
-		dat += "<a href='?src=\ref[src];s_piece=WP'><img src='http://www.jozefboer.nl/ss13/cache/board_WP.png'></A>"
-		dat += "<a href='?src=\ref[src];s_piece=WK'><img src='http://www.jozefboer.nl/ss13/cache/board_WK.png'></A>"
-		dat += "<a href='?src=\ref[src];s_piece=WQ'><img src='http://www.jozefboer.nl/ss13/cache/board_WQ.png'></A>"
-		dat += "<a href='?src=\ref[src];s_piece=WI'><img src='http://www.jozefboer.nl/ss13/cache/board_WI.png'></A>"
-		dat += "<a href='?src=\ref[src];s_piece=WN'><img src='http://www.jozefboer.nl/ss13/cache/board_WN.png'></A>"
-		dat += "<a href='?src=\ref[src];s_piece=WR'><img src='http://www.jozefboer.nl/ss13/cache/board_WR.png'></A><BR>"
-		dat += "<a href='?src=\ref[src];s_piece=BP'><img src='http://www.jozefboer.nl/ss13/cache/board_BP.png'></A>"
-		dat += "<a href='?src=\ref[src];s_piece=BK'><img src='http://www.jozefboer.nl/ss13/cache/board_BK.png'></A>"
-		dat += "<a href='?src=\ref[src];s_piece=BQ'><img src='http://www.jozefboer.nl/ss13/cache/board_BQ.png'></A>"
-		dat += "<a href='?src=\ref[src];s_piece=BI'><img src='http://www.jozefboer.nl/ss13/cache/board_BI.png'></A>"
-		dat += "<a href='?src=\ref[src];s_piece=BN'><img src='http://www.jozefboer.nl/ss13/cache/board_BN.png'></A>"
-		dat += "<a href='?src=\ref[src];s_piece=BR'><img src='http://www.jozefboer.nl/ss13/cache/board_BR.png'></A><HR>"
+		dat += "<a href='?src=\ref[src];s_piece=WP'><img src='http://exadv1.aretesoft.com/Game_Board_Files/board_WP.png'></A>"
+		dat += "<a href='?src=\ref[src];s_piece=WK'><img src='http://exadv1.aretesoft.com/Game_Board_Files/board_WK.png'></A>"
+		dat += "<a href='?src=\ref[src];s_piece=WQ'><img src='http://exadv1.aretesoft.com/Game_Board_Files/board_WQ.png'></A>"
+		dat += "<a href='?src=\ref[src];s_piece=WI'><img src='http://exadv1.aretesoft.com/Game_Board_Files/board_WI.png'></A>"
+		dat += "<a href='?src=\ref[src];s_piece=WN'><img src='http://exadv1.aretesoft.com/Game_Board_Files/board_WN.png'></A>"
+		dat += "<a href='?src=\ref[src];s_piece=WR'><img src='http://exadv1.aretesoft.com/Game_Board_Files/board_WR.png'></A><BR>"
+		dat += "<a href='?src=\ref[src];s_piece=BP'><img src='http://exadv1.aretesoft.com/Game_Board_Files/board_BP.png'></A>"
+		dat += "<a href='?src=\ref[src];s_piece=BK'><img src='http://exadv1.aretesoft.com/Game_Board_Files/board_BK.png'></A>"
+		dat += "<a href='?src=\ref[src];s_piece=BQ'><img src='http://exadv1.aretesoft.com/Game_Board_Files/board_BQ.png'></A>"
+		dat += "<a href='?src=\ref[src];s_piece=BI'><img src='http://exadv1.aretesoft.com/Game_Board_Files/board_BI.png'></A>"
+		dat += "<a href='?src=\ref[src];s_piece=BN'><img src='http://exadv1.aretesoft.com/Game_Board_Files/board_BN.png'></A>"
+		dat += "<a href='?src=\ref[src];s_piece=BR'><img src='http://exadv1.aretesoft.com/Game_Board_Files/board_BR.png'></A><HR>"
 		dat += "<a href='?src=\ref[src];sw_pic=1'>Using Internet for pictures</A>"
 		data = dat
 
@@ -818,7 +837,7 @@
 
 		add_fingerprint(usr)
 		update()
-		for(var/mob/M in view(1, src))
+		for(var/mob/M in viewers(1, src))
 			if(M:client && M:machine == src) attack_hand(M)
 /obj/item/weapon/ex_act(severity)
 	switch(severity)
@@ -1022,7 +1041,11 @@
 /obj/item/weapon/flashbang/proc/prime()
 	var/T = get_turf(src)
 	T:firelevel = T:poison
-	for(var/mob/M in view(T))
+	for(var/mob/M in viewers(T))
+		if(locate(/obj/item/weapon/cloaking_device) in M)
+			for(var/obj/item/weapon/cloaking_device/S in M)
+				S:active = 0
+				S:icon_state = "shield0"
 		if(get_dist(M, T) <= 2 || (loc == M:loc || loc == M))
 			flick("e_flash", M:flash)
 			M:stunned = 10
@@ -1127,7 +1150,7 @@
 						if(prob(M:eye_stat - 20 + 1))
 							M << "\red You go blind!"
 							M:sdisabilities |= 1
-		for(var/mob/O in view(user))
+		for(var/mob/O in viewers(user))
 			O:show_message("\red[user] blinds [M] with the flash!")
 	attack_self(user, 1)
 /obj/item/weapon/flash/attack_self(mob/user, flag)
@@ -1144,7 +1167,12 @@
 	shots--
 	flick("flash2", src)
 	if(!flag)
-		for(var/mob/M in oview(3))
+		for(var/mob/M in oviewers(3))
+			if(prob(50))
+				if(locate(/obj/item/weapon/cloaking_device) in M)
+					for(var/obj/item/weapon/cloaking_device/S in M)
+						S:active = 0
+						S:icon_state = "shield0"
 			if(M:client)
 				var/safety = null
 				if(istype(M, /mob/human))
@@ -1194,15 +1222,16 @@ Frequency: <A href='?src=\ref[src];freq=-1'>-</A><A href='?src=\ref[src];freq=-0
 							else
 								direct = "very weak"
 							temp += "[W:code]-[dir2text(get_dir(sr, tr))]-[direct]<BR>"
-				temp += "<B>Extranneous Signals</B><BR>"
+				temp += "<B>Extranneous Signals:</B><BR>"
 				var/L = list()
 				for(var/obj/item/weapon/implant/tracking/W in world)
 					if(W:freq == freq)
 						if(!W:implanted || !ismob(W:loc)) continue
 						else
 							var/M = W:loc
-							if(M:timeofdeath + 6000 < world.time)
-								continue
+							if(M:stat == 2)
+								if(M:timeofdeath + 6000 < world.time)
+									continue
 						var/turf/tr = get_turf(W)
 						if(tr:z == sr:z && tr)
 							var/direct = max(abs(tr:x - sr:x), abs(tr:y - sr:y))
@@ -1214,9 +1243,6 @@ Frequency: <A href='?src=\ref[src];freq=-1'>-</A><A href='?src=\ref[src];freq=-0
 								else
 									direct = "weak"
 								L += "[W:id]-[dir2text(get_dir(sr, tr))]-[direct]<BR>"
-				L = shuffle(L)
-				for(var/t in L)
-					temp += t
 				temp += "<B>You are at \[[sr:x],[sr:y],[sr:z]\]</B> in orbital coordinates.<BR><BR><A href='?src=\ref[src];refresh=1'>Refresh</A><BR>"
 			else
 				temp += "<B><FONT color='red'>Processing Error:</FONT></B> Unable to locate orbital position.<BR>"
@@ -1230,7 +1256,7 @@ Frequency: <A href='?src=\ref[src];freq=-1'>-</A><A href='?src=\ref[src];freq=-0
 		if(istype(loc, /mob))
 			attack_self(loc)
 		else
-			for(var/mob/M in view(1, src))
+			for(var/mob/M in viewers(1, src))
 				if(M:client) attack_self(M)
 
 
@@ -1253,6 +1279,99 @@ Frequency: <A href='?src=\ref[src];freq=-1'>-</A><A href='?src=\ref[src];freq=-0
 
 
 
+/obj/item/weapon/syndicate_uplink
+	var/temp
+	name = "Station Bounced Radio"
+	icon_state = "radio"
+	var/uses = 1
+	var/selfdestruct = 0
+	flags = 322
+	w_class = 2
+	s_istate = "electronic"
+	throwspeed = 20
+/obj/item/weapon/syndicate_uplink/proc/explode()
+	var/T = get_turf(loc)
+	T:firelevel = T:poison
+	T:res_vars()
+	var/sw = locate(max(T:x - 4, 1), max(T:y - 4, 1), T:z)
+	var/ne = locate(min(T:x + 4, world.maxx), min(T:y + 4, world.maxy), T:z)
+	for(var/U as turf in block(sw, ne))
+		var/zone = 4
+		if(U:y <= T:y + 2 && (U:y >= T:y - 2 && (U:x <= T:x + 2 && U:x >= T:x - 2))) zone = 3
+		for(var/atom/A in U)
+			A:ex_act(zone)
+		U:ex_act(zone)
+	del(master)
+	del(src)
+/obj/item/weapon/syndicate_uplink/attack_self(mob/user)
+	user:machine = src
+	var/dat
+	if(selfdestruct)
+		dat = "Self Destructing..."
+	else if(temp)
+		dat = "[temp]<BR><BR><A href='?src=\ref[src];temp=1'>Clear</A>"
+	else
+		dat = {"<B>Syndicate Uplink Console:</B><HR>
+Tele-Crystals left: [uses]<BR>
+<B>Request item:</B> (uses 1 tele-crystal)<BR>
+<A href='?src=\ref[src];item_emag=1'>Electromagnet Card</A><BR>
+<A href='?src=\ref[src];item_sleepypen=1'>Sleepy Pen</A><BR>
+<A href='?src=\ref[src];item_cyanide=1'>Cyanide Pill</A><BR>
+<A href='?src=\ref[src];item_cloak=1'>Cloaking Device</A><BR>
+<A href='?src=\ref[src];item_revolver=1'>Revolver</A><BR>
+<A href='?src=\ref[src];item_imp_freedom=1'>Implant- Freedom (with injector)</A><BR>
+<HR>
+<A href='?src=\ref[src];selfdestruct=1'>Self-Destruct</A>"}
+	user << browse(dat, "window=radio")
+/obj/item/weapon/syndicate_uplink/Topic(href, href_list)
+	if(usr.stat) return
+	var/H = usr
+	if(!istype(H, /mob/human)) return 1
+	if(usr.contents:Find(src) || get_dist(src, usr) <= 1 && istype(loc, /turf))
+		usr.machine = src
+		if(href_list["item_emag"])
+			if(uses > 0)
+				uses--
+				new /obj/item/weapon/card/emag(H:loc)
+		else if(href_list["item_sleepypen"])
+			if(uses > 0)
+				uses--
+				new /obj/item/weapon/pen/sleepypen(H:loc)
+		else if(href_list["item_cyanide"])
+			if(uses > 0)
+				uses--
+				new /obj/item/weapon/m_pill/cyanide(H:loc)
+		else if(href_list["item_cloak"])
+			if(uses > 0)
+				uses--
+				new /obj/item/weapon/cloaking_device(H:loc)
+		else if(href_list["item_revolver"])
+			if(uses > 0)
+				uses--
+				var/O = new /obj/item/weapon/gun/revolver(H:loc)
+				O:bullets = 7
+		else if(href_list["item_imp_freedom"])
+			if(uses > 0)
+				uses--
+				var/O = new /obj/item/weapon/implanter(H:loc)
+				O:imp = new /obj/item/weapon/implant/freedom(O)
+
+
+
+
+			temp = "The implant is triggered by chuckling and has a random amount of uses."
+		if(href_list["selfdestruct"])
+			temp = "<A href='?src=\ref[src];selfdestruct2=1'>Self-Destruct</A>"
+		if(href_list["selfdestruct2"])
+			selfdestruct = 1
+			spawn(30) explode()
+		else if(href_list["temp"])
+			temp = null
+		if(istype(loc, /mob))
+			attack_self(loc)
+		else
+			for(var/mob/M in viewers(1, src))
+				if(M:client) attack_self(M)
 /obj/item/weapon/sword
 	icon_state = "sword0"
 	force = 3
@@ -1289,6 +1408,25 @@ Frequency: <A href='?src=\ref[src];freq=-1'>-</A><A href='?src=\ref[src];freq=-0
 	active = !active
 	if(active)
 		user << "\blue The shield is now active."
+		force = 40
+		icon_state = "shield1"
+	else
+		user << "\blue The sword can now be concealed."
+		force = 3
+		icon_state = "shield0"
+	add_fingerprint(user)
+/obj/item/weapon/cloaking_device
+	flags = 322
+	icon_state = "shield0"
+	s_istate = "electronic"
+	throwforce = 5
+	throwspeed = 5
+	w_class = 2
+	var/active = 0
+/obj/item/weapon/cloaking_device/attack_self(mob/user)
+	active = !active
+	if(active)
+		user << "\blue The cloaking device is now active."
 		force = 40
 		icon_state = "shield1"
 	else
@@ -1352,7 +1490,7 @@ Frequency: <A href='?src=\ref[src];freq=-1'>-</A><A href='?src=\ref[src];freq=-0
 		user:show_message("\red*click* *click*", 2)
 		return
 	bullets--
-	for(var/mob/O in view(user))
+	for(var/mob/O in viewers(user))
 		O:show_message("\red<B>[user] fires a revolver at [target]!</B>", 1, "\red You hear a gunshot", 2)
 	var/turf/T = user:loc
 	var/turf/U = istype(target, /atom/movable) ? target:loc : target
@@ -1390,7 +1528,7 @@ Frequency: <A href='?src=\ref[src];freq=-1'>-</A><A href='?src=\ref[src];freq=-0
 		..()
 		force = 60
 		M:stat = 1
-		for(var/mob/O in view(M))
+		for(var/mob/O in viewers(M))
 			O:show_message("\red<B>[M] has been shot point-blank by [user]!</B>", 1, "\red You hear someone fall", 2)
 	else
 		if(prob(50))
@@ -1402,11 +1540,15 @@ Frequency: <A href='?src=\ref[src];freq=-1'>-</A><A href='?src=\ref[src];freq=-0
 		force = 60
 		..()
 		M:stat = 1
-		for(var/mob/O in view(M))
+		for(var/mob/O in viewers(M))
 			if(O:client && !O:blinded)
 				O:show_message("\red<B>[M] has been pistol whipped [user]!</B>", 1, "\red You hear someone fall", 2)
 /obj/item/weapon/gun/energy
 	var/charges = 10
+/obj/item/weapon/gun/energy/proc/update_icon()
+	var/ratio = charges / 10
+	ratio = round(ratio, 0.25) * 100
+	icon_state = "gun[ratio]"
 /obj/item/weapon/gun/energy/laser_gun
 	icon_state = "gun"
 	w_class = 3
@@ -1422,6 +1564,7 @@ Frequency: <A href='?src=\ref[src];freq=-1'>-</A><A href='?src=\ref[src];freq=-0
 		user:show_message("\red*click* *click*", 2)
 		return
 	charges--
+	update_icon()
 	var/turf/T = user:loc
 	var/turf/U = istype(target, /atom/movable) ? target:loc : target
 	if(!U || !T) return
@@ -1456,7 +1599,7 @@ Frequency: <A href='?src=\ref[src];freq=-1'>-</A><A href='?src=\ref[src];freq=-0
 			if(M:weakened < time)
 				M:weakened = time
 		M:stat = 1
-		for(var/mob/O in view(M))
+		for(var/mob/O in viewers(M))
 			O:show_message("\red<B>[M] has been knocked unconscious!</B>", 1, "\red You hear someone fall", 2)
 		M:show_message("\red<B>This was a [time * 100 / 120]% hit. Roleplay it! (personality/memory change if the hit was severe enough)</B>")
 /obj/item/weapon/gun/energy/taser_gun
@@ -1465,6 +1608,10 @@ Frequency: <A href='?src=\ref[src];freq=-1'>-</A><A href='?src=\ref[src];freq=-0
 	s_istate = "gun"
 	force = 10
 	throwspeed = 10
+/obj/item/weapon/gun/energy/taser_gun/update_icon()
+	var/ratio = charges / 10
+	ratio = round(ratio, 0.25) * 100
+	icon_state = "t_gun[ratio]"
 /obj/item/weapon/gun/energy/taser_gun/afterattack(target as mob|obj|turf|area, mob/user, flag)
 	if(flag) return
 	if(!istype(user, /mob/human) && (!ticker || ticker && ticker:mode != "monkey"))
@@ -1475,6 +1622,7 @@ Frequency: <A href='?src=\ref[src];freq=-1'>-</A><A href='?src=\ref[src];freq=-0
 		user:show_message("\red*click* *click*", 2)
 		return
 	charges--
+	update_icon()
 	var/turf/T = user:loc
 	var/turf/U = istype(target, /atom/movable) ? target:loc : target
 	if(!U || !T) return
@@ -1508,7 +1656,7 @@ Frequency: <A href='?src=\ref[src];freq=-1'>-</A><A href='?src=\ref[src];freq=-0
 				M:weakened = 10
 		..()
 		M:stat = 1
-		for(var/mob/O in view(M))
+		for(var/mob/O in viewers(M))
 			O:show_message("\red<B>[M] has been knocked unconscious!</B>", 1, "\red You hear someone fall", 2)
 	else
 		if(prob(50))
@@ -1518,7 +1666,7 @@ Frequency: <A href='?src=\ref[src];freq=-1'>-</A><A href='?src=\ref[src];freq=-0
 			if(M:weakened < 60)
 				M:weakened = 60
 		M:stat = 1
-		for(var/mob/O in view(M))
+		for(var/mob/O in viewers(M))
 			if(O:client && !O:blinded)
 				O:show_message("\red<B>[M] has been stunned with the taser gun by [user]!</B>", 1, "\red You hear someone fall", 2)
 /obj/item/weapon/pill_canister
@@ -1687,9 +1835,8 @@ Frequency: <A href='?src=\ref[src];freq=-1'>-</A><A href='?src=\ref[src];freq=-0
 		if(amount < 1) del(src)
 	else ..()
 /obj/item/weapon/m_pill/attack(mob/M, mob/user)
-	if(M:stat == 2) return
 	if(user != M && istype(M, /mob/human))
-		for(var/mob/O in view(M))
+		for(var/mob/O in viewers(M))
 			O:show_message("\red[user] is forcing [M] to swallow the [src]", 1)
 		var/obj/equip_e/human/O = new /obj/equip_e/human()
 		O:source = user
@@ -1946,8 +2093,9 @@ Frequency: <A href='?src=\ref[src];freq=-1'>-</A><A href='?src=\ref[src];freq=-0
 
 
 /obj/item/weapon/card
-
+	w_class = 1
 	var/datum/data/files = list()
+
 /obj/item/weapon/card/data
 	icon_state = "card-data"
 	s_istate = "card-id"
@@ -1976,13 +2124,11 @@ Frequency: <A href='?src=\ref[src];freq=-1'>-</A><A href='?src=\ref[src];freq=-0
 	var/air_access
 	var/registered
 	var/assignment
-	w_class = 1
+/obj/item/weapon/card/id/attack_self(mob/user)
+	for(var/mob/O in viewers(user))
+		O:show_message("[user] shows you: \icon[src] [name]: assignment: [assignment]", 1)
+	add_fingerprint(user)
 
-/obj/item/weapon/card/id/verb/show()
-	set src in usr
-	for(var/mob/O in view(usr))
-		O:show_message("[usr] shows you: \icon[src] [name]: assignment: [assignment]", 1)
-	add_fingerprint(usr)
 /obj/item/weapon/card/id/verb/read()
 	set src in usr
 	usr << "\icon[src] [name]: The current assignment on the card is [assignment]."
@@ -2377,7 +2523,7 @@ Frequency: <A href='?src=\ref[src];freq=-1'>-</A><A href='?src=\ref[src];freq=-0
 					pen:layer = 20
 					pen = null
 					usr.UpdateClothing()
-				pen:add_fingerprint(usr)
+				if(pen) pen:add_fingerprint(usr)
 				add_fingerprint(usr)
 		if(href_list["remove"])
 			var/P = locate(href_list["remove"])
@@ -2617,7 +2763,7 @@ Frequency: <A href='?src=\ref[src];freq=-1'>-</A><A href='?src=\ref[src];freq=-0
 	if(!istype(M, /mob)) return
 	if(desc == "It's a normal black ink pen.") return ..()
 	if(user)
-		for(var/mob/O in view(M))
+		for(var/mob/O in viewers(M))
 			O:show_message("\red[M] has been stabbed with [src] by [user].", 1)
 		var/amount = chem:transfer_mob(M, chem:maximum)
 		user:show_message("\red You inject [amount] units into the [M].")
@@ -2636,21 +2782,21 @@ Frequency: <A href='?src=\ref[src];freq=-1'>-</A><A href='?src=\ref[src];freq=-0
 	color = t1
 	icon_state = "paint_[t1]"
 	add_fingerprint(user)
+
+
+
+
+
+
+
+
+
+
 /obj/item/weapon/camera
 	icon_state = "camera"
 	s_istate = "wrench"
 	w_class = 2
 	var/last_pic = 1
-/obj/item/weapon/camera/attack_self(mob/user)
-	if(last_pic > world.time) return
-	last_pic = world.time + 30
-	var/turf/T = get_turf(src)
-	var/P = new /obj/item/weapon/paper/photograph(src)
-	P:photo_id = createphoto(T:z, 32, 32, list(/obj/screen), T:x - 5, T:x + 5, T:y - 5, T:y + 5, T)
-	if(isnum(P:photo_id))
-		P:loc = user:loc
-	else
-		del(P)
 /obj/item/weapon/paper
 	icon_state = "paper"
 	name = "Paper"
@@ -2683,16 +2829,16 @@ Frequency: <A href='?src=\ref[src];freq=-1'>-</A><A href='?src=\ref[src];freq=-0
 /obj/item/weapon/paper/photograph/examine()
 	set src in view()
 	..()
-	usr << browse("<body bgcolor=black text=white><p align=center><font size=5 face='Verdana'>Please wait... <p><center>Loading photo ...</center></font><br>This could take 5 minutes depending on prechached files and transfer rates. The other (usually blank) popup will show 'notes' written on the pic</body>", "window=photo,size=\
-\
-[min(world.maxx * 16 + 50, 630)]x[min(world.maxy * 16 + 150, 450)]")
-	for(var/obj/photoshot/two/X in photos) usr << browse_rsc(X:photo, "[X:imgstring].dmi")
-	if(photo_id > photoid) return 0
-	var/filename = "photos/[photo_id].tmp"
-	if(fexists(filename))
-		spawn(20)
-			usr << browse(file(filename), "window=photo;size=500x500")
-	else usr << "The photo is blank!"
+
+
+
+
+
+
+
+
+
+
 /obj/item/weapon/paper/flag
 	icon_state = "flag_neutral"
 	s_istate = "paper"
@@ -2754,19 +2900,19 @@ Frequency: <A href='?src=\ref[src];freq=-1'>-</A><A href='?src=\ref[src];freq=-0
 	else if(istype(P, /obj/item/weapon/weldingtool))
 		var/W = P
 		if(W:welding && W:weldfuel > 0)
-			for(var/mob/O in view(user))
+			for(var/mob/O in viewers(user))
 				O:show_message("\red[user] burns [src] with the welding tool!", 1, "\red You hear a small burning noise", 2)
 			spawn(0) burn(1800000)
 	else if(istype(P, /obj/item/weapon/igniter))
-		for(var/mob/O in view(user))
+		for(var/mob/O in viewers(user))
 			O:show_message("\red[user] burns [src] with the igniter!", 1, "\red You hear a small burning noise", 2)
 		spawn(0) burn(1800000)
 	else if(istype(P, /obj/item/weapon/wirecutters))
-		for(var/mob/O in view(user))
+		for(var/mob/O in viewers(user))
 			O:show_message("\red[user] starts cutting [src]!", 1)
 		sleep(50)
 		if((loc == src || get_dist(src, user) <= 1) && (!user:stat && !user:restrained()))
-			for(var/mob/O in view(user))
+			for(var/mob/O in viewers(user))
 				O:show_message("\red[user] cuts [src] to pieces!", 1)
 			del(src)
 	add_fingerprint(user)
@@ -2966,6 +3112,49 @@ Disaster Procedure:<BR>
 <BR>
 \t\tIf ship does not arrive-<BR>
 \t\t\tEvacuate to a nearby safe area!"}
+/obj/item/weapon/paper/courtroom
+	name = "paper- 'A Crash Course in Legal SOP on SS13'"
+	info = {"<B>Roles:</B><BR>
+The Forensic Technician is basically the investigator and prosecutor.<BR>
+The Staff Assistant can perform these functions with written authority from the Forensic Technician.<BR>
+The Captain/HoP/Warden is ct as the judicial authority.<BR>
+The Security Officers are responsible for executing warrants, security during trial, and prisoner transport.<BR>
+<BR>
+<B>Investigative Phase:</B><BR>
+After the crime has been committed the Forensic Technician's job is to gather evidence and try to ascertain not only who did it but what happened. He must take special care to catalogue everything and don't leave anything out. Write out all the evidence on paper. Make sure you take an appropriate number of fingerprints. IF he must ask someone questions he has permission to confront them. If the person refuses he can ask a judicial authority to write a subpoena for questioning. If again he fails to respond then that person is to be jailed as insubordinate and obstructing justice. Said person will be released after he cooperates.<BR>
+<BR>
+ONCE the FT has a clear idea as to who the criminal is he is to write an arrest warrant on the piece of paper. IT MUST LIST THE CHARGES. The FT is to then go to the judicial authority and explain a small version of his case. If the case is moderately acceptable the authority should sign it. Security must then execute said warrant.<BR>
+<BR>
+<B>Pre-Pre-Trial Phase:</B><BR>
+Now a legal representative must be presented to the defendant if said defendant requests one. That person and the defendant are then to be given time to meet (in the jail IS ACCEPTABLE). The defendant and his lawyer are then to be given a copy of all the evidence that will be presented at trial (rewriting it all on paper is fine). THIS IS CALLED THE DISCOVERY PACK. With a few exceptions, THIS IS THE ONLY EVIDENCE BOTH SIDES MAY USE AT TRIAL. IF the prosecution will be seeking the death penalty it MUST be stated at this time. ALSO if the defense will be seeking not guilty by mental defect it must state this at this time to allow ample time for examination.<BR>
+Now at this time each side is to compile a list of witnesses. By default, the defendant is on both lists regardless of anything else. Also the defense and prosecution can compile more evidence beforehand BUT in order for it to be used the evidence MUST also be given to the other side.
+The defense has time to compile motions against some evidence here.<BR>
+<B>Possible Motions:</B><BR>
+1. <U>Invalidate Evidence-</U> Something with the evidence is wrong and the evidence is to be thrown out. This includes irrelevance or corrupt security.<BR>
+2. <U>Free Movement-</U> Basically the defendant is to be kept uncuffed before and during the trial.<BR>
+3. <U>Subpoena Witness-</U> If the defense presents god reasons for needing a witness but said person fails to cooperate then a subpoena is issued.<BR>
+4. <U>Drop the Charges-</U> Not enough evidence is there for a trial so the charges are to be dropped. The FT CAN RETRY but the judicial authority must carefully reexamine the new evidence.<BR>
+5. <U>Declare Incompetent-</U> Basically the defendant is insane. Once this is granted a medical official is to examine the patient. If he is indeed insane he is to be placed under care of the medical staff until he is deemed competent to stand trial.<BR>
+<BR>
+ALL SIDES MOVE TO A COURTROOM<BR>
+<B>Pre-Trial Hearings:</B><BR>
+A judicial authority and the 2 sides are to meet in the trial room. NO ONE ELSE BESIDES A SECURITY DETAIL IS TO BE PRESENT. The defense submits a plea. If the plea is guilty then proceed directly to sentencing phase. Now the sides each present their motions to the judicial authority. He rules on them. Each side can debate each motion. Then the judicial authority gets a list of crew members. He first gets a chance to look at them all and pick out acceptable and available jurors. Those jurors are then called over. Each side can ask a few questions and dismiss jurors they find too biased. HOWEVER before dismissal the judicial authority MUST agree to the reasoning.<BR>
+<BR>
+<B>The Trial:</B><BR>
+The trial has three phases.<BR>
+1. <B>Opening Arguments</B>- Each side can give a short speech. They may not present ANY evidence.<BR>
+2. <B>Witness Calling/Evidence Presentation</B>- The prosecution goes first and is able to call the witnesses on his approved list in any order. He can recall them if necessary. During the questioning the lawyer may use the evidence in the questions to help prove a point. After every witness the other side has a chance to cross-examine. After both sides are done questioning a witness the prosecution can present another or recall one (even the EXACT same one again!). After prosecution is done the defense can call witnesses. After the initial cases are presented both sides are free to call witnesses on either list.<BR>
+FINALLY once both sides are done calling witnesses we move onto the next phase.<BR>
+3. <B>Closing Arguments</B>- Same as opening.<BR>
+The jury then deliberates IN PRIVATE. THEY MUST ALL AGREE on a verdict. REMEMBER: They mix between some charges being guilty and others not guilty (IE if you supposedly killed someone with a gun and you unfortunately picked up a gun without authorization then you CAN be found not guilty of murder BUT guilty of possession of illegal weaponry.). Once they have agreed they present their verdict. If unable to reach a verdict and feel they will never they call a deadlocked jury and we restart at Pre-Trial phase with an entirely new set of jurors.<BR>
+<BR>
+<B>Sentencing Phase:</B><BR>
+If the death penalty was sought (you MUST have gone through a trial for death penalty) then skip to the second part. <BR>
+I. Each side can present more evidence/witnesses in any order. There is NO ban on emotional aspects or anything. The prosecution is to submit a suggested penalty. After all the sides are done then the judicial authority is to give a sentence.<BR>
+II. The jury stays and does the same thing as I. Their sole job is to determine if the death penalty is applicable. If NOT then the judge selects a sentence.<BR>
+<BR>
+TADA you're done. Security then executes the sentence and adds the applicable convictions to the person's record.<BR>
+"}
 /obj/item/weapon/paper/Toxin
 	name = "paper- 'Chemical Information'"
 	info = {"Known Onboard Toxins:<BR>
@@ -3186,7 +3375,7 @@ ENG: Engine"}
 	if(!istype(user, /mob/human) && (!ticker || ticker && ticker:mode != "monkey"))
 		user << "\red You don't have the dexterity to do this!"
 		return
-	for(var/mob/O in view(M))
+	for(var/mob/O in viewers(M))
 		O:show_message("\red[user] has analyzed [M]'s vitals!", 1)
 	user:show_message("\blue Analyzing Results for [M]:\n\t Overall Status: [M:stat > 1 ? "dead" : "[M:health]% healthy"]", 1)
 	user:show_message("\blue\t Damage Specifics: [M:oxyloss]-[M:toxloss]-[M:fireloss]-[M:bruteloss]", 1)
@@ -3455,7 +3644,7 @@ ENG: Engine"}
 	orient2hud(user)
 	W:dropped()
 	W:add_fingerprint(user)
-	for(var/mob/O in view(user))
+	for(var/mob/O in viewers(user))
 		O:show_message("\blue[user] has added [W] to [src]!", 1)
 /obj/item/weapon/storage/attackby(obj/W, mob/user)
 	if(contents:len >= 7) return
@@ -3466,7 +3655,7 @@ ENG: Engine"}
 	orient2hud(user)
 	W:dropped()
 	W:add_fingerprint(user)
-	for(var/mob/O in view(user))
+	for(var/mob/O in viewers(user))
 		O:show_message("\blue[user] has added [W] to [src]!", 1)
 /obj/item/weapon/storage/proc/show_to(mob/user)
 	user:client:screen -= boxes
@@ -3573,7 +3762,7 @@ ENG: Engine"}
 			if(M:stunned < time)
 				M:stunned = time
 		M:stat = 1
-		for(var/mob/O in view(M))
+		for(var/mob/O in viewers(M))
 			O:show_message("\red<B>[M] has been knocked unconscious!</B>", 1, "\red You hear someone fall.", 2)
 		M:show_message("\red<B>This was a [time * 100 / 120]% hit. Roleplay it! (personality/memory change if the hit was severe enough)</B>")
 /obj/item/weapon/storage
@@ -3736,6 +3925,7 @@ ENG: Engine"}
 /obj/item/weapon/radio/electropack
 	icon_state = "electropack0"
 	freq = 144.9
+	w_class = 5
 	flags = 323
 	s_istate = "electropack"
 	name = "Electropack"
@@ -3805,13 +3995,13 @@ ENG: Engine"}
 			if(istype(loc, /mob))
 				attack_self(loc)
 			else
-				for(var/mob/M in view(1, src))
+				for(var/mob/M in viewers(1, src))
 					if(M:client) attack_self(M)
 		else
 			if(istype(master:loc, /mob))
 				attack_self(master:loc)
 			else
-				for(var/mob/M in view(1, master))
+				for(var/mob/M in viewers(1, master))
 					if(M:client) attack_self(M)
 	else
 		usr << browse(null, "window=radio")
@@ -3846,9 +4036,9 @@ Code: <A href='?src=\ref[src];code=-5'>-</A><A href='?src=\ref[src];code=-1'>-</
 	else return null
 /obj/item/weapon/radio/proc/r_signal()
 /obj/item/weapon/radio/proc/send_crackle()
-	if(listening && wires & 2) return view(3, loc)
+	if(listening && wires & 2) return hearers(3, loc)
 /obj/item/weapon/radio/proc/sendm(msg)
-	if(listening && wires & 2) return view(1, loc)
+	if(listening && wires & 2) return hearers(1, loc)
 /obj/item/weapon/radio{var/wires = 7; var/b_stat = 0}
 /obj/item/weapon/igniter/s_istate = "electronic"
 /obj/item/weapon/tile/throwforce = 7
@@ -3869,7 +4059,7 @@ Code: <A href='?src=\ref[src];code=-5'>-</A><A href='?src=\ref[src];code=-1'>-</
 	if(b_stat) user:show_message("\blue The radio can now be attached and modified!")
 	else
 		user:show_message("\blue The radio can no longer be modified or attached!")
-	for(var/mob/M in view(1, src))
+	for(var/mob/M in viewers(1, src))
 		if(M:client) attack_self(M)
 	add_fingerprint(user)
 /obj/item/weapon/radio/headset{text = "RH"; icon_state = "headset"; name = "Radio Headset"}
@@ -3934,7 +4124,7 @@ Code: <A href='?src=\ref[src];code=-5'>-</A><A href='?src=\ref[src];code=-1'>-</
 	if(!(wires & 2)) return
 	if(master && wires & 1)
 		master:r_signal(signal)
-	for(var/mob/O in view(1, loc))
+	for(var/mob/O in hearers(1, loc))
 		O:show_message("\icon[src] *beep* *beep*", 3, "*beep* *beep*", 2)
 /obj/item/weapon/radio/signaler/proc/s_signal(signal = 1)
 	if(!(wires & 4)) return
@@ -3984,13 +4174,13 @@ Code: <A href='?src=\ref[src];code=-5'>-</A><A href='?src=\ref[src];code=-1'>-</
 			if(istype(loc, /mob))
 				attack_self(loc)
 			else
-				for(var/mob/M in view(1, src))
+				for(var/mob/M in viewers(1, src))
 					if(M:client) attack_self(M)
 		else
 			if(istype(master:loc, /mob))
 				attack_self(master:loc)
 			else
-				for(var/mob/M in view(1, master))
+				for(var/mob/M in viewers(1, master))
 					if(M:client) attack_self(M)
 	else
 		usr << browse(null, "window=radio")
@@ -4011,7 +4201,7 @@ Code: <A href='?src=\ref[src];code=-5'>-</A><A href='?src=\ref[src];code=-1'>-</
 /obj/item/weapon/radio/intercom/send_crackle()
 	if(listening) return list()
 /obj/item/weapon/radio/intercom/sendm(msg)
-	if(listening) return view(7, loc)
+	if(listening) return hearers(7, loc)
 
 
 
@@ -4082,13 +4272,13 @@ Frequency: <A href='?src=\ref[src];freq=-1'>-</A><A href='?src=\ref[src];freq=-0
 			if(istype(loc, /mob))
 				attack_self(loc)
 			else
-				for(var/mob/M in view(1, src))
+				for(var/mob/M in viewers(1, src))
 					if(M:client) attack_self(M)
 		else
 			if(istype(master:loc, /mob))
 				attack_self(master:loc)
 			else
-				for(var/mob/M in view(1, master))
+				for(var/mob/M in viewers(1, master))
 					if(M:client) attack_self(M)
 		add_fingerprint(usr)
 	else
@@ -4170,7 +4360,7 @@ Frequency: <A href='?src=\ref[src];freq=-1'>-</A><A href='?src=\ref[src];freq=-0
 /obj/item/weapon/proc/afterattack()
 	return
 /obj/item/weapon/proc/attack(mob/M, mob/user, def_zone)
-	for(var/mob/O in view(M))
+	for(var/mob/O in viewers(M))
 		O:show_message("\red<B>[M] has been attacked with [src][user ? " by [user]." : "."] </B>", 1)
 	var/power = force
 
@@ -4223,7 +4413,7 @@ Frequency: <A href='?src=\ref[src];freq=-1'>-</A><A href='?src=\ref[src];freq=-0
 							if(H:weakened < time)
 								H:weakened = time
 						H:stat = 1
-						for(var/mob/O in view(M))
+						for(var/mob/O in viewers(M))
 							O:show_message("\red<B>[H] has been knocked unconscious!</B>", 1, "\red You hear someone fall.", 2)
 						H:show_message("\red<B>This was a [time * 100 / 120]% hit. Roleplay it! (personality/memory change if the hit was severe enough)</B>")
 					affecting:take_damage(b_dam, f_dam)
@@ -4235,12 +4425,12 @@ Frequency: <A href='?src=\ref[src];freq=-1'>-</A><A href='?src=\ref[src];freq=-0
 						if(prob(50))
 							if(H:weakened < 5)
 								H:weakened = 5
-							for(var/mob/O in view(H))
+							for(var/mob/O in viewers(H))
 								O:show_message("\red<B>[H] has been knocked down!</B>", 1, "\red You hear someone fall.", 2)
 						else
 							if(H:stunned < 2)
 								H:stunned = 2
-							for(var/mob/O in view(H))
+							for(var/mob/O in viewers(H))
 								O:show_message("\red<B>[H] has been stunned!</B>", 1)
 						H:stat = 1
 					affecting:take_damage(b_dam, f_dam)
@@ -4252,12 +4442,12 @@ Frequency: <A href='?src=\ref[src];freq=-1'>-</A><A href='?src=\ref[src];freq=-0
 						if(prob(50))
 							if(H:weakened < 5)
 								H:weakened = 5
-							for(var/mob/O in view(H))
+							for(var/mob/O in viewers(H))
 								O:show_message("\red<B>[H] has been knocked down!</B>", 1, "\red You hear someone fall.", 2)
 						else
 							if(H:stunned < 2)
 								H:stunned = 2
-							for(var/mob/O in view(H))
+							for(var/mob/O in viewers(H))
 								O:show_message("\red<B>[H] has been stunned!</B>", 1)
 						H:stat = 1
 					affecting:take_damage(b_dam, f_dam)
@@ -4298,11 +4488,11 @@ Frequency: <A href='?src=\ref[src];freq=-1'>-</A><A href='?src=\ref[src];freq=-0
 			density = 0
 			if(istype(M, /obj))
 				var/O = M
-				for(var/mob/B in view(M))
+				for(var/mob/B in viewers(M))
 					B:show_message("\red[M] has been hit by [src].", 1)
 				O:hitby(src)
 			if(!istype(M, /mob)) return
-			for(var/mob/O in view(M))
+			for(var/mob/O in viewers(M))
 				O:show_message("\red[M] has been hit by [src].", 1)
 			if(M:health > -100)
 				if(istype(M, /mob/human))
@@ -4382,7 +4572,7 @@ Frequency: <A href='?src=\ref[src];freq=-1'>-</A><A href='?src=\ref[src];freq=-0
 		user << "\red You don't have the dexterity to do this!"
 		return
 	if(user)
-		for(var/mob/O in view(M))
+		for(var/mob/O in viewers(M))
 			O:show_message("\red[M] has been eyedropped with [src] by [user].", 1)
 		var/amount = chem:dropper_mob(M, 1)
 		update_is()
@@ -4538,7 +4728,7 @@ ID (1-100): <A href='?src=\ref[src];id=-10'>-</A><A href='?src=\ref[src];id=-1'>
 		if(istype(loc, /mob))
 			attack_self(loc)
 		else
-			for(var/mob/M in view(1, src))
+			for(var/mob/M in viewers(1, src))
 				if(M:client) attack_self(M)
 		add_fingerprint(usr)
 	else
@@ -4583,7 +4773,7 @@ ID (1-100): <A href='?src=\ref[src];id=-10'>-</A><A href='?src=\ref[src];id=-1'>
 /obj/item/weapon/implanter/attack(mob/M, mob/user)
 	if(!istype(M, /mob)) return
 	if(user && imp)
-		for(var/mob/O in view(M))
+		for(var/mob/O in viewers(M))
 			O:show_message("\red[M] has been implanted by [user].", 1)
 		imp:loc = M
 		imp:implanted = 1
@@ -4651,7 +4841,13 @@ ID (1-100): <A href='?src=\ref[src];id=-10'>-</A><A href='?src=\ref[src];id=-1'>
 	icon_state = "brutepack"
 
 /obj/item/weapon/syringe/proc/inject(mob/M)
-	var/amount = chem:transfer_mob(M, 5)
+	var/amount = 5
+	var/volume = chem:volume()
+	if(volume < 0.01)
+		return
+	else if(volume < 5.01)
+		amount = volume - 0.01
+	amount = chem:transfer_mob(M, amount)
 	update_is()
 	return amount
 
@@ -4672,7 +4868,7 @@ ID (1-100): <A href='?src=\ref[src];id=-10'>-</A><A href='?src=\ref[src];id=-1'>
 			M:requests += O
 			spawn(0) O:process()
 		else
-			for(var/mob/O in view(M))
+			for(var/mob/O in viewers(M))
 				O:show_message("\red[M] has been injected with [src] by [user].", 1)
 			var/amount = chem:transfer_mob(M, 5)
 			update_is()
@@ -4767,7 +4963,7 @@ ID (1-100): <A href='?src=\ref[src];id=-10'>-</A><A href='?src=\ref[src];id=-1'>
 		user << "\red You don't have the dexterity to do this!"
 		return
 	if(user)
-		for(var/mob/O in view(M))
+		for(var/mob/O in viewers(M))
 			O:show_message("\red[M] has been applied with [src] by [user]", 1)
 	if(istype(M, /mob/human))
 		var/H = M
@@ -4815,7 +5011,7 @@ ID (1-100): <A href='?src=\ref[src];id=-10'>-</A><A href='?src=\ref[src];id=-1'>
 	var/t1 = input(user, "Please select a location to lock in.", "Locking Computer") in L
 	if(user:equipped() != src || (user:stat || user:restrained())) return
 	var/T = L[t1]
-	for(var/mob/O in oview(user))
+	for(var/mob/O in hearers(user))
 		O:show_message("\blue Locked In", 2)
 	var/P = new /obj/portal(get_turf(src))
 	P:target = T
@@ -4846,7 +5042,7 @@ ID (1-100): <A href='?src=\ref[src];id=-10'>-</A><A href='?src=\ref[src];id=-1'>
 		user << "\red You don't have the dexterity to do this!"
 		return
 	if(user)
-		for(var/mob/O in view(M))
+		for(var/mob/O in viewers(M))
 			if(O:client && !O:blinded)
 				O:show_message("\red[M] has been applied with [src] by [user]", 1)
 	if(istype(M, /mob/human))
@@ -4887,34 +5083,65 @@ ID (1-100): <A href='?src=\ref[src];id=-10'>-</A><A href='?src=\ref[src];id=-1'>
 	throwspeed = 20
 /obj/item/weapon/bottle/examine()
 	set src in usr
-	usr << "\blue The bottle \icon[src] contains [chem:volume()] millimeters of chemicals"
+	usr << "\blue The bottle \icon[src] contains [round(chem:volume(), 0.1)] millimeters of chemicals"
 /obj/item/weapon/ointment/throwspeed = 20
 /obj/item/weapon/bottle/New()
 	chem = new /obj/substance/chemical()
 	..()
 /obj/item/weapon/bottle/attackby(obj/item/weapon/syringe/B, mob/user)
 	if(istype(B, /obj/item/weapon/bottle))
-		var/t1 = chem:transfer_from(B:chem, chem:maximum)
-		if(t1) user:show_message("\blue You pour [t1] unit\s into the bottle. The bottle now contains [chem:volume()] millimeters.")
+		var/t1 = chem:maximum
+		var/volume = B:chem:volume()
+
+		if(volume < 0.1)
+			return
+		else
+			t1 = volume - 0.1
+		t1 = chem:transfer_from(B:chem, t1)
+		if(t1) user:show_message("\blue You pour [round(t1, 0.1)] unit\s into the bottle. The bottle now contains [round(chem:volume(), 0.1)] millimeters.")
 	if(istype(B, /obj/item/weapon/syringe))
 		if(B:mode == "inject")
-			var/t1 = chem:transfer_from(B:chem, 5)
+			var/t1 = 5
+			var/volume = B:chem:volume()
+			if(volume < 0.01)
+				return
+			else if(volume < 5.01)
+				t1 = volume - 0.01
+			t1 = chem:transfer_from(B:chem, t1)
 			B:update_is()
-			if(t1) user:show_message("\blue You inject [t1] unit\s into the bottle. The syringe contains [B:chem:volume()] units.")
+			if(t1) user:show_message("\blue You inject [round(t1, 0.1)] unit\s into the bottle. The syringe contains [round(B:chem:volume(), 0.1)] units.")
 		else
-			var/obj/t1 = B:chem:transfer_from(chem, 5)
+			var/t1 = 5
+			var/volume = chem:volume()
+			if(volume < 0.05)
+				return
+			else if(volume < 5.05)
+				t1 = volume - 0.05
+			t1 = B:chem:transfer_from(chem, t1)
 			B:update_is()
-			if(t1) user:show_message("\blue You draw [t1] unit\s from the bottle. The syringe contains [B:chem:volume()] units.")
+			if(t1) user:show_message("\blue You draw [round(t1, 0.1)] unit\s from the bottle. The syringe contains [round(B:chem:volume(), 0.1)] units.")
 		add_fingerprint(user)
 	else if(istype(B, /obj/item/weapon/dropper))
 		if(B:mode == "inject")
-			var/t1 = chem:transfer_from(B:chem, 1)
+			var/t1 = 1
+			var/volume = B:chem:volume()
+			if(volume < 0.005)
+				return
+			else if(volume < 1.005)
+				t1 = volume - 0.005
+			t1 = chem:transfer_from(B:chem, t1)
 			B:update_is()
-			if(t1) user:show_message("\blue You deposit [t1] unit\s into the bottle. The dropper contains [B:chem:volume()] units.")
+			if(t1) user:show_message("\blue You deposit [round(t1, 0.1)] unit\s into the bottle. The dropper contains [round(B:chem:volume(), 0.1)] units.")
 		else
-			var/obj/t1 = B:chem:transfer_from(chem, 1)
+			var/t1 = 1
+			var/volume = chem:volume()
+			if(volume < 0.005)
+				return
+			else if(volume < 1.005)
+				t1 = volume - 0.005
+			t1 = B:chem:transfer_from(chem, t1)
 			B:update_is()
-			if(t1) user:show_message("\blue You extract [t1] unit\s from the bottle. The dropper contains [B:chem:volume()] units.")
+			if(t1) user:show_message("\blue You extract [round(t1, 0.1)] unit\s from the bottle. The dropper contains [round(B:chem:volume(), 0.1)] units.")
 /obj/item/weapon/ointment/w_class = 1
 /obj/item/weapon/bottle/toxins/New()
 	..()

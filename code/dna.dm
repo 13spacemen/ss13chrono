@@ -13,7 +13,8 @@ var/reg_dna = list()
 /obj/machinery/dna_scanner/allow_drop()
 	return 0
 
-/obj/machinery/dna_scanner/relaymove()
+/obj/machinery/dna_scanner/relaymove(mob/user)
+	if(user:stat) return
 	go_out()
 /obj/machinery/dna_scanner/verb/eject()
 	set src in oview(1)
@@ -129,7 +130,7 @@ var/reg_dna = list()
 	if(!func)
 		temp = "No function loaded into memory core!"
 		status = null
-	var/mob/M
+	var/M
 	if(connected && connected:occupant)
 		M = connected:occupant
 	if(status == "load")
@@ -304,7 +305,7 @@ var/reg_dna = list()
 
 		status = null
 		temp = "Unknown system error."
-	for(var/mob/O in view(1, src))
+	for(var/mob/O in viewers(1, src))
 		if(O:client && O:machine == src)
 			attack_hand(O)
 /obj/machinery/scan_console/attack_paw(mob/user)
@@ -375,7 +376,7 @@ var/reg_dna = list()
 				status = "load"
 				temp = "Loading..."
 		add_fingerprint(usr)
-		for(var/mob/M in view(1, src))
+		for(var/mob/M in viewers(1, src))
 			if(M:client && M:machine == src) attack_hand(M)
 
 /obj/machinery/computer/dna
@@ -644,7 +645,7 @@ var/reg_dna = list()
 			else
 				temp = "System Failure: Cannot read disk function!"
 		add_fingerprint(usr)
-		for(var/mob/M in view(1, src))
+		for(var/mob/M in viewers(1, src))
 			if(M:client && M:machine == src) attack_hand(M)
 
 
@@ -667,7 +668,8 @@ var/reg_dna = list()
 	if(usr.stat != 0) return
 	go_out()
 	add_fingerprint(usr)
-/obj/machinery/restruct/relaymove()
+/obj/machinery/restruct/relaymove(mob/user)
+	if(user:stat) return
 	go_out()
 
 
@@ -723,6 +725,7 @@ var/reg_dna = list()
 					O:loc = src
 					O << "Genetic Transversal Complete!"
 					del(M)
+					O:name = "monkey ([copytext(md5(occupant:primary:uni_identity), 2, 6)])"
 					occupant = O
 					occupant << "Done!"
 		if(istype(occupant, /mob/human))
@@ -780,8 +783,10 @@ var/reg_dna = list()
 			if(length(H:primary:uni_identity) >= 18)
 				t1 = copytext(H:primary:uni_identity, 17, 19)
 				H:ns_tone = hex2num(t1)
+				H:ns_tone = -H:ns_tone + 35
 			else
-				H:ns_tone = 5
+				H:ns_tone = 1
+				H:ns_tone = -H:ns_tone + 35
 			if(length(H:primary:uni_identity) >= 16)
 				t1 = copytext(H:primary:uni_identity, 15, 17)
 				H:b_eyes = hex2num(t1)
@@ -817,6 +822,7 @@ var/reg_dna = list()
 			H:b_hair = H:nb_hair
 			H:s_tone = H:ns_tone
 			H:update_face()
+			H:update_body()
 
 
 

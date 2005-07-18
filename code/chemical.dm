@@ -21,7 +21,43 @@
 
 /obj/item/weapon/organ/proc/process()
 /obj/item/weapon/organ/proc/receive_chem(obj/chemical)
-/obj/item/weapon/organ/var/owner
+/obj/item/weapon/organ
+	var/owner
+/obj/item/weapon/organ/internal
+/obj/item/weapon/organ/internal/throat
+	var/lungs
+	var/stomach
+/obj/item/weapon/organ/internal/lungs
+	var/lungs = 3
+	var/throat
+	var/blood_vessels
+/obj/item/weapon/organ/internal/heart
+/obj/item/weapon/organ/internal/blood_vessels
+	var/heart
+	var/lungs
+	var/kidneys
+/obj/item/weapon/organ/internal/excretory
+	var/excretory = 7
+	var/blood_vessels
+/obj/item/weapon/organ/internal/stomach
+	var/intestines
+/obj/item/weapon/organ/internal/intestines
+	var/intestines = 3
+	var/blood_vessels
+/obj/item/weapon/organ/internal/immune_system
+	var/blood_vessels
+	var/isys
+/obj/item/weapon/organ/internal/brain
+	var/head
+
+
+
+
+
+
+
+
+
 /obj/item/weapon/organ/external/proc/take_damage(brute, burn)
 	if(brute <= 0 && burn <= 0) return 0
 	if(brute_dam + burn_dam + brute + burn < max_damage)
@@ -77,9 +113,9 @@
 /obj/item/weapon/organ/external
 	var/d_i_state = ""; var/brute_dam = 0; var/burn_dam = 0; var/bandaged = 0
 	var/max_damage = 0; var/r_name = "chest"; var/wound_size = 0; var/max_size = 0; icon = 'human.dmi'
-
-
-
+/obj/item/weapon/organ/internal/liver
+	var/intestines
+	var/blood_vessels
 /obj/item/weapon/organ/external/head
 	icon_state = "head"
 	r_name = "head"
@@ -137,6 +173,7 @@
 	d_i_state = "00r_hand0"
 /datum/chemical
 /datum/chemical/proc/react(obj/S)
+/atom/movable/layer = 3
 /datum/chemical/proc/react_organ(obj/O)
 /datum/chemical/proc/injected(mob/M, zone = "body")
 /datum/chemical
@@ -163,6 +200,32 @@
 
 /datum/chemical/pl_coag
 	name = "antipla-l"
+	molarmass = 176
+/datum/chemical/pl_coag/react(obj/S)
+	var/C = S:chemicals["plasma-l"]
+	if(istype(C, /datum/chemical/l_plas))
+		if(C:moles < moles)
+			moles -= C:moles
+			var/W = S:chemicals["waste-l"]
+			if(istype(W, /datum/chemical/waste))
+				W:moles += C:moles
+			else
+				W = new /datum/chemical/waste()
+				S:chemicals["waste-l"] = W
+				W:moles += C:moles
+			del(C)
+		else
+			C:moles -= moles
+			var/W = S:chemicals["waste-l"]
+			if(istype(W, /datum/chemical/waste))
+				W:moles += moles
+			else
+				W = new /datum/chemical/waste()
+				S:chemicals["waste-l"] = W
+				W:moles += moles
+			moles = 0
+		if(moles <= 0)
+			del(src)
 /datum/chemical/pl_coag/injected(mob/M, zone)
 	var/volume = return_property("volume")
 	switch(zone)
@@ -179,6 +242,7 @@
 			M:health = 100 - M:oxyloss - M:toxloss - M:fireloss - M:bruteloss
 /datum/chemical/l_plas
 	name = "plasma-l"
+	molarmass = 154
 /datum/chemical/l_plas/injected(mob/M, zone)
 	var/volume = return_property("volume")
 	switch(zone)
@@ -198,6 +262,7 @@
 				del(T)
 /datum/chemical/s_tox
 	name = "sleeptox-l"
+	molarmass = 45
 /datum/chemical/s_tox/injected(mob/M, zone)
 	var/volume = return_property("volume")
 	switch(zone)
@@ -208,6 +273,7 @@
 			M:paralysis += volume * 12
 			M:stat = 1
 /datum/chemical/epil
+	molarmass = 230
 	name = "EPILremedy-l"
 /datum/chemical/epil/injected(mob/M, zone)
 	var/volume = return_property("volume")
@@ -225,6 +291,7 @@
 		else
 			M:r_epil += volume * 60
 /datum/chemical/ch_cou
+	molarmass = 270
 	name = "CCSremedy-l"
 /datum/chemical/ch_cou/injected(mob/M, zone)
 	var/volume = return_property("volume")
@@ -244,6 +311,7 @@
 		else
 			M:r_ch_cou += volume * 60
 /datum/chemical/rejuv
+	molarmass = 97
 	name = "rejuv-l"
 /datum/chemical/rejuv/injected(mob/M, zone)
 	var/volume = return_property("volume")
@@ -290,8 +358,11 @@
 
 
 /datum/chemical/water
-
+	molarmass = 18
 	name = "water-l"
+/datum/chemical/waste
+	name = "waste-l"
+	molarmass = 200
 /obj/substance/proc/leak(turf)
 /atom/movable/layer = 3
 
@@ -373,6 +444,12 @@
 				N:moles += C:moles
 				del(C)
 		del(U)
+
+	var/C
+	for(var/t in chemicals)
+		C = chemicals["[t]"]
+		if(istype(C, /datum/chemical)) C:react(src)
+
 	return amount
 /obj/substance/chemical/proc/transfer_mob(mob/M, amount)
 	if(!ismob(M)) return

@@ -251,12 +251,12 @@
 			if(prob(50))
 				for(var/x in verbs)
 					verbs -= x
-				icon_state = "broken"
+				icon_state = "reader_broken"
 		if(3)
 			if(prob(25))
 				for(var/x in verbs)
 					verbs -= x
-				icon_state = "broken"
+				icon_state = "reader_broken"
 
 
 /obj/machinery/at_indicator
@@ -356,7 +356,7 @@
 	icon_state = "console[SS13_airtunnel:siphon_status >= 2 ? "1" : "0"][status]"
 /obj/machinery/computer/airtunnel/process()
 	update_icon()
-	for(var/mob/M in view(1, src))
+	for(var/mob/M in viewers(1, src))
 		if(M:client && M:machine == src) attack_hand(M)
 /obj/machinery/computer/airtunnel/Topic(href, href_list)
 	if(!istype(usr, /mob/human) && (!ticker || ticker && ticker:mode != "monkey"))
@@ -386,10 +386,11 @@
 		else if(href_list["refresh"])
 			SS13_airtunnel:siphons()
 		add_fingerprint(usr)
-		for(var/mob/M in view(1, src))
+		for(var/mob/M in viewers(1, src))
 			if(M:client && M:machine == src) attack_hand(M)
 
 /obj/machinery/camera
+	var/network = "SS13"
 	name = "Security Camera"
 	icon_state = "camera"
 	var/c_tag
@@ -404,11 +405,11 @@
 	if(istype(W, /obj/item/weapon/wirecutters))
 		status = !status
 		if(!status)
-			for(var/mob/O in view(user))
+			for(var/mob/O in viewers(user))
 				O:show_message("\red[user] has deactivated [src]!", 1)
 			icon_state = "camera1"
 		else
-			for(var/mob/O in view(user))
+			for(var/mob/O in viewers(user))
 				O:show_message("\red[user] has reactivated [src]!", 1)
 			icon_state = "camera"
 /obj/machinery/sec_lock
@@ -562,7 +563,7 @@ Keycard: [scan ? "<A href='?src=\ref[src];card=1'>[scan:name]</A>" : "<A href='?
 		if(href_list["temp"])
 			temp = null
 		add_fingerprint(usr)
-	for(var/mob/M in view(1, src))
+	for(var/mob/M in viewers(1, src))
 		if(M:client && M:machine == src) attack_hand(M)
 
 /obj/machinery/ex_act(severity)
@@ -599,12 +600,10 @@ Keycard: [scan ? "<A href='?src=\ref[src];card=1'>[scan:name]</A>" : "<A href='?
 	var/turf_total = T:co2 + T:oxygen + T:poison + T:sl_gas + T:n2
 	turf_total = max(turf_total, 1)
 	var/t1 = turf_total / 3600000 * 100
-	if(90 < t1 && t1 < 110)
-	else
+	if(!(90 < t1 && t1 < 110))
 		safe = 0
 	t1 = T:oxygen / turf_total * 100
-	if(20 < t1 && t1 < 24)
-	else
+	if(!(20 < t1 && t1 < 30))
 		safe = 0
 	icon_state = "alarm:[!safe]"
 /obj/machinery/alarm/indicator
@@ -619,13 +618,10 @@ Keycard: [scan ? "<A href='?src=\ref[src];card=1'>[scan:name]</A>" : "<A href='?
 	var/turf_total = T:co2 + T:oxygen + T:poison + T:sl_gas + T:n2
 	turf_total = max(turf_total, 1)
 	var/t1 = turf_total / 3600000 * 100
-	if(90 < t1 && t1 < 110)
-	else
+	if(!(90 < t1 && t1 < 110))
 		safe = 0
 	t1 = T:oxygen / turf_total * 100
-	t1 = round(t1, 0.001)
-	if(20 < t1 && t1 < 24)
-	else
+	if(!(20 < t1 && t1 < 30))
 		safe = 0
 	icon_state = "indicator[safe]"
 	SS13_airtunnel:air_stat = safe

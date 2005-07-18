@@ -4,7 +4,7 @@
 	var/datum/data/record/security = list()
 /obj/datacore/proc/manifest()
 	for(var/mob/human/H in world)
-		if(H:start)
+		if(H:start && !findtext(H:rname, "Syndicate "))
 			var/G = new /datum/data/record()
 			var/M = new /datum/data/record()
 			var/S = new /datum/data/record()
@@ -67,9 +67,9 @@
 		T:build(src)
 		T:amount--
 		add_fingerprint(user)
-	if(T:amount < 1)
-		user:u_equip(src)
-		del(src)
+		if(T:amount < 1)
+			user:u_equip(src)
+			del(src)
 
 
 
@@ -199,41 +199,44 @@
 	icon_state = "sec_computer"
 	var/current
 	var/last_pic = 1
-
+	var/network = "SS13"
 	icon = 'stationobjs.dmi'
 /obj/machinery/computer/security/attack_paw(mob/user)
 	return attack_hand(user)
 
+
 /obj/machinery/computer/security/attack_hand(mob/user)
 	var/L = list()
 	user:machine = src
-	if(istype(current, /obj/machinery/camera))
-		L["*Take Photo*"] = "*Take Photo*"
+
+
 	for(var/obj/machinery/camera/C in world)
-		L["[C:c_tag][C:status ? null : " (Deactivated)"]"] = C
+		if(C:network == network)
+			L["[C:c_tag][C:status ? null : " (Deactivated)"]"] = C
 	L["Cancel"] = "Cancel"
 	var/t = input(user, "Which camera should you change to?") in L
 	var/C = L[t]
+	if(t == "Cancel")
+		user:machine = null
+		return 0
 	if(get_dist(user, src) > 1 || (user:machine != src || (user:blinded || (!user:canmove || !C:status))))
 		return 0
-	if(t == "*Take Photo*")
-		if(last_pic > world.time)
-			spawn(0) attack_hand(user)
-			return
-		last_pic = world.time + 30
-		var/turf/T = get_turf(current)
-		var/P = new /obj/item/weapon/paper/photograph(src)
-		P:photo_id = createphoto(T:z, 32, 32, list(/obj/screen), T:x - 5, T:x + 5, T:y - 5, T:y + 5, T)
-		if(isnum(P:photo_id))
-			P:loc = loc
-		else
-			del(P)
-		spawn(0) attack_hand(user)
-	else if(t != "Cancel")
+	else
 		current = C
 		spawn(0) attack_hand(user)
-	else
-		user:machine = null
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 /obj/machinery/computer/security/check_eye(mob/user)
 	if(get_dist(user, src) > 1 || (!user:canmove || (user:blinded || (!current || !current:status)))) return null
@@ -264,7 +267,7 @@
 	icon = 'stationobjs.dmi'
 /obj/machinery/computer/communications/verb/call_shuttle()
 	set src in oview(1)
-	if(!ticker || ticker:shuttle_entered)
+	if(!ticker || ticker:shuttle_location == 1)
 		return
 	world << "\blue<B>Alert: The emergency shuttle has been called. It will arrive in T-10:00 minutes.</B>"
 	if(!ticker:timeleft)
@@ -273,7 +276,7 @@
 	add_fingerprint(usr)
 /obj/machinery/computer/communications/verb/cancel_call()
 	set src in oview(1)
-	if(!ticker || (ticker:shuttle_entered || (ticker:timing == 0 || ticker:timeleft < 300)))
+	if(!ticker || (ticker:shuttle_location == 1 || (ticker:timing == 0 || ticker:timeleft < 300)))
 		return
 	world << "\blue<B>Alert: The shuttle is going back!</B>"
 	ticker:timing = -1
@@ -520,7 +523,7 @@ Confirm Identity: <A href='?src=\ref[src];scan=1'>[scan ? "[scan:name]" : "-----
 		if(modify)
 			modify:name = "[modify:registered]'s ID Card ([modify:access_level]>[modify:lab_access]-[modify:engine_access]-[modify:air_access])"
 
-		for(var/mob/M in view(1, src))
+		for(var/mob/M in viewers(1, src))
 			if(M:client && M:machine == src) attack_hand(M)
 		add_fingerprint(usr)
 	else
@@ -584,7 +587,7 @@ Confirm Identity: <A href='?src=\ref[src];scan=1'>[scan ? "[scan:name]" : "-----
 
 /obj/machinery/computer/pod/proc/alarm()
 	if(!src.connected)
-		view() << "Cannot locate mass driver connector. Cancelling firing sequence!"
+		viewers() << "Cannot locate mass driver connector. Cancelling firing sequence!"
 		return
 	for(var/obj/machinery/door/poddoor/M in world)
 		if(M:id == id)
@@ -638,7 +641,7 @@ Power Level: [temp]<BR>
 			alarm()
 			time = 0
 			timing = 0
-		for(var/mob/M in view(1, src))
+		for(var/mob/M in viewers(1, src))
 			if(M:client && M:machine == src) attack_hand(M)
 /obj/machinery/computer/pod/Topic(href, href_list)
 	if(!istype(usr, /mob/human) && (!ticker || ticker && ticker:mode != "monkey"))
@@ -667,7 +670,7 @@ Power Level: [temp]<BR>
 						spawn(0) M:openpod()
 					else spawn(0) M:closepod()
 		add_fingerprint(usr)
-		for(var/mob/M in view(1, src))
+		for(var/mob/M in viewers(1, src))
 			if(M:client && M:machine == src) attack_hand(M)
 /obj/machinery/pod
 	var/id = 1
@@ -749,6 +752,7 @@ Power Level: [temp]<BR>
 		..()
 		src.speed = 0
 /obj/machinery/pod/relaymove(mob/user, direction)
+	if(user:stat) return
 	if(user in src)
 		if(direction & 1)
 			speed = max(speed - 1, 1)
@@ -791,6 +795,7 @@ Power Level: [temp]<BR>
 	M:loc = src
 /obj/machinery/pod/verb/load()
 	set src in oview(1)
+	if(usr.stat) return
 	if(istype(usr, /mob/human) && (!ticker || ticker && ticker:mode != "monkey"))
 		var/H = usr
 		if(H:pulling && !H:pulling:anchored)
@@ -800,15 +805,16 @@ Power Level: [temp]<BR>
 				if(M:client)
 					M:client:perspective = EYE_PERSPECTIVE
 					M:client:eye = src
-			for(var/mob/O in view(src))
+			for(var/mob/O in viewers(src))
 				if(O:client && !O:blinded)
 					O << "\blue<B> [H] loads [H:pulling] into [src]!</B>"
 			H:pulling = null
 /obj/machinery/pod/verb/unload(A as mob|obj in src)
 	set src in oview(1)
+	if(usr.stat) return
 	if(istype(A, /atom/movable))
 		A:loc = loc
-		for(var/mob/O in view(src))
+		for(var/mob/O in viewers(src))
 			if(O:client && !O:blinded)
 				O << "\blue<B> [usr] unloads [A] from [src]!</B>"
 		if(ismob(A))
@@ -887,6 +893,7 @@ Power Level: [temp]<BR>
 	M:loc = src
 /obj/machinery/recon/verb/load()
 	set src in oview(1)
+	if(usr.stat) return
 	if(istype(usr, /mob/human) && (!ticker || ticker && ticker:mode != "monkey"))
 		var/H = usr
 		if(H:pulling && !H:pulling:anchored)
@@ -901,12 +908,13 @@ Power Level: [temp]<BR>
 					if(M:client)
 						M:client:perspective = EYE_PERSPECTIVE
 						M:client:eye = src
-				for(var/mob/O in view(src))
+				for(var/mob/O in viewers(src))
 					if(O:client && !O:blinded)
 						O << "\blue<B> [H] loads [H:pulling] into [src]!</B>"
 				H:pulling = null
 /obj/machinery/recon/verb/unload(A as mob|obj in src)
 	set src in oview(1)
+	if(usr.stat) return
 	if(istype(A, /atom/movable))
 		A:loc = loc
 		for(var/mob/O in view(src))
@@ -922,6 +930,7 @@ Power Level: [temp]<BR>
 		..()
 		speed = 0
 /obj/machinery/recon/relaymove(mob/user, direction)
+	if(user:stat) return
 	if(user in src)
 		if(direction & 1)
 			speed = max(speed - 1, 1)
