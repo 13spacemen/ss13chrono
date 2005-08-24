@@ -980,11 +980,14 @@ var/shuttles = list()
 	flick("e_chairs", src)
 	flick("e_chairos", overl)
 	for(var/mob/M in src.loc)
-		var/d = min(120, M:health + 120)
-		M:fireloss += d
-		M:health = 100 - M:oxyloss - M:toxloss - M:fireloss - M:bruteloss
-		M:stunned = 600
+
+
+
+		M:burn(7.5e7)
 		M << "\red<B>You feel a deep shock curse through your body!</B>"
+		sleep(1)
+		M:burn(7.5e7)
+		M:stunned = 600
 	for(var/mob/M in hearers(src))
 		if(!M:blinded)
 			M << "\red The electric chair went off!"
@@ -1074,8 +1077,8 @@ var/shuttles = list()
 			flick("[t]", src)
 			spawn(14)
 				del(src)
-		return 1
-	return 0
+		return 0
+	return 1
 
 
 
@@ -1092,6 +1095,7 @@ var/shuttles = list()
 	icon_state = "helmet"
 	s_istate = "helmet"
 	s_fire = 67500000.0
+	fire_protect = 1
 	brute_protect = 1
 /obj/item/weapon/clothing/head/wig
 /obj/item/weapon/clothing/head/bio_hood
@@ -1100,6 +1104,7 @@ var/shuttles = list()
 	flags = 262
 	see_face = 0
 	s_fire = 18750000.0
+	fire_protect = 1
 /obj/item/weapon/clothing/head/swat_hel
 	flags = 270
 	see_face = 0
@@ -1107,6 +1112,7 @@ var/shuttles = list()
 	s_istate = "swat_hel"
 	s_fire = 67500000.0
 	brute_protect = 1
+	fire_protect = 1
 /obj/item/weapon/clothing/head/s_helmet
 	flags = 262
 	see_face = 0
@@ -1117,6 +1123,7 @@ var/shuttles = list()
 /obj/item/weapon/clothing/gloves
 	w_class = 2
 	s_fire = 18750000.0
+
 
 
 
@@ -1181,6 +1188,7 @@ var/shuttles = list()
 	fb_filter = 1
 	s_fire = 37500000.0
 	brute_protect = 64
+	fire_protect = 64
 /obj/item/weapon/clothing/shoes/orange
 	icon_state = "o_shoes"
 	name = "Orange Shoes"
@@ -1257,12 +1265,16 @@ var/shuttles = list()
 
 
 
+
+
+
 /obj/item/weapon/clothing/shoes/swat
 	icon_state = "swat_sh"
 	name = "SWAT shoes"
 /obj/item/weapon/clothing/under
 	s_fire = 18750000.0
 	fb_filter = 1
+	fire_protect = 46
 /obj/item/weapon/clothing/under/orange
 	icon_state = "o_suit"
 	name = "Orange Jumpsuit"
@@ -1314,6 +1326,7 @@ var/shuttles = list()
 	icon_state = "straight_jacket"
 	s_istate = "straight_jacket"
 	s_fire = 18750000.0
+	fire_protect = 126
 /obj/item/weapon/clothing/suit/armor
 	icon_state = "armor"
 	s_istate = "armor"
@@ -1327,6 +1340,7 @@ var/shuttles = list()
 	s_istate = "ro_suit"
 	flags = 266
 	s_fire = 18750000.0
+	fire_protect = 126
 /obj/item/weapon/clothing/suit/bio_suit
 	fb_filter = 9
 	a_filter = 9
@@ -1335,6 +1349,7 @@ var/shuttles = list()
 	s_istate = "bio_suit"
 	flags = 266
 	s_fire = 1350000
+	fire_protect = 126
 /obj/item/weapon/clothing/suit/swat_suit
 	fb_filter = 6
 	h_filter = 6
@@ -1426,6 +1441,7 @@ var/shuttles = list()
 	throwspeed = 4
 /obj/item/weapon/tank/attack_self(mob/user)
 	user:machine = src
+	if(!gas) return
 	var/dat = {"<TT><B>Tank</B><BR>
 <FONT color = 'blue'><B>Contains/Capacity</B> [gas:tot_gas()] / [maximum]</FONT><BR>
 Interals Valve: <A href='?src=\ref[src];stat=1'>[loc == user && user:internal == src ? "Stop" : "Restore"] Gas Flow</A><BR>
@@ -1531,6 +1547,10 @@ Interals Valve: <A href='?src=\ref[src];stat=1'>[loc == user && user:internal ==
 
 
 
+/obj/item/weapon/tank/burn(fi_amount)
+	if(fi_amount * gas:tot_gas() > maximum * 3.75e7)
+		gas:turf_add(get_turf(loc), gas:tot_gas())
+		del(src)
 /obj/item/weapon/tank/examine()
 	set src in view(1)
 	usr << "\blue The \icon[src] contains [gas:tot_gas()] unit\s of gas."
@@ -1966,6 +1986,9 @@ Time Left: [minute ? "[minute]:" : null][second] <A href='?src=\ref[src];tp=-30'
 		powered = 0
 	else
 		powered = 1
+	var/d = density
+	if(blocked) d = "l"
+	icon_state = "[p_open ? "o_" : null]door[d]"
 /obj/machinery/door/airlock/attack_paw(mob/user)
 	return attack_hand(user)
 /obj/machinery/door/airlock/attack_hand(mob/user)
@@ -2043,19 +2066,20 @@ Black Wire:  [wires & 1 ? "<A href='?src=\ref[src];wires=1'>Cut Wire</A>" : "<A 
 	add_fingerprint(usr)
 	for(var/mob/M in viewers(1, src))
 		if(M:client && M:machine == src) attack_hand(M)
-
 /obj/machinery/door/airlock/attackby(obj/C, mob/user)
 	add_fingerprint(user)
 	if(istype(C, /obj/item/weapon/weldingtool) && (!operating && density))
 		var/W = C
 		if(W:weldfuel > 2)
 			W:weldfuel -= 2
+		else
+			user << "Need more wleding fuel!"
+			return
 		if(!blocked)
 			blocked = 1
-			icon_state = "[p_open ? "o_" : null]doorl"
 		else
 			blocked = null
-			icon_state = "[p_open ? "o_" : null]door1"
+		update()
 		return
 	else if(istype(C, /obj/item/weapon/wrench))
 		if(p_open)
@@ -2065,10 +2089,6 @@ Black Wire:  [wires & 1 ? "<A href='?src=\ref[src];wires=1'>Cut Wire</A>" : "<A 
 		update()
 	else if(istype(C, /obj/item/weapon/screwdriver))
 		p_open = !p_open
-		var/d
-		d = density
-		if(locked) d = "l"
-		icon_state = "[p_open ? "o_" : null]door[d]"
 		update()
 	else if(istype(C, /obj/item/weapon/crowbar))
 		if(density && (!blocked && (!operating && (!powered && !locked))))
@@ -2369,13 +2389,13 @@ Black Wire:  [wires & 1 ? "<A href='?src=\ref[src];wires=1'>Cut Wire</A>" : "<A 
 			state = 1
 			new /obj/item/weapon/sheet/metal(src)
 			new /obj/item/weapon/sheet/metal(src)
+			update()
 		else if(prob(20) && state == 1)
 			state = 0
 			var/F = new /turf/station/floor(locate(x, y, z))
 			F:oxygen = 756000
 			new /obj/item/weapon/sheet/metal(F)
 			new /obj/item/weapon/sheet/metal(F)
-		update()
 /turf/station/r_wall/ex_act(severity)
 	switch(severity)
 		if(1)

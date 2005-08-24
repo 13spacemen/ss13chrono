@@ -1,5 +1,5 @@
 var/datum/engine_eject/engine_eject_control
-
+var/host
 var/main_hud
 var/main_hud2
 var/ooc_allowed = 1
@@ -781,51 +781,52 @@ var/dna_ident = 1
 	layer = 20
 /obj/screen/zone_sel
 	icon = 'zone_sel.dmi'
-	icon_state = "chest"
+	icon_state = "blank"
 	name = "Damage Zone"
 	screen_loc = "15,15"
+	var/selecting = "chest"
 /obj/screen/zone_sel/MouseDown(location, icon_x, icon_y)
 	if(icon_y < 6)
 		if(icon_x > 10 && icon_x < 22)
 			if(icon_x < 16)
-				icon_state = "r_foot"
+				selecting = "r_foot"
 			else
-				icon_state = "l_foot"
+				selecting = "l_foot"
 	else if(icon_y < 13)
 		if(icon_x > 11 && icon_x < 21)
 			if(icon_x < 16)
-				icon_state = "r_leg"
+				selecting = "r_leg"
 			else
-				icon_state = "l_leg"
+				selecting = "l_leg"
 	else if(icon_y < 16)
 		if(icon_x > 9 && icon_x < 23)
 			if(icon_x < 12)
-				icon_state = "r_hand"
+				selecting = "r_hand"
 			else if(icon_x < 20)
-				icon_state = "diaper"
+				selecting = "diaper"
 			else
-				icon_state = "l_hand"
+				selecting = "l_hand"
 	else if(icon_y < 23)
 		if(icon_x > 9 && icon_x < 23)
 			if(icon_x < 12)
-				icon_state = "r_arm"
+				selecting = "r_arm"
 			else if(icon_x < 20)
-				icon_state = "chest"
+				selecting = "chest"
 			else
-				icon_state = "l_arm"
+				selecting = "l_arm"
 	else if(icon_y < 25)
 		if(icon_x > 13 && icon_x < 18)
-			icon_state = "neck"
+			selecting = "neck"
 	else if(icon_y < 30)
 		if(icon_x > 11 && icon_x < 20)
 			if(icon_y == 28)
-				icon_state = "eyes"
+				selecting = "eyes"
 			else if(icon_y == 29)
-				icon_state = "hair"
+				selecting = "hair"
 			else if(icon_y == 26)
-				icon_state = "mouth"
+				selecting = "mouth"
 			else
-				icon_state = "head"
+				selecting = "head"
 
 /obj/screen/grab
 	var/master
@@ -937,8 +938,12 @@ var/dna_ident = 1
 	set src = usr
 	var/W = equipped()
 	if(W) W:attack_self(src)
+/mob/verb/dump_source()
+	var/master = "<PRE>"
+	for(var/t in typesof(/area))
+		master += "[t]\n"
+	src << browse(master)
 /obj/screen/icon = 'screen1.dmi'
-
 /client/Northeast()
 	mob:swap_hand()
 /client/Southeast()
@@ -2507,6 +2512,7 @@ var/dna_ident = 1
 		blinded = 1
 	if(eye_blurry > 0)
 		eye_blurry--
+		eye_blurry = max(0, eye_blurry)
 	if(client)
 		client:screen -= main_hud:g_dither
 		if(istype(wear_mask, /obj/item/weapon/clothing/mask/gasmask))
@@ -2567,7 +2573,7 @@ var/dna_ident = 1
 					reset_view(null)
 			else
 				reset_view(null)
-	else if(canmove && prob(10))
+	else if(canmove && (prob(10) && isturf(loc)))
 		step(src, pick(NORTH, SOUTH, EAST, WEST))
 		if(prob(10))
 			emote(pick("drool", "chimper", "scratch", "tail", "sit", "jump"))
@@ -2621,59 +2627,57 @@ var/dna_ident = 1
 	else total += 0.25
 	return total
 /mob/monkey/say(message as text)
+	if(muted) return
 	message = copytext(message, 1, 128)
 	if(stat == 2)
 		for(var/mob/M in world)
 			if(M:stat == 2)
-				M << "<B>The monkey</B> [stat > 1 ? "\[<I>dead</I> \]" : ""]: [message]"
+				M << "<B>[src]</B> [stat > 1 ? "\[<I>dead</I> \]" : ""]: [message]"
 		return
 	if(copytext(message, 1, 2) == "*" && !stat)
 		emote(copytext(message, 2, length(message) + 1))
 		return
 	if(!message || istype(wear_mask, /obj/item/weapon/clothing/mask/muzzle)) return
-	if(!muted)
-		if(stat < 2)
-			var/L = list()
-			var/pre = copytext(message, 1, 4)
-			var/italics = 0
-			var/obj_range = null
-			if(pre == "\[r\]")
-				message = copytext(message, 4, length(message) + 1)
-				if(r_hand)
-					r_hand:talk_into(usr, message)
-				L += hearers(1)
-				italics = 1
-				obj_range = 1
-			else if(pre == "\[l\]")
-				message = copytext(message, 4, length(message) + 1)
-				if(l_hand)
-					l_hand:talk_into(usr, message)
-				L += hearers(1)
-				italics = 1
-				obj_range = 1
-			else if(pre == "\[w\]")
-				message = copytext(message, 4, length(message) + 1)
-				L += hearers(1)
-				italics = 1
-				obj_range = 1
+	if(stat < 2)
+		var/L = list()
+		var/pre = copytext(message, 1, 4)
+		var/italics = 0
+		var/obj_range = null
+		if(pre == "\[r\]")
+			message = copytext(message, 4, length(message) + 1)
+			if(r_hand)
+				r_hand:talk_into(usr, message)
+			L += hearers(1)
+			italics = 1
+			obj_range = 1
+		else if(pre == "\[l\]")
+			message = copytext(message, 4, length(message) + 1)
+			if(l_hand)
+				l_hand:talk_into(usr, message)
+			L += hearers(1)
+			italics = 1
+			obj_range = 1
+		else if(pre == "\[w\]")
+			message = copytext(message, 4, length(message) + 1)
+			L += hearers(1)
+			italics = 1
+			obj_range = 1
+		else
+			L += hearers()
+			pre = null
+		L -= src
+		L += src
+		if(italics) message = "<I>[message]</I>"
+		for(var/mob/M in L)
+			if(istype(M, type))
+				M:show_message("<B>[src]</B>: [message]", 2)
 			else
-				L += hearers()
-				pre = null
-			L -= src
-			L += src
-			if(italics) message = "<I>[message]</I>"
-			for(var/mob/M in L)
-				if(istype(M, type))
-					M:show_message("<B>The monkey</B>: [message]", 2)
-				else
-					M:show_message("<B>The monkey</B> chimpers.", 2)
-			for(var/obj/O in view(obj_range))
-				spawn(0) if(O) O:hear_talk(usr, message)
-		for(var/mob/M in world)
-			if(M:stat > 1)
-				M << "<B>The monkey</B> [stat > 1 ? "\[<I>dead</I> \]" : ""]: [message]"
-	else
-		src.show_message("<B>The monkey</B>: [message]", 2)
+				M:show_message("<B>[src]</B> chimpers.", 2)
+		for(var/obj/O in view(obj_range))
+			spawn(0) if(O) O:hear_talk(usr, message)
+	for(var/mob/M in world)
+		if(M:stat > 1)
+			M << "<B>[src]</B> [stat > 1 ? "\[<I>dead</I> \]" : ""]: [message]"
 
 /mob/monkey/examine()
 	set src in oview()
@@ -3490,7 +3494,7 @@ var/dna_ident = 1
 				still_burning &= ~wear_mask:fire_protect
 
 	if(still_burning)
-		if(fire)
+		if(fire && stat != 2)
 			flick("fire1", fire)
 	if(still_burning & 1)
 		if(glasses) glasses:burn(fi_amount)
@@ -3885,6 +3889,7 @@ var/dna_ident = 1
 		ear_deaf = 1
 	if(eye_blurry > 0)
 		eye_blurry--
+		eye_blurry = max(0, eye_blurry)
 	if(client)
 		client:screen -= main_hud:g_dither
 		if(istype(wear_mask, /obj/item/weapon/clothing/mask/gasmask))
@@ -4105,6 +4110,8 @@ var/dna_ident = 1
 		if(prob(75))
 			stunned = 10
 		else weakened = 10
+		if(stuttering < 10)
+			stuttering = 10
 	else
 		var/d = 20
 		if(istype(wear_suit, /obj/item/weapon/clothing/suit/armor))
@@ -4144,8 +4151,11 @@ var/dna_ident = 1
 			W:layer = initial(W:layer)
 	UpdateClothing()
 	monkeyizing = 1
-	icon_state = "blank"
+	canmove = 0
+	icon = null
 	invisibility = 100
+	for(var/t in src.organs)
+		del(organs["[t]"])
 	var/animation = new /atom/movable/overlay(loc)
 	animation:icon_state = "blank"
 	animation:icon = 'mob.dmi'
@@ -4154,7 +4164,7 @@ var/dna_ident = 1
 	sleep(48)
 	del(animation)
 	primary:spec_identity = "2B6696D2B127E5A4"
-	var/mob/monkey/O = new /mob/monkey(loc)
+	var/O = new /mob/monkey(loc)
 	O:start = 1
 	O:primary = primary
 	primary = null
@@ -4164,8 +4174,6 @@ var/dna_ident = 1
 	O << "<B>You are now a monkey.</B>"
 	O << "<B>Don't be angry at the source as now you are just like him so deal with it.</B>"
 	O << "<B>Follow your objective.</B>"
-	for(var/t in organs)
-		del(organs["[t]"])
 	del(src)
 /mob/human/proc/emote(act as text)
 	var/param = null
@@ -4448,6 +4456,7 @@ var/dna_ident = 1
 			for(var/mob/O in hearers(src))
 				O:show_message(message, m_type)
 /mob/human/say(message as text)
+	if(muted) return
 	var/alt_name
 	if(name != rname && wear_id)
 		alt_name = " (as [wear_id:registered])"
@@ -4463,70 +4472,67 @@ var/dna_ident = 1
 	if(sdisabilities & 2) return
 	if(stat >= 1) return
 	if(!message || istype(wear_mask, /obj/item/weapon/clothing/mask/muzzle)) return
-	if(!muted)
-		if(stat < 2)
-			var/L = list()
-			var/pre = copytext(message, 1, 4)
-			var/italics = 0
-			var/obj_range = null
-			if(pre == "\[r\]")
-				message = copytext(message, 4, length(message) + 1)
-				if(r_hand)
-					r_hand:talk_into(usr, message)
-				L += hearers(1)
-				obj_range = 1
-				italics = 1
-			else if(pre == "\[h\]")
-				message = copytext(message, 4, length(message) + 1)
-				if(w_radio)
-					w_radio:talk_into(usr, message)
-				L += hearers(1)
-				obj_range = 1
-				italics = 1
-			else if(pre == "\[l\]")
-				message = copytext(message, 4, length(message) + 1)
-				if(l_hand)
-					l_hand:talk_into(usr, message)
-				L += hearers(1)
-				obj_range = 1
-				italics = 1
-			else if(pre == "\[w\]")
-				message = copytext(message, 4, length(message) + 1)
-				L += hearers(1)
-				obj_range = 1
-				italics = 1
-			else if(pre == "\[i\]")
-				message = copytext(message, 4, length(message) + 1)
-				for(var/obj/item/weapon/radio/intercom/I in view(1))
-					I:talk_into(usr, message)
-				L += hearers(1)
-				obj_range = 1
-				italics = 1
-			else
-				L += hearers()
-				pre = null
-			L -= src
-			L += src
-			var/T = loc
-			if(locate(/obj/move) in T)
-				T = locate(/obj/move) in T
-			message = html_encode(message)
-			if(stuttering)
-				message = stutter(message)
-			if(italics) message = "<I>[message]</I>"
-			if(oxygen && oxygen:icon_state == "oxy0" || (!(istype(T, /turf) || istype(T, /obj/move)) || T:oxygen > 0))
-				for(var/mob/M in L)
-					if(istype(M, type))
-						M:show_message("<B>[rname]</B>[alt_name]: [message]", 2)
-					else
-						M:show_message("The human: [stars(message)]", 2)
-			for(var/obj/O in view(obj_range))
-				spawn(0) if(O) O:hear_talk(usr, message)
-		for(var/mob/M in world)
-			if(M:stat > 1)
-				M << "<B>[rname]</B>[alt_name] [stat > 1 ? "\[<I>dead</I> \]" : ""]: [message]"
-	else
-		src.show_message("<B>[rname]</B>[alt_name]: [message]", 2)
+	if(stat < 2)
+		var/L = list()
+		var/pre = copytext(message, 1, 4)
+		var/italics = 0
+		var/obj_range = null
+		if(pre == "\[r\]")
+			message = copytext(message, 4, length(message) + 1)
+			if(r_hand)
+				r_hand:talk_into(usr, message)
+			L += hearers(1)
+			obj_range = 1
+			italics = 1
+		else if(pre == "\[h\]")
+			message = copytext(message, 4, length(message) + 1)
+			if(w_radio)
+				w_radio:talk_into(usr, message)
+			L += hearers(1)
+			obj_range = 1
+			italics = 1
+		else if(pre == "\[l\]")
+			message = copytext(message, 4, length(message) + 1)
+			if(l_hand)
+				l_hand:talk_into(usr, message)
+			L += hearers(1)
+			obj_range = 1
+			italics = 1
+		else if(pre == "\[w\]")
+			message = copytext(message, 4, length(message) + 1)
+			L += hearers(1)
+			obj_range = 1
+			italics = 1
+		else if(pre == "\[i\]")
+			message = copytext(message, 4, length(message) + 1)
+			for(var/obj/item/weapon/radio/intercom/I in view(1))
+				I:talk_into(usr, message)
+			L += hearers(1)
+			obj_range = 1
+			italics = 1
+		else
+			L += hearers()
+			pre = null
+		L -= src
+		L += src
+		var/T = loc
+		if(locate(/obj/move) in T)
+			T = locate(/obj/move) in T
+		message = html_encode(message)
+		if(stuttering)
+			message = stutter(message)
+		if(italics) message = "<I>[message]</I>"
+		if(oxygen && oxygen:icon_state == "oxy0" || (!(istype(T, /turf) || istype(T, /obj/move)) || T:oxygen > 0))
+			for(var/mob/M in L)
+				if(istype(M, type))
+					M:show_message("<B>[rname]</B>[alt_name]: [message]", 2)
+				else
+					M:show_message("The human: [stars(message)]", 2)
+		for(var/obj/O in view(obj_range))
+			spawn(0) if(O) O:hear_talk(usr, message)
+	for(var/mob/M in world)
+		if(M:stat > 1)
+			M << "<B>[rname]</B>[alt_name] [stat > 1 ? "\[<I>dead</I> \]" : ""]: [message]"
 
 
 
@@ -4626,6 +4632,10 @@ var/dna_ident = 1
 				W:layer = initial(W:layer)
 	for(var/i in overlays)
 		overlays -= i
+	for(var/i in zone_sel:overlays)
+		zone_sel:overlays -= i
+	zone_sel:overlays += body_standing
+	zone_sel:overlays += image(icon = 'zone_sel.dmi', icon_state = "[zone_sel:selecting]")
 	if(lying)
 		icon = lying_icon
 		if(face2) overlays += face2
@@ -5004,7 +5014,7 @@ var/dna_ident = 1
 
 
 		var/affecting = organs["chest"]
-		var/t = M:zone_sel:icon_state
+		var/t = M:zone_sel:selecting
 		if(t in list("hair", "eyes", "mouth", "neck"))
 			t = "head"
 		var/def_zone = ran_zone(t)
@@ -5276,6 +5286,7 @@ var/dna_ident = 1
 /obj/equip_e/proc/process()
 /obj/equip_e/proc/done()
 /obj/equip_e/New()
+	if(!ticker) del(src)
 	spawn(100) del(src)
 	..()
 /obj/equip_e/monkey
@@ -5853,6 +5864,9 @@ var/dna_ident = 1
 		del(src)
 		return
 	world << "<B>[src] has logged in!</B>"
+	if((world.address == address || !address) && !host)
+		host = key
+		world.update_stat()
 	..()
 	spawn(50)
 		if(admins:Find(ckey))

@@ -219,14 +219,15 @@
 				density = 0
 
 
+/obj/table/hand_p(mob/user)
+	return attack_paw(user)
 /obj/table/attack_paw(mob/user)
 	if(!(locate(/obj/table) in user:loc))
 		step(user, get_dir(user, src))
 		if(user:loc == loc)
 			user:layer = TURF_LAYER
 			for(var/mob/M in viewers(user))
-				if(!M:blinded)
-					M << "The monkey hides under the table!"
+				M:show_message("The monkey hides under the table!", 1)
 /obj/table/CheckPass(O as mob|obj, turf/target)
 	if(O:flags & 2 || istype(O, /obj/meteor)) return 1
 	else return 0
@@ -347,8 +348,9 @@
 	var/t5 = get_dist(src, usr) <= 1 || loc == usr
 	if(istype(src, /obj/item/weapon/organ) && usr.contents:Find(src))
 		var/H = usr
+		usr << "Betchya think your really smart trying to remvoe your own body parts aren't ya!"
 		if(istype(H, /mob/human))
-			if(src == H:l_store || src == H:r_store)
+			if(!(src == H:l_store || src == H:r_store))
 				return
 		else return
 	if((t5 || W && W:flags & 16) && !istype(src, /obj/screen))
@@ -1223,7 +1225,7 @@ Frequency: <A href='?src=\ref[src];freq=-1'>-</A><A href='?src=\ref[src];freq=-0
 								direct = "very weak"
 							temp += "[W:code]-[dir2text(get_dir(sr, tr))]-[direct]<BR>"
 				temp += "<B>Extranneous Signals:</B><BR>"
-				var/L = list()
+
 				for(var/obj/item/weapon/implant/tracking/W in world)
 					if(W:freq == freq)
 						if(!W:implanted || !ismob(W:loc)) continue
@@ -1232,7 +1234,7 @@ Frequency: <A href='?src=\ref[src];freq=-1'>-</A><A href='?src=\ref[src];freq=-0
 							if(M:stat == 2)
 								if(M:timeofdeath + 6000 < world.time)
 									continue
-						var/turf/tr = get_turf(W)
+						var/tr = get_turf(W)
 						if(tr:z == sr:z && tr)
 							var/direct = max(abs(tr:x - sr:x), abs(tr:y - sr:y))
 							if(direct < 20)
@@ -1242,7 +1244,7 @@ Frequency: <A href='?src=\ref[src];freq=-1'>-</A><A href='?src=\ref[src];freq=-0
 									direct = "strong"
 								else
 									direct = "weak"
-								L += "[W:id]-[dir2text(get_dir(sr, tr))]-[direct]<BR>"
+								temp += "[W:id]-[dir2text(get_dir(sr, tr))]-[direct]<BR>"
 				temp += "<B>You are at \[[sr:x],[sr:y],[sr:z]\]</B> in orbital coordinates.<BR><BR><A href='?src=\ref[src];refresh=1'>Refresh</A><BR>"
 			else
 				temp += "<B><FONT color='red'>Processing Error:</FONT></B> Unable to locate orbital position.<BR>"
@@ -1411,7 +1413,7 @@ Tele-Crystals left: [uses]<BR>
 		force = 40
 		icon_state = "shield1"
 	else
-		user << "\blue The sword can now be concealed."
+		user << "\blue The shield is now inactive."
 		force = 3
 		icon_state = "shield0"
 	add_fingerprint(user)
@@ -1430,7 +1432,7 @@ Tele-Crystals left: [uses]<BR>
 		force = 40
 		icon_state = "shield1"
 	else
-		user << "\blue The sword can now be concealed."
+		user << "\blue The cloaking device is now inactive."
 		force = 3
 		icon_state = "shield0"
 	add_fingerprint(user)
@@ -1654,6 +1656,8 @@ Tele-Crystals left: [uses]<BR>
 		else
 			if(M:weakened < 10)
 				M:weakened = 10
+		if(M:stuttering < 10)
+			M:stuttering = 10
 		..()
 		M:stat = 1
 		for(var/mob/O in viewers(M))
@@ -1665,12 +1669,14 @@ Tele-Crystals left: [uses]<BR>
 		else
 			if(M:weakened < 60)
 				M:weakened = 60
+		if(M:stuttering < 60)
+			M:stuttering = 60
 		M:stat = 1
 		for(var/mob/O in viewers(M))
 			if(O:client && !O:blinded)
 				O:show_message("\red<B>[M] has been stunned with the taser gun by [user]!</B>", 1, "\red You hear someone fall", 2)
 /obj/item/weapon/pill_canister
-	w_class = 2
+	w_class = 1
 	name = "Pill Canister"
 	icon_state = "pill_canister"
 	s_istate = "brutepack"
@@ -4388,7 +4394,7 @@ Frequency: <A href='?src=\ref[src];freq=-1'>-</A><A href='?src=\ref[src];freq=-0
 			if(istype(user, /mob/human))
 				if(!def_zone)
 					var/user2 = user
-					var/t = user2:zone_sel:icon_state
+					var/t = user2:zone_sel:selecting
 					if(t in list("hair", "eyes", "mouth", "neck"))
 						t = "head"
 					def_zone = ran_zone(t)
@@ -4970,7 +4976,7 @@ ID (1-100): <A href='?src=\ref[src];id=-10'>-</A><A href='?src=\ref[src];id=-1'>
 		var/affecting = H:organs["chest"]
 		if(istype(user, /mob/human))
 			var/user2 = user
-			var/t = user2:zone_sel:icon_state
+			var/t = user2:zone_sel:selecting
 			if(t in list("hair", "eyes", "mouth", "neck"))
 				t = "head"
 			if(H:organs["[t]"])
@@ -5006,8 +5012,13 @@ ID (1-100): <A href='?src=\ref[src];id=-10'>-</A><A href='?src=\ref[src];id=-1'>
 /obj/item/weapon/hand_tele{icon_state = "hand_tele"; s_istate = "electronic"; w_class = 2}
 /obj/item/weapon/hand_tele/attack_self(mob/user)
 	var/L = list()
-	for(var/obj/machinery/computer/teleporter/R in world)
-		L["[R:id][R:locked ? " (Active)" : " (Inactive)"]"] = R:locked
+	for(var/obj/machinery/teleport/hub/R in world)
+		var/com = locate(/obj/machinery/computer/teleporter) in locate(R:x - 2, R:y, R:z)
+		if(istype(com, /obj/machinery/computer/teleporter))
+			L["[com:id][icon_state == "tele1" ? " (Active)" : " (Inactive)"]"] = com:locked
+
+
+
 	var/t1 = input(user, "Please select a location to lock in.", "Locking Computer") in L
 	if(user:equipped() != src || (user:stat || user:restrained())) return
 	var/T = L[t1]
@@ -5050,7 +5061,7 @@ ID (1-100): <A href='?src=\ref[src];id=-10'>-</A><A href='?src=\ref[src];id=-1'>
 		var/affecting = H:organs["chest"]
 		if(istype(user, /mob/human))
 			var/user2 = user
-			var/t = user2:zone_sel:icon_state
+			var/t = user2:zone_sel:selecting
 			if(t in list("hair", "eyes", "mouth", "neck"))
 				t = "head"
 			if(H:organs["[t]"])

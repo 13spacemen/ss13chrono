@@ -195,31 +195,37 @@
 		var/b_vis
 		var/Tourette
 		var/stutter
-		if(prob(5) || M:need_gl)
+		if(rand(1, 3125) == 13)
+			M:need_gl = 1
+			M:be_epil = 1
+			M:be_cough = 1
+			M:be_tur = 1
+			M:be_stut = 1
+		if(M:need_gl)
 			b_vis = add_zero("[num2hex(rand(10, 1400))]", 3)
 			M:disabilities = M:disabilities | 1
 			M << "\blue You need glasses!"
 		else
 			b_vis = "5A7"
-		if(prob(5) || M:be_epil)
+		if(M:be_epil)
 			epil = add_zero("[num2hex(rand(10, 1400))]", 3)
 			M:disabilities = M:disabilities | 2
 			M << "\blue You are epileptic!"
 		else
 			epil = "6CE"
-		if(prob(5) || M:be_cough)
+		if(M:be_cough)
 			cough = add_zero("[num2hex(rand(10, 1400))]", 3)
 			M:disabilities = M:disabilities | 4
 			M << "\blue You have a chronic coughing syndrome!"
 		else
 			cough = "EC0"
-		if(prob(1) || M:be_tur)
+		if(M:be_tur)
 			epil = add_zero("[num2hex(rand(10, 1400))]", 3)
 			M:disabilities = M:disabilities | 8
-			M << "\blue You have Tourette syndrome! At least your special..."
+			M << "\blue You have Tourette syndrome!"
 		else
 			Tourette = "5AC"
-		if(prob(1) || M:be_stut)
+		if(M:be_stut)
 			stutter = add_zero("[num2hex(rand(10, 1400))]", 3)
 			M:disabilities = M:disabilities | 16
 			M << "\blue You have a stuttering problem!"

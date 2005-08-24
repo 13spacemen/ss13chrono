@@ -369,6 +369,7 @@
 			G:transfer_from(gas, c_per)
 			spawn(0) C:receive_gas(G, null)
 		else c_status = 0
+	setstate()
 	for(var/mob/M in viewers(1, src))
 		if(M:client && M:machine == src) attack_hand(M)
 

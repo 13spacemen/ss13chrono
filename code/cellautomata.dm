@@ -2,7 +2,7 @@
 /atom/proc/check_eye(mob/user)
 /atom/verb/point()
 	set src in oview()
-	if(!usr) return
+	if(!usr || !isturf(usr.loc)) return
 	if(usr.stat == 0 && !usr.restrained())
 		var/P = new /obj/point(isturf(src) ? src : loc)
 		spawn(20) del(P)
@@ -533,8 +533,8 @@ Add Neutral Flags to Unused Bases: <A href='?src=\ref[src];neutral_replace=1'>[n
 var/admins = list()
 /world/proc/update_stat()
 	if(ticker)
-		status = "Space Station 13 V.[SS13_version] ([master_mode],[abandon_allowed ? "AM" : "No AM"],[enter_allowed ? "Open" : "Closed"])"
-	else status = "Space Station 13 V.[SS13_version] (<B>STARTING</B>,[abandon_allowed ? "AM" : "No AM"],[enter_allowed ? "Open" : "Closed"])"
+		status = "Space Station 13 V.[SS13_version] ([master_mode],[abandon_allowed ? "AM" : "No AM"],[enter_allowed ? "Open" : "Closed"])[host ? " hosted by <B>[host]</B>" : null]<!-- host=\"[host]\"-->"
+	else status = "Space Station 13 V.[SS13_version] (<B>STARTING</B>,[abandon_allowed ? "AM" : "No AM"],[enter_allowed ? "Open" : "Closed"])[host ? " hosted by <B>[host]</B>" : null]<!-- host=\"[host]\"-->"
 /world/New()
 	var/motd = file2text("motd.txt")
 	if(motd)
@@ -575,7 +575,7 @@ var/admins = list()
 	spawn(0) cellcontrol:process()
 	update_stat()
 	spawn(0)
-		sleep(100)
+		sleep(900)
 		label1
 		if(ctf) return
 		if(going)
@@ -649,7 +649,7 @@ var/admins = list()
 				del(M:client)
 	if(href_list["unban2"])
 		if(rank in list("Moderator", "Supervisor", "Administrator", "Major Administrator", "Primary Administrator"))
-			var/t = locate(href_list["unban2"])
+			var/t = href_list["unban2"]
 			if(t) banned -= t
 			world.log << "ADMIN: [usr.key] unbanned [t]."
 	if(href_list["mute"])
@@ -871,11 +871,13 @@ Now: [master_mode]
 					else
 						alert("<B>The game has not started yet.</B>")
 				if("monkey")
+					world.log << "ADMIN: [usr.key] used secret [href_list["secrets2"]]"
 					for(var/mob/human/H in world)
 						H:monkeyize()
 					ok = 1
-			world.log << "ADMIN: [usr.key] used secret [href_list["secrets2"]]"
-			if(ok) world << "<B>A secret has been activated by [usr.key]!</B>"
+			if(usr)
+				world.log << "ADMIN: [usr.key] used secret [href_list["secrets2"]]"
+				if(ok) world << "<B>A secret has been activated by [usr.key]!</B>"
 /obj/admins/proc/update()
 	var/dat
 	switch(screen)
@@ -1359,19 +1361,19 @@ Now: [master_mode]
 								if(R:fields["name"] == target:name)
 									t1 = " the [R:fields["rank"]]"
 							if(prob(70))
-								dat += "\red<B>Perceived target: [target:name] - Position: [t1] ([rand(30, 100)]% certainty)</B><BR>"
+								dat += "\red<B>Perceived target: [target:rname] - Position: [t1] ([rand(30, 100)]% certainty)</B><BR>"
 							else
 								var/mob/temp = pick(backup)
-								dat += "\red<B>Perceived target: [temp:name] - Position: [t1] ([rand(10, 95)]% certainty)</B><BR>"
+								dat += "\red<B>Perceived target: [temp:rname] - Position: [t1] ([rand(10, 95)]% certainty)</B><BR>"
 					if("theft")
 						dat += "\red<B>Transmission suggests future attempts of theft of critical items.</B><BR>"
 						if(prob(50))
 							dat += "\red<B>Perceived target: [item]</B><BR>"
-				lbl1
 				if(prob(10))
-					dat += "\red<B>Transmission names enemy operative: [killer] ([rand(30, 100)]% certainty)</B><BR>"
+					dat += "\red<B>Transmission names enemy operative: [killer:rname] ([rand(30, 100)]% certainty)</B><BR>"
 				else
-					dat += "\red<B>Transmission names enemy operative: [pick(backup)] ([rand(10, 95)]% certainty)</B><BR>"
+					var/M = pick(backup)
+					dat += "\red<B>Transmission names enemy operative: [M:rname] ([rand(10, 95)]% certainty)</B><BR>"
 				for(var/obj/machinery/computer/communications/C in world)
 					var/P = new /obj/item/weapon/paper(C:loc)
 					P:name = "paper- 'Cent. Com. Comm. Intercept Summary'"

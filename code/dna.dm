@@ -703,7 +703,7 @@ var/reg_dna = list()
 
 					O << "Neural Sequencing Complete!"
 					O:loc = src
-					O << "Genetic Transversal Complete!"
+					occupant = O
 					del(M)
 					occupant = O
 					occupant << "Done!"
@@ -724,9 +724,9 @@ var/reg_dna = list()
 					O << "Neural Sequencing Complete!"
 					O:loc = src
 					O << "Genetic Transversal Complete!"
+					occupant = O
 					del(M)
 					O:name = "monkey ([copytext(md5(occupant:primary:uni_identity), 2, 6)])"
-					occupant = O
 					occupant << "Done!"
 		if(istype(occupant, /mob/human))
 			var/H = occupant

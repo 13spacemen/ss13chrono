@@ -802,11 +802,11 @@ Important Notes:<BR>
 					if("criminal")
 						if(istype(active2, /datum/data/record))
 							temp = {"<B>Criminal Status:</B><BR>
-\t<A href='?src=\ref[src];temp=1;criminal=none'>None</A><BR>
-\t<A href='?src=\ref[src];temp=1;criminal=arrest'>*Arrest*</A><BR>
-\t<A href='?src=\ref[src];temp=1;criminal=incarcerated'>Incarcerated</A><BR>
-\t<A href='?src=\ref[src];temp=1;criminal=parolled'>Parolled</A><BR>
-\t<A href='?src=\ref[src];temp=1;criminal=released'>Released</A><BR>"}
+\t<A href='?src=\ref[src];temp=1;criminal2=none'>None</A><BR>
+\t<A href='?src=\ref[src];temp=1;criminal2=arrest'>*Arrest*</A><BR>
+\t<A href='?src=\ref[src];temp=1;criminal2=incarcerated'>Incarcerated</A><BR>
+\t<A href='?src=\ref[src];temp=1;criminal2=parolled'>Parolled</A><BR>
+\t<A href='?src=\ref[src];temp=1;criminal2=released'>Released</A><BR>"}
 					if("rank")
 						var/L = list("Head of Personnel", "Captain")
 						if(istype(active1, /datum/data/record) && L:Find(rank))
@@ -856,9 +856,9 @@ Important Notes:<BR>
 							active1:fields["rank"] = "Head of Research"
 						if("horesearch") active1:fields["rank"] = "Head of Personnel"
 						if("captain") active1:fields["rank"] = "Captain"
-			else if(href_list["criminal"])
+			else if(href_list["criminal2"])
 				if(active2)
-					switch(href_list["criminal"])
+					switch(href_list["criminal2"])
 						if("none") active2:fields["criminal"] = "None"
 						if("arrest") active2:fields["criminal"] = "*Arrest*"
 						if("incarcerated") active2:fields["criminal"] = "Incarcerated"

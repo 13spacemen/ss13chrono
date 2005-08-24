@@ -315,6 +315,10 @@
 
 
 
+
+
+
+
 var/bombers = list()
 
 
@@ -878,7 +882,6 @@ var/bombers = list()
 	p2:status = 1
 
 	del(src)
-
 
 
 

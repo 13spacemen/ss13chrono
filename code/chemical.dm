@@ -23,6 +23,7 @@
 /obj/item/weapon/organ/proc/receive_chem(obj/chemical)
 /obj/item/weapon/organ
 	var/owner
+	s_istate = "bio_orange"
 /obj/item/weapon/organ/internal
 /obj/item/weapon/organ/internal/throat
 	var/lungs
@@ -300,14 +301,11 @@
 			M:eye_blind += volume * 2
 			M:eye_stat += volume * 3
 			M:eye_blurry += volume * 20
-			if(M:eye_stat >= 20)
-				M << "\red Your eyes start to burn badly!"
-				M:disabilities |= 1
-				if(prob(M:eye_stat - 20 + 1))
-					M << "\red You go blind!"
-					M:sdisabilities |= 1
-			else
-				M:disabilities &= 65534
+			M << "\red Your eyes start to burn badly!"
+			M:disabilities |= 1
+			if(prob(M:eye_stat - 20 + 1))
+				M << "\red You go blind!"
+				M:sdisabilities |= 1
 		else
 			M:r_ch_cou += volume * 60
 /datum/chemical/rejuv

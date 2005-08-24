@@ -249,6 +249,7 @@ Pipe Valve Status: [ct]<BR>
 		else c_status = 0
 	for(var/mob/M in viewers(1, src))
 		if(M:client && M:machine == src) attack_hand(M)
+	update_icon()
 /obj/machinery/atmoalter/canister/New()
 	..()
 	gas = new /obj/substance/gas(src)
@@ -494,34 +495,34 @@ Pipe Valve Status: [ct]<BR>
 /obj/machinery/computer/atmosphere/siphonswitch/verb/siphon_all()
 	set src in oview(1)
 	if(usr.stat) return
-	usr << "Starting siphon systems."
+	usr << "Starting all siphon systems."
 	for(var/obj/machinery/atmoalter/siphs/S in returnarea())
 		S:reset(1, 0)
 	add_fingerprint(usr)
 /obj/machinery/computer/atmosphere/siphonswitch/verb/stop_all()
 	set src in oview(1)
 	if(usr.stat) return
-	usr << "Starting siphon systems."
+	usr << "Stopping all siphon systems."
 	for(var/obj/machinery/atmoalter/siphs/S in returnarea())
 		S:reset(0, 0)
 	add_fingerprint(usr)
 /obj/machinery/computer/atmosphere/siphonswitch/verb/auto_on()
 	set src in oview(1)
 	if(usr.stat) return
-	usr << "Starting siphon systems."
+	usr << "Starting automatic air control systems."
 	for(var/obj/machinery/atmoalter/siphs/S in returnarea())
 		S:reset(0, 1)
 	add_fingerprint(usr)
 /obj/machinery/computer/atmosphere/siphonswitch/verb/release_scrubbers()
 	set src in oview(1)
 	if(usr.stat) return
-	usr << "Starting siphon systems."
+	usr << "Releasing all scrubber toxins."
 	for(var/obj/machinery/atmoalter/siphs/scrubbers/S in returnarea())
 		S:reset(-1, 0)
 	add_fingerprint(usr)
 /obj/machinery/computer/atmosphere/siphonswitch/verb/release_all()
 	if(usr.stat) return
-	usr << "Starting siphon systems."
+	usr << "REleasing all stored air."
 	for(var/obj/machinery/atmoalter/siphs/S in returnarea())
 		S:reset(-1, 0)
 	add_fingerprint(usr)
